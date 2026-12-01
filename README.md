@@ -6,7 +6,9 @@
 [![Version](https://img.shields.io/badge/版本-1.5.1-green.svg)](CHANGELOG.md)
 [![Python](https://img.shields.io/badge/Python-3.8+-green.svg)]()
 
-让 AI agent 带你走完设计思维全流程：**共情 → 定义视角 → 构思 → 原型 → 测试 → 反思**。每个步骤、每个工具都会生成一个**可交互的图形化页面**，直接在浏览器里打开，无需服务器、无需联网。设计确认后，再说一句「开工」，即可得到给 coding agent 的 **PRD、Spec，以及前后端分离、带产品内 Agent 的项目空壳**。
+让 AI agent 带你走完设计思维全流程：**共情 → 定义视角 → 构思 → 原型 → 测试 → 反思**。每个步骤都会生成**可交互的图形化页面**，浏览器里打开即可，无需服务器。八张交付画布挂在这六个阶段上，共用同一份 `project.json` 和仪表盘。
+
+设计确认后说一句「开工」，得到给 coding agent 的 **PRD、Spec，以及前后端分离、带产品内 Agent 的项目空壳**。本 skill 产出画布和开工包；产品代码由 coding agent 按文档填写空壳。
 
 **你只需要对 agent 说一句话，剩下全部由 agent 完成。**
 
@@ -14,26 +16,43 @@
 
 ## ✨ 能做什么
 
-- **49 个工具页面**，覆盖设计思维全流程：用户画像、移情图、顾客旅程图、Hook 模型、AEIOU 观察、访谈提纲、AEIOU 问卷、利益相关者地图、极端/未来用户、竞品分析、洞察聚类、360 度视角、九宫格、雏菊图、JTBD → PoV → HMW、关键假设清单、价值主张画布、故事板、头脑风暴墙、Crazy 8s、SCAMPER、问题反转、跨行业对标、点子沟通表、丘吉尔矩阵、盒子原则、架子原则、原型工作坊、服务蓝图、MVP 画布、用户研究计划、测试计划、反馈收集表、A/B 测试、试验表、回溯板，以及交付画布（候选工作流、结果与范围约定、现场条件调查、纵向切片、验证指标、试点、验收移交、改进排序）和 AI 辅助桌面研究（研究问题拆解、来源管理板、综合矩阵、研究空白、研究报告）
-- **项目仪表盘**（`dashboard.html`）作为统一入口，显示所有工具完成状态、内容摘要、下一步建议
-- **页面间数据自动同步**：修改任意页面，其他页面立刻更新
-- **内置 AI 工作流**：每个工具有"复制给 AI"和"质量自评"按钮，改完直接贴回对话
-- **开工包**：用户确认设计后生成 `docs/`（idea / PRD / 详细设计 / 测试）、`AGENTS.md`、`DESIGN.md`，以及 `frontend/`（Vite + React）和 `backend/`（FastAPI + SQLite + 产品内 Agent），交给 coding agent 即可开始写产品
-- 单文件 HTML，**离线可用**，无第三方依赖；支持深色模式与手机端
+- **49 个工具页面**，挂在六个阶段上。其中 12 张是核心画布（设计 5 · 交付 7），仪表盘「下一步」按这条路径走：画像 / 移情 → 候选工作流 → PoV → 结果约定 / 现场调查 → 丘吉尔矩阵 → 盒子 → 纵向切片 → 验证指标 → 试点 / 移交
+- **8 张交付画布**（候选工作流、结果与范围约定、现场条件调查、纵向切片、验证指标、试点、验收移交、改进排序）把发现→切片→试点写进同一套流程；方法见 `references/delivery.md`
+- **项目仪表盘**（`dashboard.html`）显示阶段进度、核心完成度、下一步建议和开工入口
+- **页面间数据自动同步**：改任意页面，其他页面立刻更新
+- **内置 AI 工作流**：每个工具有「复制给 AI」和「质量自评」；交付画布另有「让 AI 填充」
+- **开工包**：`docs/`（idea / PRD / 详细设计 / 测试）、`AGENTS.md`、`DESIGN.md`，以及 `frontend/`（Vite + React + TypeScript，:5173）和 `backend/`（FastAPI + SQLite + 产品内 Agent，:8000）。空壳只有 `/` 与 `/agent`，推断出的业务页面写在 Spec 里
+- 单文件 HTML，**离线可用**；支持深色模式与手机端
+
+完整工具清单见 [`references/tools-index.md`](references/tools-index.md)。
+
+---
 
 ## 🖼 页面预览
 
-> 以下截图来自「智能快餐柜」示例项目（AI 假设数据，仅作演示）。
+> 截图来自「智能快餐柜」示例（AI 假设数据，仅作演示）。本地可打开 `examples/demo/dashboard.html`。
 
 ### 项目仪表盘 — 统一入口
-打开 `dashboard.html` 即可看到所有工具的完成状态、内容摘要和下一步建议。
+
+49 个工具的完成状态、核心 12 张（设计 5 · 交付 7）、下一步建议、开工包入口。
 
 ![项目仪表盘](docs/screenshots/dashboard.png)
 
 ### 项目总览 — 工具速查
-49 个工具按阶段分组，有内容可直接打开，没有内容一键复制生成指令给 AI。
+
+六个阶段的微观 / 宏观循环；有内容可打开，没有内容一键复制生成指令给 AI。
 
 ![项目总览](docs/screenshots/overview.png)
+
+### 交付画布
+
+**候选工作流**：现在真实怎么做事（触发、步骤、回退、证据），和顾客旅程分开。
+
+![候选工作流](docs/screenshots/table-workflows.png)
+
+**纵向切片**：从输入到结果的最小可运行链路；故事板是体验分格，本表是切片与取舍。
+
+![纵向切片](docs/screenshots/table-slice.png)
 
 ### 共情阶段
 
@@ -41,7 +60,7 @@
 
 ![用户画像](docs/screenshots/persona.png)
 
-**移情图**：Says / Thinks / Does / Feels 四象限，自动检测"说 vs 做"矛盾，提炼核心洞察。
+**移情图**：Says / Thinks / Does / Feels 四象限，自动检测「说 vs 做」矛盾，提炼核心洞察。
 
 ![移情图](docs/screenshots/empathy-map.png)
 
@@ -51,7 +70,7 @@
 
 ### 定义阶段
 
-**价值主张画布**：顾客任务/痛点/收益 ↔ 产品/止痛剂/增益，自动计算契合度，检测"自嗨功能"。
+**价值主张画布**：顾客任务/痛点/收益 ↔ 产品/止痛剂/增益，自动计算契合度，检测「自嗨功能」。
 
 ![价值主张画布](docs/screenshots/value-canvas.png)
 
@@ -77,14 +96,13 @@
 
 ### AI 辅助桌面研究
 
-**来源管理板**：记录二手资料的出处、摘要、可信度与相关性，按筛选状态或来源类型分组；低可信来源自动标红。
+**来源管理板**：记录二手资料的出处、摘要、可信度与相关性；低可信来源自动标红。
 
 ![来源管理板](docs/screenshots/source-board.png)
 
-**综合矩阵**：跨来源对比观点——共识 / 分歧 / 不确定，每条观点关联来源编号；每个页面都内置「让 AI 填充」「质量审查」prompt。
+**综合矩阵**：跨来源对比观点——共识 / 分歧 / 不确定，每条观点关联来源编号。
 
 ![综合矩阵](docs/screenshots/synthesis.png)
-
 
 ---
 
@@ -94,12 +112,12 @@
 
 ```bash
 # Claude Code（全局）
-mkdir -p ~/.claude/skills && git clone https://github.com/你的用户名/design-thinking-skill.git ~/.claude/skills/design-thinking
+mkdir -p ~/.claude/skills && git clone https://github.com/losebird/design-thinking-skill.git ~/.claude/skills/design-thinking
 
 # Claude Code（项目内）
-mkdir -p .claude/skills && git clone https://github.com/你的用户名/design-thinking-skill.git .claude/skills/design-thinking
+mkdir -p .claude/skills && git clone https://github.com/losebird/design-thinking-skill.git .claude/skills/design-thinking
 
-# Codex / 其他支持 skills 的 agent
+# Codex / Grok / 其他支持 skills 的 agent
 # 克隆到该 agent 文档说明的 skills 目录
 ```
 
@@ -113,16 +131,45 @@ mkdir -p .claude/skills && git clone https://github.com/你的用户名/design-t
 用设计思维帮我分析一个想法：给加班的上班族做一个智能快餐柜
 ```
 
-agent 会自动完成：
-1. 生成项目数据
-2. 渲染所有工具页面到 `design-thinking/<项目名>/pages/`
-3. 在浏览器打开 `pages/dashboard.html`
+agent 会先问三件事（一句话挑战、当前阶段、已有资料），再：
+
+1. 写入 `design-thinking/<项目名>/project.json`
+2. 渲染工具页面到同目录 `pages/`
+3. 打开 `pages/dashboard.html`
+
+之后说「继续」按核心路径往下走；设计确认后说「开工」。
 
 **你不需要运行任何命令。**
 
 ### 先看示例
 
-打开 `examples/demo/dashboard.html`（智能快餐柜，含 8 张交付画布的完整示例）或 `examples/demo-clinic/dashboard.html`（社区医院慢病复诊，**只含设计画布**，交付表故意留空）。
+| 示例 | 路径 | 说明 |
+|---|---|---|
+| 智能快餐柜 | [`examples/demo/dashboard.html`](examples/demo/dashboard.html) | 49 张画布都有内容，含 8 张交付表 |
+| 社区医院慢病复诊 | [`examples/demo-clinic/dashboard.html`](examples/demo-clinic/dashboard.html) | 只含设计画布，交付表故意留空 |
+| 拍板（电商决策台） | [`design-thinking/ecommerce-ai/`](design-thinking/ecommerce-ai/) | 完整 dogfood：画布 + 已生成的开工包 |
+
+---
+
+## 📦 开工包长什么样
+
+用户确认设计后，`scripts/handoff.py` 写到 `project.json` 所在目录：
+
+```
+docs/idea.md            初始创意
+docs/prd.md             产品需求（含交付表第 11–13 节）
+docs/draft-edited.md    详细设计：页面 / API / 对象 / Agent
+docs/test-cases.md      测试用例
+AGENTS.md               给 coding agent 的开工指令
+README.md               怎么跑空壳
+DESIGN.md               视觉与组件规范
+frontend/               Vite + React + TypeScript + Tailwind + shadcn/ui（:5173）
+backend/                FastAPI + uv + SQLite + 产品内 Agent（:8000）
+```
+
+空壳路由只有 `/` 与 `/agent`。推断出的业务页面、API、Agent 工具写在 `docs/draft-edited.md`，由 coding agent 补进 `frontend/` / `backend/`。密钥放在 `backend/.env`（仓库里只有 `.env.example`）。
+
+阻断缺口（缺画像 / PoV / 矩阵选中点子 / 盒子）时默认不写文件；交付表为空只警告。用户说「我知道，先继续」时加 `--continue`。
 
 ---
 
@@ -130,53 +177,41 @@ agent 会自动完成：
 
 ```
 SKILL.md                    agent 入口（安装后 agent 自动读取）
-tools.json                  工具注册表（唯一来源：阶段、文件、数据路径、完成判断、入场/开工门禁）
+tools.json                  工具注册表（阶段、文件、数据路径、完成判断、入场/开工门禁）
 README.md                   本文件
 LICENSE                     MIT（代码）+ CC BY-NC-SA 4.0（内容）
+CHANGELOG.md                版本记录
 
-templates/                  交互模板（单文件 HTML，离线可用；通用模板 board/table/radial 配合预设复用）
-  dashboard.html            ← 项目统一入口，双击即可打开
-  overview.html             工具速查 + 项目进度
-  persona.html              用户画像
-  ...（其余工具页面，清单见 tools.json）
-
-presets/                    看板 / 表格 / 环形图预设（20+ 个）
-  boards.json               头脑风暴、AEIOU、回溯板等
-  tables.json               访谈提纲、试验表、测试计划等
-  radials.json              雏菊图、360 视角、利益相关者等
+templates/                  交互模板（单文件 HTML；通用 board/table/radial 配合预设复用）
+presets/                    看板 / 表格 / 环形图预设（含 8 张交付表列定义）
 
 scripts/
   render.py                 渲染脚本（Python 标准库，agent 自动调用）
-  validate.py               数据质量检查
+  validate.py               数据质量检查（含交付证据规则）
   handoff.py                用户确认后生成 PRD / Spec / 前后端+Agent 空壳
+  gates.py                  入场 / 核心 / 开工门禁的共享求值
 
 assets/app-scaffold/        开工包空壳（Vite+React / FastAPI + Agent）
 
 references/                 agent 读取的方法论与提示词
-  empathize.md              共情阶段方法
-  define.md                 定义视角方法
-  ideate.md                 构思方法
-  prototype.md              原型方法
-  test.md                   测试方法
-  reflect.md                反思方法
-  prompts.md                各工具提示词模板
+  empathize.md … reflect.md 六个阶段方法
+  delivery.md               八张交付画布怎么挂、怎么填
+  handoff.md                确认设计后如何生成开工包
+  desk-research.md          二手资料研究
+  prompts.md                各工具提示词
   tools-index.md            工具与数据字段索引
-  quality.md                各工具评分标准与好坏示例
-  handoff.md                确认设计后生成 PRD / Spec / 项目目录
+  quality.md                评分标准与好坏示例
 
-schema/
-  project.schema.json       项目数据 JSON Schema
+schema/project.schema.json  项目数据 JSON Schema
 
 examples/
-  smart-locker.json         示例项目：智能快餐柜
-  clinic.json               设计画布示例（无交付表）：社区医院慢病复诊
-  demo/                     智能快餐柜渲染好的演示页面
-  demo-clinic/              医院项目渲染好的设计页面
+  smart-locker.json         智能快餐柜（含交付表）
+  clinic.json               社区医院（只含设计画布）
+  demo/  demo-clinic/       对应渲染好的页面
+
+design-thinking/ecommerce-ai/  拍板 dogfood（画布 + 开工包）
 
 dev/                        开发用（使用本 skill 不需要关心）
-  src/                      模板源码（构建前）
-  build.py                  构建脚本
-  check.mjs                 Playwright 截图 + 控制台检查
 ```
 
 ---
@@ -186,23 +221,23 @@ dev/                        开发用（使用本 skill 不需要关心）
 ```
 你  →  "帮我分析XXX项目"
          ↓
-Agent  →  读取 SKILL.md + references/
+Agent  →  问清挑战 / 阶段 / 已有资料
          ↓
 Agent  →  生成 project.json
          ↓
-Agent  →  运行 scripts/validate.py（自动检查数据质量）
+Agent  →  运行 scripts/validate.py
          ↓
-Agent  →  运行 scripts/render.py --all（生成 HTML 页面）
+Agent  →  运行 scripts/render.py --all → pages/
          ↓
 Agent  →  打开 pages/dashboard.html
          ↓
-你  →  在浏览器里查看、编辑各工具页面
+你  →  查看、编辑；说「继续」沿 12 张核心往下走
          ↓
 你  →  点「复制给 AI」→ 把修改贴回对话
          ↓
 Agent  →  合并数据，重新渲染
          ↓
-你  →  “没问题了，开工”
+你  →  「没问题了，开工」
          ↓
 Agent  →  运行 scripts/handoff.py
          ↓
@@ -210,6 +245,20 @@ Agent  →  运行 scripts/handoff.py
          ↓
 你  →  把 AGENTS.md 交给 coding agent 做产品
 ```
+
+---
+
+## 🚪 三张清单
+
+`tools.json` 的 `gates` 是唯一来源。三者不是同一张表：
+
+| 清单 | 口径 | 效果 |
+|---|---|---|
+| **核心** `core:1` | 12 张（设计 5 · 交付 7） | 仪表盘下一步、进度条、SKILL 核心画布 |
+| **阶段入场** `gates.enter` | 进入下一阶段前建议补齐 | ⚠️，用户说「我知道，先继续」可跳过 |
+| **开工阻断** `gates.handoffBlock` | 画像、PoV、选中点子、盒子 | 缺任一则 `handoff.py` 不写文件 |
+
+交付核心为空只警告、仍可开工。现场调查是进入构思前的额外入场；切片在进入测试前；验证指标在进入反思前。
 
 ---
 
@@ -247,8 +296,9 @@ node dev/check.mjs ./screenshots
 1. **你生成的一切都是假设**，直到被真实用户验证——每个工具都有 `toVerify` 清单
 2. **方案不是需求**——需求、痛点、PoV 中出现具体功能词时自动提醒
 3. **区分证据来源**——`quote` 原话 / `observed` 观察 / `inferred` 推断 / `assumed` 假设；交付表入选须有原话/观察，通过须有非示例证据（`validate.py` ❌）
-4. **Hook 模型伦理检查**——目标是帮用户养成他们自己想要的习惯，拒绝操纵式设计
-5. **用户是主角**——关键取舍交给用户决定，agent 给选项和理由
+4. **未知就写未知**——接口、权限、试点不要为过关改成已确认；本地演练不要标成试点/生产通过
+5. **Hook 模型伦理检查**——目标是帮用户养成他们自己想要的习惯，拒绝操纵式设计
+6. **用户是主角**——关键取舍交给用户决定，agent 给选项和理由
 
 ---
 
@@ -256,7 +306,8 @@ node dev/check.mjs ./screenshots
 
 - 主要基于 Michael Lewrick 等著 *The Design Thinking Playbook*（Wiley, 2018）
 - Hook 模型出自 Nir Eyal《Hooked》；JTBD 由 Clayton Christensen 等人推广
-- 对原讲义的几处勘误：移情图中"看"应对应 Sees；SCAMPER 的 R 应为 Rearrange（重组）
+- 交付画布的八个阶段来自 FDE 交付实践，嵌进原有六阶段流程
+- 对原讲义的几处勘误：移情图中「看」应对应 Sees；SCAMPER 的 R 应为 Rearrange（重组）
 
 ---
 
@@ -268,4 +319,3 @@ node dev/check.mjs ./screenshots
 |---|---|
 | 代码（scripts、templates、dev、schema、presets） | [MIT License](LICENSE) |
 | 文档与内容（SKILL.md、README、references、examples） | [CC BY-NC-SA 4.0](LICENSE) |
-
