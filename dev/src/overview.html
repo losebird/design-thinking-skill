@@ -48,15 +48,15 @@ const PH=[
  {k:'reflect',n:'反思',en:'Reflect',c:'var(--pink)',d:'每个小循环后回溯、改进'}];
 const has=(o)=>{if(o==null)return false;if(Array.isArray(o))return o.length>0;if(typeof o==='object')return Object.keys(o).some(k=>k!=='id'&&has(o[k]));return String(o).trim()!==''&&o!==false&&o!==0};
 // 工具清单来自 tools.json（DT.TOOLS）
-const TOOLS=DT.TOOLS.map(t=>[t.phase,t.name,t.desc,t.when,t.file,s=>DT.hasData(t,s),t.path[0],t.core]);
+const TOOLS=DT.TOOLS.map(t=>[t.phase,t.name,t.desc,t.when,t.file,s=>DT.hasData(t,s),t.path[0],t.core,t.method]);
 let sel=null,q='',fm='all';
 function verifyList(s){const out=[];(function walk(o,p){if(!o||typeof o!=='object')return;for(const k in o){if(k==='toVerify'&&Array.isArray(o[k]))o[k].forEach(v=>out.push({t:typeof v==='string'?v:(v.text||''),p}));else walk(o[k],p?p+'.'+k:k)}})(s,'');return out.filter(x=>x.t)}
 function render(){const s=DT.st,app=document.getElementById('app');app.innerHTML='';s.meta.phase=s.meta.phase||'empathize';
  const c=h('div',{class:'chal'});c.appendChild(h('span',{class:'hint'},'设计挑战'));c.appendChild(ed(h('div'),s.meta,'challenge','我们要为谁解决什么问题？'));app.appendChild(c);
  app.appendChild(h('div',{class:'sec'},'微观循环'));app.appendChild(h('p',{class:'secsub'},'点击阶段筛选下方工具；双击设为“当前阶段”。回溯箭头代表随时可以回到前面的阶段迭代。'));
  const cy=h('div',{class:'cyc',role:'group','aria-label':'设计思维阶段'});
- PH.forEach((p,i)=>{const ts=TOOLS.filter(t=>t[0]===p.k),done=ts.filter(t=>t[5](s)).length;
-  const b=h('button',{class:'ph'+(sel===p.k?' on':'')+(s.meta.phase===p.k?' cur':''),style:'--c:'+p.c,'aria-pressed':sel===p.k?'true':'false',title:p.d+'（双击设为当前阶段）'},'<b>'+p.n+'</b><span class="en">'+p.en+'</span><span class="cnt">'+done+' / '+ts.length+' 个工具有内容</span><span class="bar"><i style="width:'+(ts.length?done/ts.length*100:0)+'%"></i></span>');
+ PH.forEach((p,i)=>{const ts=DT.coreTools().filter(t=>t.phase===p.k),done=ts.filter(t=>DT.hasData(t,s)).length;
+  const b=h('button',{class:'ph'+(sel===p.k?' on':'')+(s.meta.phase===p.k?' cur':''),style:'--c:'+p.c,'aria-pressed':sel===p.k?'true':'false',title:p.d+'（双击设为当前阶段）'},'<b>'+p.n+'</b><span class="en">'+p.en+'</span><span class="cnt">'+done+' / '+ts.length+' 个核心</span><span class="bar"><i style="width:'+(ts.length?done/ts.length*100:0)+'%"></i></span>');
   b.onclick=()=>{sel=sel===p.k?null:p.k;render()};b.ondblclick=()=>{s.meta.phase=p.k;save();render()};
   cy.appendChild(b);if(i<PH.length-1)cy.appendChild(h('span',{class:'arr','aria-hidden':'true'},'→'))});
  app.appendChild(cy);
@@ -67,7 +67,7 @@ function render(){const s=DT.st,app=document.getElementById('app');app.innerHTML
  M.forEach(m=>{const sel=s.meta.macro===m[0];const b=h('button',{'aria-pressed':sel?'true':'false',class:m[0]==='pivot'?'pv':''},m[1]+(m[0]==='pivot'?'':'<small>'+m[2]+'</small>'));b.title=m[2];b.onclick=()=>{if(s.meta.macro===m[0])return;s.meta.macro=m[0];save();render();DT.toast('已标记为：'+macroLabels[m[0]])};mc.appendChild(b)});app.appendChild(mc);
  // 项目状态卡片（嵌入式仪表盘）
  const totalT=TOOLS.length,doneT=TOOLS.filter(t=>t[5](s)).length;
-  const coreT=TOOLS.filter(t=>t[7]===1),coreDoneT=coreT.filter(t=>t[5](s)).length;
+  const cs=DT.coreStats(s);
  const vl2=[];(function wk(o,p){if(!o||typeof o!=='object')return;for(const k in o){if(k==='toVerify'&&Array.isArray(o[k]))o[k].forEach(v=>vl2.push(typeof v==='string'?v:(v.text||'')));else wk(o[k],p?p+'.'+k:k)}})(s,'');
  const pCard=h('div',{style:'border:1px solid var(--border);border-radius:12px;padding:12px 14px;margin-bottom:14px;background:var(--bg)'});
  const pHd=h('div',{style:'display:flex;justify-content:space-between;align-items:center;margin-bottom:10px'});
@@ -76,22 +76,21 @@ function render(){const s=DT.st,app=document.getElementById('app');app.innerHTML
  pHd.appendChild(dbLink);
  pCard.appendChild(pHd);
  const pRow=h('div',{style:'display:grid;grid-template-columns:repeat(4,1fr);gap:8px'});
- [[doneT+'/'+totalT,'已完成工具','var(--blue)'],[coreDoneT+'/'+coreT.length,'核心工具','var(--green)'],[vl2.filter(Boolean).length,'待验证项','var(--orange)'],[(PH.find(p=>p.k===s.meta.phase)||PH[0]).n,'当前阶段','var(--purple)']].forEach(([val,label,c])=>{
+ [[doneT+'/'+totalT,'已完成工具','var(--blue)'],[cs.coreDone+'/'+cs.cores,'核心 · 设计 '+cs.designDone+'/'+cs.design+' · 交付 '+cs.deliveryDone+'/'+cs.delivery,'var(--green)'],[vl2.filter(Boolean).length,'待验证项','var(--orange)'],[(PH.find(p=>p.k===s.meta.phase)||PH[0]).n,'当前阶段','var(--purple)']].forEach(([val,label,c])=>{
    const cell=h('div',{style:'border:1px solid var(--border);border-radius:8px;padding:8px 10px;background:var(--surface)'});
    cell.appendChild(h('div',{style:'font-size:20px;font-weight:750;color:'+c},String(val)));
    cell.appendChild(h('div',{style:'font-size:11.5px;color:var(--muted)'},label));
    pRow.appendChild(cell);
  });
  pCard.appendChild(pRow);
- // 下一步一句话建议
- const hasPOV=has(s.define),hasPersona=has(s.personas),hasMatrix=has(s.ideate&&s.ideate.matrix&&s.ideate.matrix.items),hasProto=has(s.prototype)||(s.boards&&has(s.boards.mvp&&s.boards.mvp.cards)),hasRP=has(s.researchPlan&&s.researchPlan.hypotheses);
+ const ns=DT.nextSteps(s)[0];
  let hint='';
- if(!hasPersona) hint='建议下一步：生成用户画像 → <a href="persona.html" style="color:var(--blue)">persona.html</a>';
- else if(!hasPOV) hint='建议下一步：写出 POV 洞察句 → <a href="pov.html" style="color:var(--blue)">pov.html</a>';
- else if(!hasMatrix) hint='建议下一步：用丘吉尔矩阵筛选方案 → <a href="matrix.html" style="color:var(--blue)">matrix.html</a>';
- else if(!hasProto) hint='建议下一步：制作 MVP 画布 → <a href="board-mvp.html" style="color:var(--blue)">board-mvp.html</a>';
- else if(!hasRP) hint='建议下一步：制定用户研究计划 → <a href="research-plan.html" style="color:var(--blue)">research-plan.html</a>';
- else hint='全部核心工具已有内容 🎉  继续迭代或打开 <a href="dashboard.html" style="color:var(--blue)">仪表盘</a> 查看摘要。';
+ if(ns&&ns.handoff) hint='建议下一步：确认设计并开工 → 打开 <a href="dashboard.html" style="color:var(--blue)">仪表盘</a> 复制开工指令';
+ else if(ns&&ns.ok) hint='核心工具已有内容 🎉  继续迭代或打开 <a href="dashboard.html" style="color:var(--blue)">仪表盘</a>。';
+ else if(ns){
+  const canOpen=DT.pages&&DT.pages.indexOf(ns.f)>=0;
+  hint='建议下一步：'+esc(ns.t)+(canOpen?' → <a href="'+esc(ns.f)+'" style="color:var(--blue)">'+esc(ns.f)+'</a>':'');
+ }
  if(hint){const hn=h('div',{style:'margin-top:10px;font-size:13.5px;padding:8px 10px;border-radius:8px;background:var(--blue-s);color:var(--blue)'});hn.innerHTML=hint;pCard.appendChild(hn);}
  app.appendChild(pCard);
  app.appendChild(h('div',{class:'sec'},'工具速查表'));app.appendChild(h('p',{class:'secsub'},'已有内容的工具可直接打开；未开始的工具可复制一句话交给 agent 生成。'));
@@ -99,9 +98,14 @@ function render(){const s=DT.st,app=document.getElementById('app');app.innerHTML
  const sg=h('div',{class:'seg'});[['all','全部'],['done','有内容'],['todo','未开始']].forEach(o=>{const b=h('button',{'aria-pressed':fm===o[0]?'true':'false'},o[1]);b.onclick=()=>{fm=o[0];render()};sg.appendChild(b)});f.appendChild(sg);app.appendChild(f);
  const g=h('div',{class:'tg'});app.appendChild(g);
  function grid(){g.innerHTML='';let n=0;
-  TOOLS.forEach(t=>{if(sel&&t[0]!==sel)return;const ok=t[5](s);if(fm==='done'&&!ok||fm==='todo'&&ok)return;if(q&&(t.slice(1,5).join(' ')).toLowerCase().indexOf(q.toLowerCase())<0)return;n++;
+  TOOLS.slice().sort((a,b)=>{
+    const ca=a[7]===1?0:1,cb=b[7]===1?0:1;if(ca!==cb)return ca-cb;
+    const da=DT.isDelivery({method:a[8]})?1:0,db=DT.isDelivery({method:b[8]})?1:0;if(da!==db)return da-db;
+    return 0;
+  }).forEach(t=>{if(sel&&t[0]!==sel)return;const ok=t[5](s);if(fm==='done'&&!ok||fm==='todo'&&ok)return;if(q&&(t.slice(1,5).join(' ')).toLowerCase().indexOf(q.toLowerCase())<0)return;n++;
    const p=PH.find(x=>x.k===t[0]);const d=h('div',{class:'tl',style:'--c:'+p.c});
-   d.innerHTML='<div class="t"><b>'+esc(t[1])+'</b>'+(ok?'<span class="badge ok">有内容</span>':'<span class="badge mute">未开始</span>')+'</div><div class="u">'+esc(t[2])+'</div><div class="w">何时用：'+esc(t[3])+' · '+p.n+'</div>';
+   const deliv=DT.isDelivery({method:t[8]})?'<span class="badge">交付</span>':'';
+   d.innerHTML='<div class="t"><b>'+esc(t[1])+'</b>'+deliv+(ok?'<span class="badge ok">有内容</span>':'<span class="badge mute">未开始</span>')+'</div><div class="u">'+esc(t[2])+'</div><div class="w">何时用：'+esc(t[3])+' · '+p.n+'</div>';
    const a=h('div',{class:'act'});
    if(ok||(DT.pages&&DT.pages.indexOf(t[4])>=0))a.appendChild(h('a',{class:'open',href:t[4]},(ok?'打开 ':'打开空白页 ')+esc(t[4])));
    const cp=h('button',{},ok?'复制继续指令':'复制生成指令');cp.onclick=()=>DT.copy((ok?'请基于当前项目数据继续完善「':'请用设计思维 skill 为当前项目生成「')+t[1]+'」（数据路径 '+t[6]+'，输出 '+t[4]+'）。','已复制，粘贴给 agent');a.appendChild(cp);

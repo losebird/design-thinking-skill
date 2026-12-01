@@ -8,6 +8,10 @@
 
 /* 进度条 */
 .db-progress{margin:12px 0 0;display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
+.db-handoff{border:2px solid var(--green);border-radius:12px;padding:14px 16px;margin-bottom:16px;background:var(--green-s)}
+.db-handoff h3{margin:0 0 8px;font-size:15px;color:var(--green)}
+.db-handoff p{margin:0 0 8px;font-size:13.5px;line-height:1.55}
+.db-handoff .db-handoff-actions{display:flex;flex-wrap:wrap;gap:8px}
 .db-ph{border-radius:8px;padding:8px 10px;border:2px solid transparent;cursor:default;background:var(--soft)}
 .db-ph.cur{border-color:var(--c);background:var(--bg);box-shadow:0 0 0 1px var(--c)}
 .db-ph-name{font-size:12.5px;font-weight:650;color:var(--c)}
@@ -181,9 +185,25 @@ const PV={
   s=>{const r=rowsOf(s.tables&&s.tables.experiments);return r.length?`${r.length} 条试验`:'未填写'},
  'board-retro.html':
   s=>{const b=s.boards&&s.boards.retro;if(!b)return '未填写';const n=Object.values(b.cards||{}).flat().length;return n?`${n} 条复盘`:'未填写'},
+ 'table-workflows.html':
+  s=>{const r=rowsOf(s.tables&&s.tables.workflows);if(!r.length)return '未填写';const n=r.filter(x=>x.disposition==='入选').length;return `${r.length} 条工作流${n?` · 入选 ${n}`:''}`},
+ 'table-outcome.html':
+  s=>{const r=rowsOf(s.tables&&s.tables.outcome);if(!r.length)return '未填写';const n=r.filter(x=>x.status==='已确认').length;return `${r.length} 条约定${n?` · 已确认 ${n}`:''}`},
+ 'table-environment.html':
+  s=>{const r=rowsOf(s.tables&&s.tables.environment);if(!r.length)return '未填写';const unk=r.filter(x=>x.status==='未知'||x.status==='阻塞').length;return `${r.length} 条发现${unk?` · ${unk} 条未知/阻塞`:''}`},
+ 'table-slice.html':
+  s=>{const r=rowsOf(s.tables&&s.tables.slice);if(!r.length)return '未填写';const ok=r.filter(x=>x.status==='已跑通').length;return `${r.length} 条${ok?` · 已跑通 ${ok}`:''}`},
+ 'table-evalMetrics.html':
+  s=>{const r=rowsOf(s.tables&&s.tables.evalMetrics);if(!r.length)return '未填写';const pass=r.filter(x=>x.status==='通过').length;return `${r.length} 条指标 · 通过 ${pass}`},
+ 'table-pilot.html':
+  s=>{const r=rowsOf(s.tables&&s.tables.pilot);if(!r.length)return '未填写';return `${r.length} 条试点记录`},
+ 'table-handover.html':
+  s=>{const r=rowsOf(s.tables&&s.tables.handover);if(!r.length)return '未填写';const pass=r.filter(x=>x.status==='通过').length;return `${r.length} 条移交${pass?` · 通过 ${pass}`:''}`},
+ 'board-improvement.html':
+  s=>{const b=s.boards&&s.boards.improvement;if(!b)return '未填写';const n=Object.values(b.cards||{}).flat().length;return n?`${n} 张卡片`:'未填写'},
 };
-// [阶段, 中文名, 文件, 有数据?, 重要(1核心/2补充), 预览函数, 数据路径]
-const TOOLS=DT.TOOLS.map(t=>[t.phase,t.name,t.file,s=>DT.hasData(t,s),t.core,PV[t.file]||(s=>DT.hasData(t,s)?'已填写':'未填写'),t.path.join(', ')]);
+// [阶段, 中文名, 文件, 有数据?, 重要(1核心/2补充), 预览函数, 数据路径, method]
+const TOOLS=DT.TOOLS.map(t=>[t.phase,t.name,t.file,s=>DT.hasData(t,s),t.core,PV[t.file]||(s=>DT.hasData(t,s)?'已填写':'未填写'),t.path.join(', '),t.method]);
 const exists=f=>!!(DT.pages&&DT.pages.indexOf(f)>=0);
 
 function collectVerify(s){
@@ -195,23 +215,8 @@ function collectVerify(s){
   return out.filter(x=>x.t);
 }
 
-function nextSteps(s){
-  const steps=[];
-  const hasPersona=has(s.personas);
-  const hasPOV=has(s.define);
-  const mx=s.ideate&&s.ideate.matrix;const hasMatrix=mx&&has(mx.items||Object.values(mx).find(v=>Array.isArray(v)));
-  const hasProto=has(s.prototype)||okFile('board-mvp.html',s);
-  const hasResearch=has(s.researchPlan&&s.researchPlan.hypotheses);
-  const hasVC=has(s.valueCanvas);
-  if(!hasPersona) steps.push({t:'建立用户画像',d:'用 AI 生成第一个画像，作为后续所有工具的基础',f:'persona.html',ok:false});
-  if(hasPersona&&!hasPOV) steps.push({t:'写出 POV 洞察句',d:'把访谈/观察收敛成清晰的问题陈述',f:'pov.html',ok:false});
-  if(hasPOV&&!hasMatrix) steps.push({t:'用丘吉尔矩阵筛选方案',d:'选出最值得原型化的方向',f:'matrix.html',ok:false});
-  if(hasMatrix&&!hasVC) steps.push({t:'检验价值主张画布',d:'验证方案是否真正对准用户痛点',f:'value-canvas.html',ok:false});
-  if(hasMatrix&&!hasProto) steps.push({t:'制作 MVP 画布',d:'定义最小实验与成功标准',f:'board-mvp.html',ok:false});
-  if(hasProto&&!hasResearch) steps.push({t:'制定用户研究计划',d:'在真实用户面前测试前，整理假设与访谈提纲',f:'research-plan.html',ok:false});
-  if(!steps.length) steps.push({t:'继续迭代',d:'所有核心工具已有内容，查看工具总览或修改任意页面',f:'overview.html',ok:true});
-  return steps.slice(0,3);
-}
+function nextSteps(s){return DT.nextSteps(s)}
+function handoffPrompt(s){return DT.handoffPrompt(s)}
 
 function genPrompt(tool){
   const s=DT.st;
@@ -237,9 +242,10 @@ function render(){
   // 进度条
   const prog=h('div',{class:'db-progress'});
   PH.forEach(p=>{
-    const ts=TOOLS.filter(t=>t[0]===p.k),done=ts.filter(t=>t[3](s)).length;
-    const pd=h('div',{class:'db-ph'+(s.meta.phase===p.k?' cur':''),style:'--c:'+p.c});
-    pd.innerHTML=`<div class="db-ph-name">${p.n}</div><div class="db-ph-bar"><i style="width:${ts.length?done/ts.length*100:0}%"></i></div><div class="db-ph-cnt">${done}/${ts.length}</div>`;
+    const ts=DT.coreTools().filter(t=>t.phase===p.k);
+    const done=ts.filter(t=>DT.hasData(t,s)).length;
+    const pd=h('div',{class:'db-ph'+(s.meta.phase===p.k?' cur':''),style:'--c:'+p.c,title:'本阶段核心工具'});
+    pd.innerHTML=`<div class="db-ph-name">${p.n}</div><div class="db-ph-bar"><i style="width:${ts.length?done/ts.length*100:0}%"></i></div><div class="db-ph-cnt">${done}/${ts.length} 核心</div>`;
     prog.appendChild(pd);
   });
   hl.appendChild(prog);
@@ -256,7 +262,7 @@ function render(){
 
   // ── 摘要数字 ──
   const totalT=TOOLS.length,doneT=TOOLS.filter(t=>t[3](s)).length;
-  const coreT=TOOLS.filter(t=>t[4]===1),coreDoneT=coreT.filter(t=>t[3](s)).length;
+  const cs=DT.coreStats(s);
   const vl=collectVerify(s);
   // _vchecked 存 localStorage 避免污染 JSON 导出
   const vcKey='dt:vchecked:'+(s.meta.project||'default');
@@ -264,7 +270,7 @@ function render(){
   const checked=vcLoad();
   const pendV=vl.filter(x=>!checked.includes(x.t)).length;
   const stat=h('div',{class:'db-stats'});
-  [[doneT+' / '+totalT,'工具已填写','var(--blue)'],[coreDoneT+' / '+coreT.length,'核心工具','var(--green)'],[pendV,'待验证项','var(--orange)'],[(PH.find(p=>p.k===s.meta.phase)||PH[0]).n,'当前阶段','var(--purple)']].forEach(([v,l,c])=>{
+  [[doneT+' / '+totalT,'工具已填写','var(--blue)'],[cs.coreDone+' / '+cs.cores,'核心 · 设计 '+cs.designDone+'/'+cs.design+' · 交付 '+cs.deliveryDone+'/'+cs.delivery,'var(--green)'],[pendV,'待验证项','var(--orange)'],[(PH.find(p=>p.k===s.meta.phase)||PH[0]).n,'当前阶段','var(--purple)']].forEach(([v,l,c])=>{
     const cell=h('div',{class:'db-stat'});
     cell.appendChild(h('div',{class:'v',style:'color:'+c},String(v)));
     cell.appendChild(h('div',{class:'l'},l));
@@ -286,25 +292,60 @@ function render(){
     row.appendChild(nc);
     const na=h('div',{class:'db-next-actions'});
     if(!n.ok){
-      const tool=TOOLS.find(t=>t[2]===n.f);
-      if(tool){
-        const cp=h('button',{},'复制生成指令');
-        cp.onclick=()=>{const p=genPrompt(tool);DT.copy(p,'已复制，粘贴给 AI 即可')};
+      if(n.handoff){
+        const cp=h('button',{},'复制开工指令');
+        cp.onclick=()=>{const p=handoffPrompt(s);DT.copy(p,'已复制，粘贴给 AI 即可开工')};
         na.appendChild(cp);
+      }else{
+        const tool=TOOLS.find(t=>t[2]===n.f);
+        if(tool){
+          const cp=h('button',{},'复制生成指令');
+          cp.onclick=()=>{const p=genPrompt(tool);DT.copy(p,'已复制，粘贴给 AI 即可')};
+          na.appendChild(cp);
+        }
       }
     }
-    const link=h('a',{href:n.f},n.ok?'查看':'打开');
-    na.appendChild(link);
+    if(n.handoff||n.ok||exists(n.f)){
+      const link=h('a',{href:n.f},n.ok?'查看':(n.handoff?'说明':'打开'));
+      na.appendChild(link);
+    }
     row.appendChild(na);
     ni.appendChild(row);
   });
   nb.appendChild(ni);
   app.appendChild(nb);
 
+  // ── 开工包 ──
+  const ho=s.handoff||{};
+  const hb=h('div',{class:'db-handoff'});
+  hb.appendChild(h('h3',{},ho.generatedAt?'📦 开工包已生成':'📦 开工包 · PRD / Spec / 项目目录'));
+  if(ho.generatedAt){
+    hb.appendChild(h('p',{},'已于 '+esc(ho.generatedAt)+' 生成'+(ho.product?' · '+esc(ho.product):'')+'。把 <code>AGENTS.md</code> 交给 coding agent，按 <code>docs/prd.md</code> 与 <code>docs/draft-edited.md</code> 填 <code>frontend/</code> 和 <code>backend/</code>。'));
+  }else if(cs.missing.length){
+    hb.appendChild(h('p',{},'⚠️ 核心还缺：'+esc(cs.missing.map(DT.shortName).join('、'))+'。补齐后再开工更稳；用户说「我知道，先继续」也可以现在生成。'));
+  }else{
+    hb.appendChild(h('p',{},'核心画布已齐。设计确认没问题后，对 AI 说「开工」。会生成 PRD、给 coding agent 的 Spec，以及前后端分离、带产品内 Agent 的空壳（不把产品写完）。'));
+  }
+  const ha=h('div',{class:'db-handoff-actions'});
+  const hcp=h('button',{class:'primary'},ho.generatedAt?'复制开工说明':'复制开工指令');
+  hcp.onclick=()=>{
+    const t=ho.generatedAt
+      ? '开工包已在仓库根目录（AGENTS.md、DESIGN.md、docs/、frontend/、backend/）。请根据 docs/prd.md、docs/draft-edited.md 和 AGENTS.md 实现产品。前后端分离，产品内 Agent 走 FastAPI。不要改 pages/ 和 project.json。'
+      : handoffPrompt(s);
+    DT.copy(t,ho.generatedAt?'已复制给 coding agent 的说明':'已复制，粘贴给 AI 即可开工');
+  };
+  ha.appendChild(hcp);
+  hb.appendChild(ha);
+  app.appendChild(hb);
+
   // ── 各阶段工具卡片 ──
   app.appendChild(h('h3',{class:'sec'},'所有工具'));
   PH.forEach(p=>{
-    const ts=TOOLS.filter(t=>t[0]===p.k);
+    const ts=TOOLS.filter(t=>t[0]===p.k).slice().sort((a,b)=>{
+      const ca=a[4]===1?0:1,cb=b[4]===1?0:1;if(ca!==cb)return ca-cb;
+      const da=DT.isDelivery({method:a[7]})?1:0,db=DT.isDelivery({method:b[7]})?1:0;if(da!==db)return da-db;
+      return 0;
+    });
     const done=ts.filter(t=>t[3](s)).length;
     const sec=h('div',{class:'db-phase-sec'});
     const hd=h('div',{class:'db-phase-hd',style:'--c:'+p.c});
@@ -316,7 +357,7 @@ function render(){
       const ok=tool[3](s);
       const card=h('div',{class:'db-tool'+(ok?' has-data':''),style:'--c:'+p.c});
       const thd=h('div',{class:'db-tool-hd'});
-      thd.appendChild(h('span',{class:'db-tool-name'},tool[1]+(tool[4]===2?' ·':'')));
+      thd.appendChild(h('span',{class:'db-tool-name'},tool[1]+(DT.isDelivery({method:tool[7]})?' · 交付':'')));
       thd.appendChild(h('span',{class:'db-tool-badge'},ok?'有内容':'未开始'));
       card.appendChild(thd);
       const prev=h('div',{class:'db-tool-preview'});

@@ -540,5 +540,49 @@
    "success": [],
    "next": []
   }
+ },
+ "improvement": {
+  "title": "改进排序",
+  "en": "Improvement Backlog",
+  "phase": "reflect",
+  "intro": "按现场问题排改进：信号、拟改动、影响与成本、如何验证无回归。回溯板复盘过程；本板沉淀可复用能力。",
+  "cols": 4,
+  "voting": {
+   "enabled": true,
+   "perPerson": 3
+  },
+  "actionsEnabled": true,
+  "columns": [
+   {
+    "key": "signal",
+    "title": "现场信号",
+    "hint": "故障、采用差、成本、投诉",
+    "color": "orange"
+   },
+   {
+    "key": "change",
+    "title": "拟改动",
+    "hint": "这次改什么、不改什么",
+    "color": "blue"
+   },
+   {
+    "key": "impact",
+    "title": "影响与成本",
+    "hint": "业务影响、风险、工作量",
+    "color": "purple"
+   },
+   {
+    "key": "validate",
+    "title": "如何验证",
+    "hint": "回归、发布范围、回退",
+    "color": "green"
+   }
+  ],
+  "cards": {
+   "signal": [],
+   "change": [],
+   "impact": [],
+   "validate": []
+  }
  }
 }

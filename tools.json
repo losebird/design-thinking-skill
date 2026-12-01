@@ -1,5 +1,5 @@
 {
-  "_说明": "工具注册表：唯一来源。dev/build.py 会把它注入所有模板（仪表盘、总览、导入路径），并生成 references/tools-index.md 的工具表、更新 SKILL.md / README 中的工具数；scripts/render.py 用它决定生成哪些页面。check 中任一路径有内容即视为“有数据”；path 是该页面负责的数据路径。",
+  "_说明": "工具注册表：唯一来源。gates 定义阶段入场与开工阻断/警告；core:1 是仪表盘下一步与核心画布。dev/build.py 会把它注入所有模板（仪表盘、总览、导入路径），并生成 references/tools-index.md 的工具表、SKILL.md / delivery.md / handoff.md 的门禁表、更新 SKILL.md / README 中的工具数；scripts/render.py 用它决定生成哪些页面。check 中任一路径有内容即视为“有数据”；path 是该页面负责的数据路径。",
   "phases": [
     {
       "k": "empathize",
@@ -32,6 +32,243 @@
       "en": "Reflect"
     }
   ],
+  "gates": {
+    "_说明": "入场 / 开工 / 交付必备列 的唯一清单。validate.py、handoff.py、dev/build.py 都读这里。核心画布仍看 tools[].core:1。不要把四者合成一张表：入场 ≠ 核心 ≠ 开工阻断。",
+    "enter": [
+      {
+        "into": "define",
+        "kind": "path",
+        "path": "personas",
+        "file": "persona.html",
+        "skill": "至少 1 个用户画像（`personas` 非空）",
+        "empty": "personas 为空",
+        "hint": "进入定义阶段前需至少完成 1 个用户画像"
+      },
+      {
+        "into": "define",
+        "kind": "path",
+        "path": "empathyMap",
+        "file": "empathy-map.html",
+        "skill": "移情图有内容（`empathyMap` 非空）",
+        "empty": "empathyMap 为空",
+        "hint": "进入定义阶段前需完成移情图"
+      },
+      {
+        "into": "ideate",
+        "kind": "path",
+        "path": "define.jtbd",
+        "file": "pov.html",
+        "skill": "`define.jtbd` 非空",
+        "empty": "define.jtbd 为空",
+        "hint": "进入构思阶段前需完成 JTBD 语句"
+      },
+      {
+        "into": "ideate",
+        "kind": "path",
+        "path": "define.pov",
+        "file": "pov.html",
+        "skill": "`define.pov` 非空",
+        "empty": "define.pov 为空",
+        "hint": "进入构思阶段前需完成 PoV 句子"
+      },
+      {
+        "into": "ideate",
+        "kind": "path",
+        "path": "define.hmw",
+        "file": "pov.html",
+        "skill": "`define.hmw` 至少 1 条",
+        "empty": "define.hmw 为空",
+        "hint": "进入构思阶段前需至少 1 条 HMW 问题"
+      },
+      {
+        "into": "prototype",
+        "kind": "selected",
+        "path": "ideate.matrix",
+        "file": "matrix.html",
+        "skill": "`ideate.matrix` 至少 1 条 `selected: true` 的点子",
+        "empty": "ideate.matrix 中没有 selected:true 的点子",
+        "hint": "进入原型阶段前需在丘吉尔矩阵中选定至少 1 个方向"
+      },
+      {
+        "into": "prototype",
+        "kind": "any",
+        "paths": [
+          "boards.brainstorm",
+          "boards.crazy8",
+          "ideate.scamper"
+        ],
+        "files": [
+          "board-brainstorm.html",
+          "board-crazy8.html",
+          "scamper.html"
+        ],
+        "skill": "至少使用过一种发散工具（头脑风暴 / Crazy 8s / SCAMPER 任意非空）",
+        "empty": "没有使用任何发散工具（头脑风暴 / Crazy 8s / SCAMPER 均为空）",
+        "hint": "进入原型阶段前至少用一种发散工具产生点子"
+      },
+      {
+        "into": "ideate",
+        "kind": "table",
+        "path": "environment",
+        "file": "table-environment.html",
+        "skip": true,
+        "skill": "`tables.environment` 有内容（现场条件调查）",
+        "empty": "tables.environment 为空",
+        "hint": "进入构思前建议完成现场条件调查（数据/系统/接口/安全/组织）"
+      },
+      {
+        "into": "test",
+        "kind": "path",
+        "path": "prototype.box",
+        "file": "box.html",
+        "skill": "`prototype.box` 非空（盒子原则已填）",
+        "empty": "prototype.box 为空",
+        "hint": "进入测试阶段前需完成盒子原则"
+      },
+      {
+        "into": "test",
+        "kind": "path",
+        "path": "prototype.plan",
+        "file": "box.html",
+        "skill": "`prototype.plan` 非空",
+        "empty": "prototype.plan 为空",
+        "hint": "进入测试阶段前需完成原型规划"
+      },
+      {
+        "into": "test",
+        "kind": "table",
+        "path": "slice",
+        "file": "table-slice.html",
+        "skip": true,
+        "skill": "`tables.slice` 有内容（纵向切片）",
+        "empty": "tables.slice 为空",
+        "hint": "进入测试前建议完成纵向切片（可运行链路，不是分镜）"
+      },
+      {
+        "into": "reflect",
+        "kind": "table",
+        "path": "testplan",
+        "file": "table-testplan.html",
+        "skill": "`tables.testplan` 有内容（至少完成一份测试计划）",
+        "empty": "tables.testplan 为空",
+        "hint": "进入反思阶段前需至少完成一份测试计划"
+      },
+      {
+        "into": "reflect",
+        "kind": "table",
+        "path": "evalMetrics",
+        "file": "table-evalMetrics.html",
+        "skip": true,
+        "skill": "`tables.evalMetrics` 有内容（验证指标与证据）",
+        "empty": "tables.evalMetrics 为空",
+        "hint": "进入反思前建议完成验证指标与证据"
+      }
+    ],
+    "handoffBlock": [
+      {
+        "kind": "path",
+        "path": "personas",
+        "file": "persona.html",
+        "label": "用户画像 personas",
+        "md": "用户画像 `personas`"
+      },
+      {
+        "kind": "path",
+        "path": "define.pov",
+        "file": "pov.html",
+        "label": "PoV define.pov",
+        "md": "PoV `define.pov`"
+      },
+      {
+        "kind": "selected",
+        "path": "ideate.matrix",
+        "file": "matrix.html",
+        "label": "丘吉尔矩阵选中点子 ideate.matrix（selected: true）",
+        "md": "丘吉尔矩阵至少 1 条 `selected: true`"
+      },
+      {
+        "kind": "box",
+        "path": "prototype.box",
+        "file": "box.html",
+        "label": "盒子原则 prototype.box（名称或标语）",
+        "md": "盒子原则 `prototype.box`（名称、标语或已填内容）"
+      }
+    ],
+    "handoffWarnExtra": [
+      {
+        "kind": "path",
+        "path": "empathyMap",
+        "file": "empathy-map.html",
+        "label": "移情图 empathyMap",
+        "md": "移情图 `empathyMap`"
+      },
+      {
+        "kind": "path",
+        "path": "storyboard",
+        "file": "storyboard.html",
+        "label": "故事板 storyboard（Spec 主路径会变弱）",
+        "md": "故事板 `storyboard`（Spec 主路径会变弱）"
+      }
+    ],
+    "delivery": [
+      {
+        "file": "table-workflows.html",
+        "n": 1,
+        "title": "发现高价值问题",
+        "hang": "共情",
+        "reuse": "画像、移情图、旅程、访谈、利益相关者、桌面研究"
+      },
+      {
+        "file": "table-outcome.html",
+        "n": 2,
+        "title": "定义结果、范围与责任",
+        "hang": "定义视角",
+        "reuse": "JTBD / PoV / HMW、价值主张、假设清单"
+      },
+      {
+        "file": "table-environment.html",
+        "n": 3,
+        "title": "调查数据/系统/接口/安全/组织",
+        "hang": "定义视角（PoV 之后）",
+        "reuse": "竞品、研究空白、研究报告"
+      },
+      {
+        "file": "table-slice.html",
+        "n": 4,
+        "title": "设计方案 + 纵向切片",
+        "hang": "原型",
+        "reuse": "盒子原则、故事板、MVP、服务蓝图"
+      },
+      {
+        "file": "table-evalMetrics.html",
+        "n": 5,
+        "title": "运行 PoC 与 Eval",
+        "hang": "测试",
+        "reuse": "测试计划、试验表、A/B、反馈"
+      },
+      {
+        "file": "table-pilot.html",
+        "n": 6,
+        "title": "企业集成与受控 Pilot",
+        "hang": "反思",
+        "reuse": "—"
+      },
+      {
+        "file": "table-handover.html",
+        "n": 7,
+        "title": "生产、采用、验收交接",
+        "hang": "反思",
+        "reuse": "—"
+      },
+      {
+        "file": "board-improvement.html",
+        "n": 8,
+        "title": "持续改进",
+        "hang": "反思",
+        "reuse": "回溯板"
+      }
+    ]
+  },
   "tools": [
     {
       "phase": "empathize",
@@ -179,6 +416,23 @@
       "method": "empathize.md §8"
     },
     {
+      "phase": "empathize",
+      "name": "候选工作流（现状，不是旅程）",
+      "file": "table-workflows.html",
+      "tpl": "table",
+      "path": [
+        "tables.workflows"
+      ],
+      "check": [
+        "tables.workflows.rows"
+      ],
+      "core": 1,
+      "coreLabel": "候选工作流",
+      "desc": "现在真实怎么做事：触发、步骤、回退与证据；不是顾客旅程，也不是方案",
+      "when": "画像和移情图有初稿之后",
+      "method": "delivery.md §1"
+    },
+    {
       "phase": "prototype",
       "name": "故事板 Storyboard",
       "file": "storyboard.html",
@@ -193,6 +447,23 @@
       "desc": "用分镜讲清用户在具体情境中的经历",
       "when": "原型阶段具象化方案使用场景（to-be），向用户展示和收集反馈",
       "method": "prototype.md §1b"
+    },
+    {
+      "phase": "prototype",
+      "name": "纵向切片（可运行链路，不是分镜）",
+      "file": "table-slice.html",
+      "tpl": "table",
+      "path": [
+        "tables.slice"
+      ],
+      "check": [
+        "tables.slice.rows"
+      ],
+      "core": 1,
+      "coreLabel": "纵向切片",
+      "desc": "比较实现方式，打通一条端到端最小可运行链路；不是故事板分镜",
+      "when": "盒子原则有方向之后、写测试之前",
+      "method": "delivery.md §4"
     },
     {
       "phase": "empathize",
@@ -408,6 +679,38 @@
       "method": "desk-research.md §2.5"
     },
     {
+      "phase": "define",
+      "name": "结果与范围约定",
+      "file": "table-outcome.html",
+      "tpl": "table",
+      "path": [
+        "tables.outcome"
+      ],
+      "check": [
+        "tables.outcome.rows"
+      ],
+      "core": 1,
+      "desc": "结果、范围、非目标、责任人、停止条件",
+      "when": "PoV 和 HMW 收敛之后",
+      "method": "delivery.md §2"
+    },
+    {
+      "phase": "define",
+      "name": "现场条件调查",
+      "file": "table-environment.html",
+      "tpl": "table",
+      "path": [
+        "tables.environment"
+      ],
+      "check": [
+        "tables.environment.rows"
+      ],
+      "core": 1,
+      "desc": "数据、系统、接口、安全、组织能不能支撑",
+      "when": "结果约定有初稿、准备进入构思/原型之前",
+      "method": "delivery.md §3"
+    },
+    {
       "phase": "ideate",
       "name": "丘吉尔矩阵",
       "file": "matrix.html",
@@ -421,7 +724,8 @@
       "core": 1,
       "desc": "价值×可行性 或 影响×紧迫 两种维度收敛",
       "when": "点子太多需要排序",
-      "method": "ideate.md §9"
+      "method": "ideate.md §9",
+      "coreLabel": "丘吉尔矩阵（含 ≥1 个 selected）"
     },
     {
       "phase": "ideate",
@@ -680,6 +984,22 @@
       "method": "test.md §5"
     },
     {
+      "phase": "test",
+      "name": "验证指标与证据",
+      "file": "table-evalMetrics.html",
+      "tpl": "table",
+      "path": [
+        "tables.evalMetrics"
+      ],
+      "check": [
+        "tables.evalMetrics.rows"
+      ],
+      "core": 1,
+      "desc": "指标、阈值、必测项、结果与证据",
+      "when": "测试计划有场景之后",
+      "method": "delivery.md §5"
+    },
+    {
       "phase": "reflect",
       "name": "回溯板",
       "file": "board-retro.html",
@@ -694,6 +1014,54 @@
       "desc": "做得好 / 可改进 / 问题 / 行动项，含 6 步流程",
       "when": "每个阶段或冲刺结束后",
       "method": "reflect.md"
+    },
+    {
+      "phase": "reflect",
+      "name": "试点范围与结果",
+      "file": "table-pilot.html",
+      "tpl": "table",
+      "path": [
+        "tables.pilot"
+      ],
+      "check": [
+        "tables.pilot.rows"
+      ],
+      "core": 1,
+      "desc": "授权、集成、恢复、试点证据；本地测试不能冒充试点",
+      "when": "验证有结论、准备受控试点",
+      "method": "delivery.md §6"
+    },
+    {
+      "phase": "reflect",
+      "name": "验收与移交",
+      "file": "table-handover.html",
+      "tpl": "table",
+      "path": [
+        "tables.handover"
+      ],
+      "check": [
+        "tables.handover.rows"
+      ],
+      "core": 1,
+      "desc": "发布、采用、验收、交付物和责任移交",
+      "when": "试点有结果、准备交接",
+      "method": "delivery.md §7"
+    },
+    {
+      "phase": "reflect",
+      "name": "改进排序",
+      "file": "board-improvement.html",
+      "tpl": "board",
+      "path": [
+        "boards.improvement"
+      ],
+      "check": [
+        "boards.improvement.cards"
+      ],
+      "core": 2,
+      "desc": "按现场信号排改动、影响和回归验证",
+      "when": "上线后或每轮复盘后",
+      "method": "delivery.md §8"
     }
   ]
 }

@@ -15,20 +15,26 @@ table.t{border-collapse:collapse;width:100%;font-size:14px}
 .t .ops{white-space:nowrap;width:1%}
 .t .ops .icon{width:26px;height:26px;min-height:26px;font-size:13px}
 .t .rn{color:var(--muted);font-size:12px;width:1%}
+.t th.rn,.t td.rn{position:sticky;left:0;z-index:2;background:var(--soft)}
+.t td.rn{background:var(--bg);z-index:1}
+.t th.sticky,.t td.sticky{position:sticky;left:2.4em;z-index:1}
+.t th.sticky{background:var(--soft);z-index:2}
+.t td.sticky{background:var(--bg)}
 .addr{margin-top:10px}
 </style>
 <script>
 (function(){
 const {h,esc,save,ed}=DT;
-const TINT={blue:['var(--blue-s)','var(--blue)'],green:['var(--green-s)','var(--green)'],orange:['var(--orange-s)','var(--orange)'],red:['var(--red-s)','var(--red)'],purple:['var(--purple-s)','var(--purple)'],gray:['var(--surface)','var(--muted)'],yellow:['var(--yellow-s)','var(--yellow)']};
+const TINT={blue:['var(--blue-s)','var(--blue)'],green:['var(--green-s)','var(--green)'],orange:['var(--orange-s)','var(--orange)'],red:['var(--red-s)','var(--red)'],purple:['var(--purple-s)','var(--purple)'],gray:['var(--surface)','var(--muted)'],yellow:['var(--yellow-s)','var(--yellow)'],teal:['var(--teal-s)','var(--teal)']};
 const T=()=>{const t=DT.get(DT.target||'tables.table',{});t.columns=t.columns||[{key:'a',label:'列 1'}];if(!(t.rows&&t.rows.length)){const alt=t.questions||t.items;if(Array.isArray(alt)&&alt.length){t.rows=alt;delete t.questions;delete t.items}}t.rows=t.rows||[];t.rows.forEach(r=>{if(r&&!r.id)r.id=DT.nid('r')});return t};
+const currentTool=()=>{const tgt=DT.target||'';return (DT.TOOLS||[]).find(x=>(x.path||[]).indexOf(tgt)>=0)||null};
 function render(){const app=document.getElementById('app');app.innerHTML='';const t=T();
  if(t.intro)app.appendChild(h('p',{class:'intro'},esc(t.intro)));
  const tw=h('div',{class:'tw'});const tb=h('table',{class:'t'});
- tb.innerHTML='<thead><tr><th class="rn">#</th>'+t.columns.map(c=>'<th'+(c.width?' style="min-width:'+c.width+'px"':'')+'>'+esc(c.label)+(c.hint?'<small>'+esc(c.hint)+'</small>':'')+'</th>').join('')+'<th class="ops"><span class="hint">操作</span></th></tr></thead>';
+ tb.innerHTML='<thead><tr><th class="rn">#</th>'+t.columns.map((c,i)=>'<th class="'+(i===0?'sticky':'')+'"'+(c.width?' style="min-width:'+c.width+'px"':'')+'>'+esc(c.label)+(c.hint?'<small>'+esc(c.hint)+'</small>':'')+'</th>').join('')+'<th class="ops"><span class="hint">操作</span></th></tr></thead>';
  const body=h('tbody');
  t.rows.forEach((r,i)=>{const tr=h('tr');tr.appendChild(h('td',{class:'rn'},String(i+1)));
-  t.columns.forEach(c=>{const td=h('td');const ty=c.type||'text';
+  t.columns.forEach((c,ci)=>{const td=h('td',ci===0?{class:'sticky'}:{});const ty=c.type||'text';
    if(ty==='select'){const s=h('select',{'aria-label':c.label});s.innerHTML='<option value=""></option>'+(c.options||[]).map(o=>'<option'+(r[c.key]===o?' selected':'')+'>'+esc(o)+'</option>').join('');
      const paint=()=>{const col=(c.colors||{})[s.value];const tt=TINT[col];s.style.background=tt?tt[0]:'';s.style.color=tt?tt[1]:'';s.style.borderColor=tt?'transparent':''};paint();s.onchange=()=>{r[c.key]=s.value;paint();save()};td.appendChild(s)}
    else if(ty==='check'){const cb=h('input',{type:'checkbox','aria-label':c.label});cb.checked=!!r[c.key];cb.onchange=()=>{r[c.key]=cb.checked;save()};td.appendChild(cb)}
@@ -40,7 +46,13 @@ function render(){const app=document.getElementById('app');app.innerHTML='';cons
   op.append(u,d,x);tr.appendChild(op);body.appendChild(tr)});
  tb.appendChild(body);tw.appendChild(tb);app.appendChild(tw);
  if(!t.rows.length)app.appendChild(h('div',{class:'empty',style:'margin-top:10px'},'还没有内容'));
- const a=h('button',{class:'ghost addr'},'+ 添加'+(t.rowLabel||'一行'));a.onclick=()=>{const r={id:DT.nid('r')};t.columns.forEach(c=>r[c.key]=c.type==='check'?false:'');t.rows.push(r);save();render()};app.appendChild(a)}
+ const a=h('button',{class:'ghost addr'},'+ 添加'+(t.rowLabel||'一行'));a.onclick=()=>{const r={id:DT.nid('r')};t.columns.forEach(c=>r[c.key]=c.type==='check'?false:'');t.rows.push(r);save();render()};app.appendChild(a);
+ const tool=currentTool();if(tool&&DT.isDelivery(tool))app.appendChild(DT.aiPanel([{label:'让 AI 填充',kind:'fill',build:fillPrompt},{label:'质量审查',kind:'review',build:reviewPrompt}]))}
+function colSkeleton(t){const o={id:'r1'};(t.columns||[]).forEach(c=>{o[c.key]=c.type==='check'?false:(c.type==='select'&&c.options&&c.options[0])||''});return o}
+function fillPrompt(){const t=T(),tool=currentTool()||{},key=(DT.target||'').split('.').pop();
+ return '你是交付画布填写助手。方法见 references/delivery.md。一次只填当前这张表。\\n'+DT.ctx()+'\\n当前工具：'+(tool.name||t.title)+' → '+DT.target+'\\n规则：\\n- 不要编造签字、试点已上线或指标已通过。\\n- 未知保持未知；不适用写 nAReason。\\n- 候选工作流写现在真实怎么做事，禁止把方案词写成现状（坏例子：把「App预约流程」写成现状）。\\n- 入选须有原话/观察和来源；generatedBy=ai 时不得入选。\\n- 通过须有非示例证据。\\n- access=拒绝不要改写成未知。\\n\\n只输出 JSON，合并到 project.json 的 '+DT.target+'：\\n'+JSON.stringify({tables:{[key]:{rows:[colSkeleton(t)]}}},null,1)+'\\n\\n当前数据：\\n'+JSON.stringify({title:t.title,rows:t.rows},null,1)}
+function reviewPrompt(){const t=T(),tool=currentTool()||{};
+ return '请审查以下交付画布的质量，对照 references/delivery.md 与 references/quality.md。\\n'+DT.ctx()+'\\n工具：'+(tool.name||t.title)+'（'+DT.target+'）\\n\\n检查清单：\\n- 入选须有证据（原话/观察 + 来源）；AI 项目不得入选\\n- 未知保持未知，不要为过关改成已确认\\n- 不适用须写 nAReason\\n- 通过须有非示例证据\\n- 本地测试不能冒充试点/生产\\n- 工作流现状 ≠ 方案词（坏例子：App预约流程当现状）\\n- 切片是可运行链路，不是故事板分镜\\n- 拒绝访问（access=拒绝）不要改写成未知\\n\\n输出：问题列表（严重 / 一般）+ 修改后的 '+DT.target+' JSON。\\n\\n'+JSON.stringify({title:t.title,rows:t.rows},null,1)}
 function md(){const t=T();const cell=v=>String(v==null?'':v===true?'✓':v===false?'':v).replace(/\|/g,'/').replace(/\n/g,' ');
  return ['# '+(t.title||'表格'),'','| '+t.columns.map(c=>c.label).join(' | ')+' |','|'+t.columns.map(()=>'---').join('|')+'|',...t.rows.map(r=>'| '+t.columns.map(c=>cell(r[c.key])).join(' | ')+' |')].join('\n')}
 DT.boot({title:T().title||'表格',en:T().en||'',render,md});

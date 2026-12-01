@@ -49,6 +49,10 @@
             "type": "string"
           },
           "description": "方案词检查白名单：列出项目领域内的正常词汇（如医疗类'系统'、硬件类'设备'），validate 检查时跳过这些词"
+        },
+        "example": {
+          "enum": ["design-only", "full"],
+          "description": "示例项目标记。design-only = 只演示设计画布，交付表故意留空"
         }
       }
     },
@@ -1966,6 +1970,36 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "handoff": {
+      "type": "object",
+      "description": "用户确认设计后生成的开工包元数据；文档在 spec/，代码空壳在 app/",
+      "properties": {
+        "generatedAt": {
+          "type": "string"
+        },
+        "confirmedBy": {
+          "type": "string"
+        },
+        "product": {
+          "type": "string"
+        },
+        "slug": {
+          "type": "string"
+        },
+        "files": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "gaps": {
+          "type": "array",
+          "items": {
+            "type": "string"
           }
         }
       }

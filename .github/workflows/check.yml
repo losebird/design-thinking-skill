@@ -16,10 +16,13 @@ jobs:
         run: python3 dev/build.py
 
       - name: Verify no uncommitted template/registry changes
-        run: git diff --exit-code templates references/tools-index.md
+        run: git diff --exit-code templates references/tools-index.md SKILL.md references/delivery.md references/handoff.md
 
       - name: Validate examples
         run: |
+          python3 scripts/validate.py --selftest
+          python3 scripts/handoff.py --selftest
+          python3 scripts/render.py --selftest
           python3 scripts/validate.py examples/smart-locker.json
           python3 scripts/validate.py examples/clinic.json
 

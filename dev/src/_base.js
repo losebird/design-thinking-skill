@@ -43,8 +43,8 @@ const DT=(function(){
   hd.innerHTML='<div><h1>'+esc(opts.title)+'<small>'+esc(opts.en||'')+'</small></h1><div class="sub">'+esc(st.meta.project||'')+(opts.subtitle?' · '+esc(opts.subtitle()):'')+' '+aiBadge()+'</div></div><div class="tools" id="dt-tools"></div>';
   $('dt-src').onclick=()=>{const o=['ai','mixed','human'];st.meta.generatedBy=o[(o.indexOf(st.meta.generatedBy||'ai')+1)%3];save();header()};const t=$('dt-tools');(opts.extra||[]).forEach(b=>t.appendChild(b));
   const b=(txt,cls,fn,title)=>{const x=h('button',{class:cls||''},txt);if(title)x.title=title;x.onclick=fn;t.appendChild(x)};
-  // #7：复制给 AI 只含本页路径数据 + meta，减少发给 AI 的 token；dashboard/overview（PATH==='全部'）仍发完整数据
-  const copyPayload=()=>{const ps=myPaths();if(!ps.length)return out();const full=out();const r={meta:full.meta||{}};ps.forEach(p=>{const top=p.split('.')[0];if(full[top]!==undefined)r[top]=full[top]});return r};
+  // #7：复制给 AI 只含本页路径数据 + meta（按路径嵌套，tables.workflows → {meta,tables:{workflows}}）；dashboard/overview（PATH==='全部'）仍发完整数据
+  const copyPayload=()=>{const ps=myPaths();if(!ps.length)return out();const full=out();const r={meta:full.meta||{}};ps.forEach(p=>{const v=at(full,p);if(v===undefined)return;const ks=p.split('.');let o=r;for(let i=0;i<ks.length-1;i++){const k=ks[i];if(o[k]==null||typeof o[k]!=='object'||Array.isArray(o[k]))o[k]={};o=o[k]}o[ks[ks.length-1]]=v});return r};
   b('复制给 AI','primary',()=>copy('以下是我在可视化页面中修改后的设计思维项目数据（当前页面「'+opts.title+'」，负责路径：'+PATH()+'）。'+(older?'注意：本页是旧版本，只合并本页负责的路径。':'本页路径的数据已同步，请合并到对应路径。')+'请合并回 project.json，然后继续：\n```json\n'+JSON.stringify(copyPayload(),null,2)+'\n```','已复制，粘贴回对话即可继续'),'把修改后的本页数据复制到剪贴板');
   if(opts.md)b('导出 Markdown','',()=>dl(tpl+'.md',opts.md(),'text/markdown'));
   b('导出 JSON','',()=>dl((st.meta.project||'project')+'.json',JSON.stringify(out(),null,2),'application/json'));
@@ -84,6 +84,52 @@ const DT=(function(){
  function srcPick(obj,key,onChange){key=key||'sources';obj[key]=obj[key]||[];const srcs=(st.deskResearch&&st.deskResearch.sources)||[];const w=h('div',{class:'srcs'});
   const draw=()=>{w.innerHTML='';obj[key].forEach((id,i)=>{const s=srcs.find(x=>x.id===id);const c=h('button',{class:'src-chip'+(s?'':' miss'),title:s?(s.title||'')+(s.url?'\n'+s.url:''):'来源不存在：'+id+'（点击移除）'},esc(id)+' ×');c.onclick=()=>{obj[key].splice(i,1);save();draw();onChange&&onChange()};w.appendChild(c)});
    const left=srcs.filter(s=>obj[key].indexOf(s.id)<0);if(left.length){const sel=h('select',{class:'src-add','aria-label':'关联来源'});sel.appendChild(h('option',{value:''},'+ 来源'));left.forEach(s=>sel.appendChild(h('option',{value:s.id},esc(s.id+' · '+(s.title||'').slice(0,24)))));sel.onchange=()=>{if(sel.value){obj[key].push(sel.value);save();draw();onChange&&onChange()}};w.appendChild(sel)}};draw();return w}
+ function isDelivery(t){return String((t&&t.method)||'').indexOf('delivery.md')===0}
+ function coreTools(){
+  const order={};(REG.phases||[]).forEach((p,i)=>{order[p.k]=i});
+  const list=(REG.tools||[]).filter(t=>t.core===1);
+  const idx={};list.forEach((t,i)=>{idx[t.file]=i});
+  return list.slice().sort((a,b)=>{
+   const pa=order[a.phase],pb=order[b.phase];
+   if(pa!==pb) return (pa==null?9:pa)-(pb==null?9:pb);
+   const da=isDelivery(a)?1:0,db=isDelivery(b)?1:0;
+   if(da!==db) return da-db;
+   return (idx[a.file]||0)-(idx[b.file]||0);
+  });
+ }
+ function shortName(t){
+  const n=String(t.name||'');
+  const m=n.match(/^([\u4e00-\u9fff][^A-Za-z]*?)\s+[A-Za-z].*$/);
+  return (m&&m[1].trim())||n;
+ }
+ function coreStats(s){
+  s=s||st;
+  const cores=coreTools();
+  const design=cores.filter(t=>!isDelivery(t));
+  const delivery=cores.filter(isDelivery);
+  const filled=list=>list.filter(t=>hasData(t,s)).length;
+  return {cores:cores.length,coreDone:filled(cores),design:design.length,designDone:filled(design),delivery:delivery.length,deliveryDone:filled(delivery),missing:cores.filter(t=>!hasData(t,s))};
+ }
+ function nextSteps(s){
+  s=s||st;
+  const steps=[];
+  coreTools().forEach(t=>{
+   if(!hasData(t,s)) steps.push({t:shortName(t),d:t.when||t.desc||'',f:t.file,ok:false,delivery:isDelivery(t)});
+  });
+  const handed=s.handoff&&s.handoff.generatedAt;
+  if(!handed&&!coreStats(s).missing.length){
+   steps.push({t:'确认设计，生成开工包',d:'核心工具（含交付画布）已有内容。说「开工」产出 PRD、Spec 和项目目录。',f:'dashboard.html',ok:false,handoff:true});
+  }
+  if(!steps.length) steps.push({t:'继续迭代',d:'核心工具已有内容。查看工具总览或修改任意页面。',f:'overview.html',ok:true});
+  return steps.slice(0,3);
+ }
+ function handoffPrompt(s){
+  s=s||st;
+  const miss=coreStats(s).missing;
+  const base='请按开工流程（references/handoff.md）产出 PRD、Spec，以及前后端分离、带产品内 Agent 的通用项目目录。';
+  if(!miss.length) return '设计我已确认，没有问题。'+base;
+  return '核心画布还缺：'+miss.map(shortName).join('、')+'。若确认先继续，'+base+'缺项会写入缺口。';
+ }
  function boot(o){opts=o;
   // 非仪表盘页面注入固定顶部导航栏
   if(tpl!=='dashboard'){
@@ -98,5 +144,5 @@ const DT=(function(){
   document.addEventListener('keydown',e=>{if(e.key==='Escape')$('dt-modal').classList.remove('open')});
   window.addEventListener('storage',e=>{if(e.key!==KEY||!e.newValue)return;try{const o=JSON.parse(e.newValue);if(o.__base===HS){st=o.st;st.meta=st.meta||{};rerender()}}catch(_){}});
   rerender();if(fresh)setTimeout(()=>toast('已载入 agent 生成的新版本数据（旧的本地修改已备份）'),300);if(older)setTimeout(()=>toast('本页数据比其他已打开的页面旧，修改只保存在本页'),300)}
- return {get st(){return st},get,save,toast,esc,ed,h,nid,dl,copy,boot,rerender,evBtn,list,openImport,TOOLS:REG.tools,PHASES:REG.phases,hasData,has:hasV,pages:init._pages||null,importData,aiPanel,ctx,srcPick,target:init._target||''};
+ return {get st(){return st},get,save,toast,esc,ed,h,nid,dl,copy,boot,rerender,evBtn,list,openImport,TOOLS:REG.tools,PHASES:REG.phases,hasData,has:hasV,pages:init._pages||null,importData,aiPanel,ctx,srcPick,target:init._target||'',isDelivery,coreTools,coreStats,nextSteps,handoffPrompt,shortName};
 })();

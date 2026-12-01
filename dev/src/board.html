@@ -36,6 +36,7 @@
 <script>
 (function(){
 const {h,esc,save,ed}=DT;
+const currentTool=()=>{const tgt=DT.target||'';return (DT.TOOLS||[]).find(x=>(x.path||[]).indexOf(tgt)>=0)||null};
 const COL={blue:'var(--blue)',green:'var(--green)',orange:'var(--orange)',red:'var(--red)',purple:'var(--purple)',yellow:'var(--yellow)',teal:'var(--teal)',pink:'var(--pink)',gray:'var(--muted)'};
 const BG={blue:'var(--blue-s)',green:'var(--green-s)',orange:'var(--orange-s)',red:'var(--red-s)',purple:'var(--purple-s)',yellow:'var(--yellow-s)',teal:'var(--teal-s)',pink:'var(--pink-s)',gray:'var(--soft)'};
 const B=()=>{const b=DT.get(DT.target||'boards.board',{});b.columns=b.columns||[{key:'a',title:'第一列'},{key:'b',title:'第二列'}];b.cards=b.cards||{};const AL={hypo:['hypothesis']};b.columns.forEach(c=>{b.cards[c.key]=b.cards[c.key]||[];if(!b.cards[c.key].length){[c.key].concat(AL[c.key]||[]).forEach(f=>{const v=b[f];if(v==null||typeof v==='object'&&!Array.isArray(v))return;(Array.isArray(v)?v:[v]).forEach(x=>{const t=typeof x==='string'?x:(x&&x.text)||'';if(t)b.cards[c.key].push({id:DT.nid(c.key.slice(0,2)),text:t})});delete b[f]})}});return b};
@@ -72,7 +73,13 @@ function render(){const app=document.getElementById('app');app.innerHTML='';cons
    r.appendChild(cb);r.appendChild(ed(h('div'),it,'text','具体、可执行的改进'));r.appendChild(ed(h('div',{class:'own'}),it,'owner','负责人'));
    const dt=h('input',{type:'date','aria-label':'截止日期'});dt.value=it.due||'';dt.onchange=()=>{it.due=dt.value;save()};r.appendChild(dt);
    const x=h('button',{class:'icon','aria-label':'删除'},'×');x.onclick=()=>{b.actions.splice(i,1);save();render()};r.appendChild(x);ac.appendChild(r)});
-  const aa=h('button',{class:'ghost'},'+ 行动项');aa.onclick=()=>{b.actions.push({id:DT.nid('a'),text:'',owner:'',due:''});save();render()};ac.appendChild(aa);app.appendChild(ac)}}
+  const aa=h('button',{class:'ghost'},'+ 行动项');aa.onclick=()=>{b.actions.push({id:DT.nid('a'),text:'',owner:'',due:''});save();render()};ac.appendChild(aa);app.appendChild(ac)}
+ const tool=currentTool();if(tool&&DT.isDelivery(tool))app.appendChild(DT.aiPanel([{label:'让 AI 填充',kind:'fill',build:fillPrompt},{label:'质量审查',kind:'review',build:reviewPrompt}]))}
+function fillPrompt(){const b=B(),tool=currentTool()||{},key=(DT.target||'').split('.').pop();
+ const cards={};(b.columns||[]).forEach(c=>{cards[c.key]=[{id:c.key.slice(0,2)+'1',text:''}]});
+ return '你是交付画布填写助手。方法见 references/delivery.md。一次只填当前这块板。\\n'+DT.ctx()+'\\n当前工具：'+(tool.name||b.title)+' → '+DT.target+'\\n规则：缺证据保持待处理，不编造客户签字。现场信号先于方案。\\n\\n只输出 JSON，合并到 project.json 的 '+DT.target+'：\\n'+JSON.stringify({boards:{[key]:{cards:cards}}},null,1)+'\\n\\n当前数据：\\n'+JSON.stringify({title:b.title,cards:b.cards,actions:b.actions},null,1)}
+function reviewPrompt(){const b=B(),tool=currentTool()||{};
+ return '请审查以下交付看板的质量，对照 references/delivery.md 与 references/quality.md。\\n'+DT.ctx()+'\\n工具：'+(tool.name||b.title)+'（'+DT.target+'）\\n\\n检查清单：\\n- 现场信号是真实故障/采用差/投诉，不是愿望清单\\n- 拟改动写这次改什么、不改什么\\n- 影响与成本可估\\n- 如何验证含回归或回退\\n- 不编造已上线或客户签字\\n\\n输出：问题列表（严重 / 一般）+ 修改后的 '+DT.target+' JSON。\\n\\n'+JSON.stringify({title:b.title,cards:b.cards,actions:b.actions},null,1)}
 function move(k,i,to){if(!to)return;const b=B();const [it]=b.cards[k].splice(i,1);b.cards[to.key].push(it);save();render()}
 function fmt(s){s=Math.max(0,s);return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')}
 function md(){const b=B();const L=['# '+(b.title||'看板'),''];b.columns.forEach(c=>{L.push('## '+c.title);b.cards[c.key].forEach(x=>L.push('- '+x.text+(x.votes?'（'+x.votes+' 票）':'')));L.push('')});

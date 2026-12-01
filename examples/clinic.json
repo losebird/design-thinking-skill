@@ -616,7 +616,8 @@
     }
   },
   "meta": {
-    "project": "community-clinic"
+    "project": "community-clinic",
+    "example": "design-only"
   },
   "researchPlan": {
     "hypotheses": [

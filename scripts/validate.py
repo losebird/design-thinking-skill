@@ -2,10 +2,19 @@
 """检查设计思维项目 JSON 的结构与质量（仅需 Python 3 标准库）。
 
 用法: python3 validate.py project.json
+      python3 validate.py --selftest
 输出 ❌ 错误（会导致页面异常，必须修正）与 ⚠️ 提醒（质量问题，建议修正）。
 有错误时退出码为 1。render.py 渲染前也会自动运行本检查。
+交付表：入选无原话/观察、通过无真实证据、未知无原因、本地冒充试点 → ❌。
 """
 import json, re, sys, pathlib
+from gates import (
+    registry,
+    check_enter,
+    table_rows as _table_rows,
+    handoff_gaps,
+    registry_problems,
+)
 
 SOL_TERMS = ["App","APP","app","应用","小程序","平台","系统","功能","按钮","界面","页面","网站","设备","机器","柜","台灯","灯具","推送","通知","算法","插件","软件","硬件","二维码","优惠券","会员卡","机器人","AI","传感器","屏幕"]
 SOL = re.compile(r"(" + "|".join(re.escape(t) for t in SOL_TERMS) + r")")
@@ -20,7 +29,29 @@ def sol_check(text, domain_terms=()):
             return m.group(1)
     return None
 EV = {"quote", "observed", "inferred", "assumed"}
+EV_CN = {"原话", "观察", "推断", "假设"}
+EV_FIRSTHAND = {"原话", "观察", "quote", "observed"}
 EM_ZONES = ["sees", "hears", "says", "does", "thinks", "feels", "pains", "gains"]
+DEMO_PROOF_RE = re.compile(r"示例|模拟|mock|假数据|fixture|演示数据", re.I)
+LOCAL_PROOF_RE = re.compile(r"本地|角色扮演|纸板|演示")
+
+
+def _txt(v):
+    if v is None or isinstance(v, bool):
+        return ""
+    if isinstance(v, str):
+        return v.strip()
+    if isinstance(v, (int, float)):
+        return str(v)
+    return str(v).strip()
+
+
+def _row_label(r, *keys):
+    for k in keys:
+        t = _txt(r.get(k))
+        if t:
+            return t[:40]
+    return _txt(r.get("id")) or "?"
 
 
 def check(d):
@@ -34,9 +65,9 @@ def check(d):
     sol = lambda text: sol_check(text, domain_terms)
 
     # 顶层结构检查
-    reg = json.loads((pathlib.Path(__file__).resolve().parent.parent / "tools.json").read_text("utf-8"))
+    reg = registry()
     KNOWN_TOP = {p.split(".")[0] for t in reg["tools"] for p in t["path"] + t["check"]} | {
-        'meta', 'project', 'name', '_target', '_rev', '_pages'}
+        'meta', 'project', 'name', '_target', '_rev', '_pages', 'handoff'}
     SHOULD_NEST = {'pov':'define.pov','scamper':'ideate.scamper','matrix':'ideate.matrix',
                    'box':'prototype.box','plan':'prototype.plan','ab':'test.ab'}
     for k in d:
@@ -51,80 +82,17 @@ def check(d):
     if gb not in ("ai", "mixed", "human"):
         err(f"meta.generatedBy 只能是 ai / mixed / human，当前为 {gb!r}")
 
-    # ── 阶段入场条件检查 ──────────────────────────────────────────────
-    # 顺序：empathize(0) → define(1) → ideate(2) → prototype(3) → test(4) → reflect(5)
-    # 若 meta.phase 声明已进入某阶段，检查前序必备数据是否存在。
-    PHASE_ORDER = ["empathize", "define", "ideate", "prototype", "test", "reflect"]
-    phase = meta.get("phase", "empathize")
-    if phase not in PHASE_ORDER:
-        warn(f"meta.phase 值 {phase!r} 不合法，应为 {PHASE_ORDER}")
-    else:
-        pi = PHASE_ORDER.index(phase)
+    # 阶段入场条件：清单在 tools.json → gates.enter（⚠️，可「我知道，先继续」）
+    for w in check_enter(d):
+        warn(w)
 
-        def _has(o):
-            """递归检查值是否有实质内容，与 render.py has() / 页面 DT.has 保持一致。
-            空字符串 / 空数组 / 只有 id 的对象 / 全部子值为空的对象 / None / False / 0 视为无内容。
-            （数值 0 视为无内容，使 {"n":0} 等未填写字段不被误判为已完成。
-              fidelity=0 低保真的特殊处理在 _nonempty("prototype.plan") 中单独处理。）
-            """
-            if o is None or o is False: return False
-            if isinstance(o, list): return len(o) > 0
-            if isinstance(o, dict): return any(k != "id" and _has(v) for k, v in o.items())
-            if isinstance(o, (int, float)): return o != 0
-            return str(o).strip() not in ("", "false", "False")
-
-        def _nonempty(path):
-            """检查 path（点分）对应的值是否有实质内容（深度递归检查）。
-            特殊规则：prototype.plan 只要 fidelity 字段存在（含0=低保真）即视为有内容。
-            """
-            o = d
-            for k in path.split("."):
-                if not isinstance(o, dict):
-                    return False
-                o = o.get(k)
-            # prototype.plan 特判：fidelity=0 表示低保真，是合法填写状态
-            if path == "prototype.plan" and isinstance(o, dict) and "fidelity" in o:
-                return True
-            return _has(o)
-
-        # 进入 define 阶段：需要至少 1 个画像 + 移情图有内容
-        if pi >= 1:
-            if not _nonempty("personas"):
-                warn("meta.phase 已是 define 或更后阶段，但 personas 为空；进入定义阶段前需至少完成 1 个用户画像")
-            if not _nonempty("empathyMap"):
-                warn("meta.phase 已是 define 或更后阶段，但 empathyMap 为空；进入定义阶段前需完成移情图")
-
-        # 进入 ideate 阶段：需要 JTBD + PoV + 至少 1 条 HMW
-        if pi >= 2:
-            if not _nonempty("define.jtbd"):
-                warn("meta.phase 已是 ideate 或更后阶段，但 define.jtbd 为空；进入构思阶段前需完成 JTBD 语句")
-            if not _nonempty("define.pov"):
-                warn("meta.phase 已是 ideate 或更后阶段，但 define.pov 为空；进入构思阶段前需完成 PoV 句子")
-            if not _nonempty("define.hmw"):
-                warn("meta.phase 已是 ideate 或更后阶段，但 define.hmw 为空；进入构思阶段前需至少 1 条 HMW 问题")
-
-        # 进入 prototype 阶段：丘吉尔矩阵有 selected 点子 + 至少用过一种发散工具
-        if pi >= 3:
-            mx_raw = (d.get("ideate") or {}).get("matrix") or {}
-            matrix_items = mx_raw.get("items", []) if isinstance(mx_raw, dict) else mx_raw
-            if not any(isinstance(x, dict) and x.get("selected") for x in matrix_items):
-                warn("meta.phase 已是 prototype 或更后阶段，但 ideate.matrix 中没有 selected:true 的点子；进入原型阶段前需在丘吉尔矩阵中选定至少 1 个方向")
-            has_diverge = (_nonempty("boards.brainstorm") or _nonempty("boards.crazy8")
-                           or _nonempty("ideate.scamper"))
-            if not has_diverge:
-                warn("meta.phase 已是 prototype 或更后阶段，但没有使用任何发散工具（头脑风暴 / Crazy 8s / SCAMPER 均为空）；进入原型阶段前至少用一种发散工具产生点子")
-
-        # 进入 test 阶段：需要盒子原则 + 原型规划
-        if pi >= 4:
-            if not _nonempty("prototype.box"):
-                warn("meta.phase 已是 test 或更后阶段，但 prototype.box 为空；进入测试阶段前需完成盒子原则")
-            if not _nonempty("prototype.plan"):
-                warn("meta.phase 已是 test 或更后阶段，但 prototype.plan 为空；进入测试阶段前需完成原型规划")
-
-        # 进入 reflect 阶段：至少完成一份测试计划
-        if pi >= 5:
-            if not _nonempty("tables.testplan"):
-                warn("meta.phase 已是 reflect，但 tables.testplan 为空；进入反思阶段前需至少完成一份测试计划")
+    ho = d.get("handoff")
+    if isinstance(ho, dict) and ho.get("generatedAt"):
+        mx_raw = (d.get("ideate") or {}).get("matrix") or {}
+        matrix_items = mx_raw.get("items", []) if isinstance(mx_raw, dict) else mx_raw
+        if not any(isinstance(x, dict) and x.get("selected") for x in (matrix_items or [])):
+            if not ((d.get("prototype") or {}).get("box") or {}).get("name"):
+                warn("已生成开工包（handoff），但没有选中点子也没有盒子名称；Spec 的 V1 范围会很弱")
 
     def ids(path, arr):
         if not isinstance(arr, list):
@@ -455,7 +423,100 @@ def check(d):
         ids(f"radials.{key}.items", r.get("items") or [])
         if len(r.get("items") or []) > 8:
             warn(f"radials.{key} 超过 8 项，建议保持聚焦")
+    check_delivery_tables(d, err, warn, gb)
     return E, W
+
+
+def check_delivery_tables(d, err, warn, gb):
+    """交付画布硬规则：入选须有原话/观察、通过须有真实证据、未知须写原因、本地不能冒充试点。"""
+    tables = d.get("tables") if isinstance(d.get("tables"), dict) else {}
+
+    def rows(key):
+        return _table_rows(tables, key)
+
+    def enum_ok(val, allowed, path, nm, field):
+        if val and val not in allowed:
+            err(f"{path}（{nm}）{field} 只能是 {' / '.join(allowed)}，当前为 {val!r}")
+            return False
+        return True
+
+    for r in rows("workflows"):
+        nm = _row_label(r, "name")
+        ev, disp, src = _txt(r.get("evidence")), _txt(r.get("disposition")), _txt(r.get("source"))
+        enum_ok(ev, EV_CN, "tables.workflows", nm, "evidence")
+        enum_ok(disp, {"候选", "入选", "暂缓", "排除"}, "tables.workflows", nm, "disposition")
+        enum_ok(_txt(r.get("freq")), {"每日", "每周", "每月", "偶发", "未知"}, "tables.workflows", nm, "freq")
+        enum_ok(_txt(r.get("cost")), {"高", "中", "低", "未知"}, "tables.workflows", nm, "cost")
+        enum_ok(_txt(r.get("stopCost")), {"高", "中", "低", "未知"}, "tables.workflows", nm, "stopCost")
+        if disp == "入选":
+            if ev not in EV_FIRSTHAND:
+                err(f"tables.workflows（{nm}）disposition=入选 但证据是{ev or '空'}：入选须有原话或观察，不能只靠假设/推断")
+            elif not src:
+                err(f"tables.workflows（{nm}）入选但 source 为空：须写出来源（访谈/观察记录）")
+            elif gb == "ai":
+                err(f"tables.workflows（{nm}）入选标了{ev}，但 generatedBy=ai：AI 不能编造原话/观察来入选。改成候选，或把 generatedBy 改为 mixed/human 并补上真实来源")
+        elif ev in EV_FIRSTHAND and gb == "ai":
+            warn(f"tables.workflows（{nm}）标为{ev}，但 generatedBy=ai：AI 不能编造原话/观察，请改为推断/假设，或把 generatedBy 改为 mixed/human")
+
+    for r in rows("evalMetrics"):
+        nm = _row_label(r, "metric")
+        st, proof = _txt(r.get("status")), _txt(r.get("proof"))
+        enum_ok(st, {"未跑", "进行中", "通过", "警告", "失败"}, "tables.evalMetrics", nm, "status")
+        if st == "通过":
+            if not proof:
+                err(f"tables.evalMetrics（{nm}）status=通过 但 proof 为空：无证据不得写通过")
+            elif DEMO_PROOF_RE.search(proof):
+                err(f"tables.evalMetrics（{nm}）status=通过 但证据是示例/模拟：示例数据不得写通过，改为警告或未跑")
+        elif st in ("警告", "失败") and not proof:
+            warn(f"tables.evalMetrics（{nm}）status={st} 但 proof 为空：人工接受警告/失败时须在证据列写理由")
+
+    for r in rows("environment"):
+        nm = _row_label(r, "finding", "area")
+        st = _txt(r.get("status"))
+        acc, cls, nA = _txt(r.get("access")), _txt(r.get("class")), _txt(r.get("nAReason"))
+        finding, gap = _txt(r.get("finding")), _txt(r.get("gap"))
+        enum_ok(st, {"已确认", "未知", "不适用", "阻塞"}, "tables.environment", nm, "status")
+        enum_ok(acc, {"允许", "拒绝", "未知", "不适用"}, "tables.environment", nm, "access")
+        enum_ok(cls, {"公开", "内部", "敏感"}, "tables.environment", nm, "class")
+        if st == "不适用" and not nA:
+            err(f"tables.environment（{nm}）status=不适用 但未写 nAReason：不适用须写原因")
+        elif st == "未知" and not (finding or gap or nA):
+            err(f"tables.environment（{nm}）status={st} 但未写发现或原因：未知/不适用须写原因，禁止空着过关")
+        if acc == "不适用" and not nA:
+            err(f"tables.environment（{nm}）access=不适用 须写 nAReason")
+        if acc == "拒绝" and st == "未知":
+            err(f"tables.environment（{nm}）access=拒绝 不是未知，请改为阻塞或已确认，不要改写成未知")
+
+    for r in rows("pilot"):
+        nm = _row_label(r, "summary", "category")
+        scope, st, proof = _txt(r.get("scope")), _txt(r.get("status")), _txt(r.get("proof"))
+        enum_ok(scope, {"本地", "沙箱", "试点", "生产"}, "tables.pilot", nm, "scope")
+        enum_ok(st, {"未知", "待处理", "进行中", "通过", "失败", "阻塞", "不适用"}, "tables.pilot", nm, "status")
+        if scope in ("试点", "生产") and st == "通过":
+            if not proof:
+                err(f"tables.pilot（{nm}）scope={scope} 且 status=通过 但 proof 为空：试点/生产通过须有授权与现场证据")
+            elif LOCAL_PROOF_RE.search(proof) or DEMO_PROOF_RE.search(proof):
+                err(f"tables.pilot（{nm}）scope={scope} 标为通过，但证据是本地/示例：本地测试不能冒充试点或生产")
+
+    for r in rows("handover"):
+        nm = _row_label(r, "summary", "category")
+        st, proof = _txt(r.get("status")), _txt(r.get("proof"))
+        enum_ok(st, {"待处理", "通过", "失败", "阻塞"}, "tables.handover", nm, "status")
+        if st == "通过" and (not proof or DEMO_PROOF_RE.search(proof)):
+            err(f"tables.handover（{nm}）status=通过 但证据为空或示例：不编造签字/培训完成，缺证据保持待处理")
+
+    for r in rows("slice"):
+        nm = _row_label(r, "detail", "kind")
+        st = _txt(r.get("status"))
+        enum_ok(st, {"候选", "已跑通", "失败", "待确认"}, "tables.slice", nm, "status")
+        if st == "已跑通" and not _txt(r.get("detail")):
+            warn(f"tables.slice（{nm}）status=已跑通 但内容为空：须写清从输入到结果的最小链路")
+
+    for r in rows("outcome"):
+        nm = _row_label(r, "statement", "kind")
+        kind, st = _txt(r.get("kind")), _txt(r.get("status"))
+        enum_ok(kind, {"结果", "范围", "非目标", "责任人", "停止条件", "基线"}, "tables.outcome", nm, "kind")
+        enum_ok(st, {"待确认", "已确认", "阻塞"}, "tables.outcome", nm, "status")
 
 
 def check_desk(dr, err, warn, domain_terms=()):
@@ -624,7 +685,100 @@ def check_research_plan(rp, err, warn):
         warn("researchPlan.analysis.fw 为空：研究计划应明确分析框架（affinity 亲和图 / metrics 量化指标 / insights 洞察提炼）")
 
 
+def selftest():
+    """交付证据规则的最小用例（不读示例文件）。"""
+    fails = []
+
+    def run(d):
+        return check(d)
+
+    def expect(d, needle, kind="err"):
+        E, W = run(d)
+        pool = E if kind == "err" else W
+        if not any(needle in x for x in pool):
+            fails.append("missing %s %r in %s" % (kind, needle, pool[:8]))
+
+    def expect_clean_err(d, *needles):
+        E, _ = run(d)
+        for n in needles:
+            if any(n in x for x in E):
+                fails.append("unexpected err %r in %s" % (n, E[:8]))
+
+    base = {"meta": {"project": "t", "generatedBy": "ai", "phase": "empathize"}}
+
+    def with_table(key, rows, **meta):
+        d = {"meta": dict(base["meta"], **meta), "tables": {key: {"rows": rows}}}
+        return d
+
+    expect(with_table("workflows", [{"id": "w1", "name": "加班点外卖", "disposition": "入选", "evidence": "假设", "source": "画像"}]), "入选须有原话或观察")
+    expect(with_table("workflows", [{"id": "w1", "name": "加班点外卖", "disposition": "入选", "evidence": "原话", "source": "画像金句"}]), "generatedBy=ai")
+    expect(with_table("evalMetrics", [{"id": "e1", "metric": "取餐时长", "status": "通过", "proof": ""}]), "无证据不得写通过")
+    expect(with_table("evalMetrics", [{"id": "e1", "metric": "转化率", "status": "通过", "proof": "示例 A/B（示例数据）"}]), "示例数据不得写通过")
+    expect(with_table("environment", [{"id": "en1", "area": "系统", "status": "未知"}]), "未写发现或原因")
+    expect(with_table("environment", [{"id": "en1", "area": "系统", "status": "不适用"}]), "nAReason")
+    expect(with_table("environment", [{"id": "en1", "area": "系统", "status": "未知", "access": "拒绝", "finding": "无权限"}]), "不是未知")
+    expect_clean_err(with_table("environment", [{"id": "en1", "area": "系统", "status": "阻塞", "access": "拒绝", "finding": "无权限", "gap": "缺账号"}]), "不是未知")
+    expect(with_table("pilot", [{"id": "p1", "category": "业务", "scope": "试点", "status": "通过", "proof": "纸板柜机角色扮演（本地）"}]), "本地测试不能冒充")
+    expect(with_table("handover", [{"id": "h1", "category": "验收", "status": "通过", "proof": ""}]), "缺证据保持待处理")
+
+    shell = {"meta": {"project": "t", "generatedBy": "ai", "phase": "prototype"},
+             "tables": {"environment": {"columns": [{"key": "area"}], "rows": []}}}
+    expect(shell, "tables.environment 为空", kind="warn")
+
+    mixed = with_table("workflows", [{"id": "w1", "name": "加班点外卖", "disposition": "入选", "evidence": "原话", "source": "访谈 T3"}], generatedBy="mixed")
+    expect_clean_err(mixed, "入选须有原话", "generatedBy=ai")
+    cand = with_table("workflows", [{"id": "w1", "name": "加班点外卖", "disposition": "候选", "evidence": "推断", "source": "竞品"}])
+    expect_clean_err(cand, "入选")
+
+    for p in registry_problems():
+        fails.append("registry: " + p)
+
+    empty = {"meta": {"project": "t", "generatedBy": "ai"}}
+    block, wlist = handoff_gaps(empty)
+    if "用户画像 personas" not in block:
+        fails.append("handoff empty should block personas, got %s" % block)
+    if any("workflows" in x for x in block):
+        fails.append("empty delivery must not block handoff: %s" % block)
+    if not any("tables.workflows" in x for x in wlist):
+        fails.append("empty delivery should warn workflows, got %s" % wlist[:8])
+    if "移情图 empathyMap" not in wlist:
+        fails.append("empty empathy should warn, got %s" % wlist[:8])
+
+    filled_design = {
+        "meta": {"project": "t", "generatedBy": "ai", "phase": "reflect"},
+        "personas": [{"id": "p1", "name": "小林"}],
+        "empathyMap": {"says": [{"id": "s1", "text": "累"}]},
+        "define": {"jtbd": {"job": "吃饭"}, "pov": {"user": "小林", "need": "热饭", "insight": "晚归"}, "hmw": ["如何…"]},
+        "ideate": {"matrix": {"items": [{"id": "i1", "text": "柜", "selected": True}]}, "scamper": {"S": ["改"]}},
+        "prototype": {"box": {"name": "柜", "slogan": "热"}, "plan": {"fidelity": 0, "learn": "学"}},
+        "boards": {"brainstorm": {"cards": {"x": [{"id": "c1", "text": "a"}]}}},
+        "tables": {
+            "environment": {"rows": [{"id": "e1", "area": "系统", "status": "未知", "finding": "未接过"}]},
+            "slice": {"rows": [{"id": "s1", "kind": "选定机制", "detail": "规则"}]},
+            "testplan": {"rows": [{"id": "t1", "scene": "取餐"}]},
+            "evalMetrics": {"rows": [{"id": "m1", "metric": "时长", "status": "未跑"}]},
+        },
+    }
+    E, W = run(filled_design)
+    if any("tables.environment 为空" in x for x in W):
+        fails.append("filled environment still warned empty: %s" % W)
+    b2, w2 = handoff_gaps(filled_design)
+    if b2:
+        fails.append("filled design should not block, got %s" % b2)
+    if not any("tables.pilot" in x for x in w2):
+        fails.append("missing pilot should still warn, got %s" % w2)
+
+    if fails:
+        print("selftest 失败：")
+        for f in fails:
+            print(" -", f)
+        sys.exit(1)
+    print("✓ validate delivery selftest")
+
+
 def main(a):
+    if a == ["--selftest"]:
+        selftest(); return
     if len(a) != 1:
         sys.exit(__doc__)
     try:

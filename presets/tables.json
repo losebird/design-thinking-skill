@@ -584,5 +584,674 @@
    }
   ],
   "rows": []
+ },
+ "workflows": {
+  "title": "候选工作流（现状，不是旅程）",
+  "en": "Candidate Workflows",
+  "phase": "empathize",
+  "intro": "从原件和访谈抽出「现在真实怎么做事」，不是顾客旅程，也不是准备做的功能。每行一条工作流：触发、步骤、回退、证据、资格（频率/成本/停做代价）。入选必须有证据；不要把方案写成现状。",
+  "rowLabel": "工作流",
+  "columns": [
+   {
+    "key": "name",
+    "label": "工作流",
+    "type": "text",
+    "width": 140,
+    "placeholder": "例如：月度复诊取药"
+   },
+   {
+    "key": "trigger",
+    "label": "谁、何时触发",
+    "type": "long"
+   },
+   {
+    "key": "steps",
+    "label": "真实步骤",
+    "type": "long",
+    "placeholder": "输入 → 判断 → 动作 → 结果"
+   },
+   {
+    "key": "fallback",
+    "label": "人工回退 / 异常",
+    "type": "long"
+   },
+   {
+    "key": "evidence",
+    "label": "证据",
+    "type": "select",
+    "options": [
+     "原话",
+     "观察",
+     "推断",
+     "假设"
+    ],
+    "colors": {
+     "原话": "blue",
+     "观察": "green",
+     "推断": "purple",
+     "假设": "orange"
+    },
+    "width": 80
+   },
+   {
+    "key": "source",
+    "label": "来源",
+    "type": "text",
+    "width": 120,
+    "placeholder": "访谈 / 资料 / 系统"
+   },
+   {
+    "key": "disposition",
+    "label": "处置",
+    "type": "select",
+    "options": [
+     "候选",
+     "入选",
+     "暂缓",
+     "排除"
+    ],
+    "colors": {
+     "候选": "blue",
+     "入选": "green",
+     "暂缓": "orange",
+     "排除": "gray"
+    },
+    "width": 80
+   },
+   {
+    "key": "freq",
+    "label": "频率",
+    "type": "select",
+    "options": [
+     "每日",
+     "每周",
+     "每月",
+     "偶发",
+     "未知"
+    ],
+    "colors": {
+     "每日": "green",
+     "每周": "blue",
+     "每月": "purple",
+     "偶发": "orange",
+     "未知": "gray"
+    },
+    "width": 80
+   },
+   {
+    "key": "cost",
+    "label": "成本",
+    "type": "select",
+    "options": [
+     "高",
+     "中",
+     "低",
+     "未知"
+    ],
+    "colors": {
+     "高": "red",
+     "中": "orange",
+     "低": "green",
+     "未知": "gray"
+    },
+    "width": 70
+   },
+   {
+    "key": "stopCost",
+    "label": "停做代价",
+    "type": "select",
+    "options": [
+     "高",
+     "中",
+     "低",
+     "未知"
+    ],
+    "colors": {
+     "高": "red",
+     "中": "orange",
+     "低": "green",
+     "未知": "gray"
+    },
+    "width": 90
+   },
+   {
+    "key": "worth",
+    "label": "值不值得做",
+    "type": "long",
+    "placeholder": "综合判断：频率、成本、风险、停做的代价"
+   }
+  ],
+  "rows": []
+ },
+ "outcome": {
+  "title": "结果与范围约定",
+  "en": "Outcome & Scope",
+  "phase": "define",
+  "intro": "PoV 回答为谁解决什么；本表回答做到哪、谁拍板、何时停。责任人或验收方式不明时保持待确认。",
+  "rowLabel": "条款",
+  "columns": [
+   {
+    "key": "kind",
+    "label": "类型",
+    "type": "select",
+    "options": [
+     "结果",
+     "范围",
+     "非目标",
+     "责任人",
+     "停止条件",
+     "基线"
+    ],
+    "colors": {
+     "结果": "green",
+     "范围": "blue",
+     "非目标": "gray",
+     "责任人": "purple",
+     "停止条件": "orange",
+     "基线": "yellow"
+    },
+    "width": 100
+   },
+   {
+    "key": "statement",
+    "label": "约定",
+    "type": "long"
+   },
+   {
+    "key": "evidence",
+    "label": "证据",
+    "type": "select",
+    "options": [
+     "原话",
+     "观察",
+     "推断",
+     "假设"
+    ],
+    "colors": {
+     "原话": "blue",
+     "观察": "green",
+     "推断": "purple",
+     "假设": "orange"
+    },
+    "width": 80
+   },
+   {
+    "key": "owner",
+    "label": "责任人",
+    "type": "text",
+    "width": 100
+   },
+   {
+    "key": "check",
+    "label": "如何验收",
+    "type": "long"
+   },
+   {
+    "key": "status",
+    "label": "状态",
+    "type": "select",
+    "options": [
+     "待确认",
+     "已确认",
+     "阻塞"
+    ],
+    "colors": {
+     "待确认": "gray",
+     "已确认": "green",
+     "阻塞": "red"
+    },
+    "width": 90
+   }
+  ],
+  "rows": []
+ },
+ "environment": {
+  "title": "现场条件调查",
+  "en": "Environment Investigation",
+  "phase": "define",
+  "intro": "核对数据、系统、接口、安全与组织能不能支撑选定方向。未知就写未知；不适用须写 nAReason。拒绝访问不要改写成未知。不要在未知条件上设计方案。",
+  "rowLabel": "发现",
+  "columns": [
+   {
+    "key": "area",
+    "label": "类别",
+    "type": "select",
+    "options": [
+     "数据",
+     "系统",
+     "接口",
+     "安全",
+     "组织"
+    ],
+    "colors": {
+     "数据": "blue",
+     "系统": "purple",
+     "接口": "teal",
+     "安全": "red",
+     "组织": "orange"
+    },
+    "width": 80
+   },
+   {
+    "key": "class",
+    "label": "分级",
+    "type": "select",
+    "options": [
+     "公开",
+     "内部",
+     "敏感"
+    ],
+    "colors": {
+     "公开": "green",
+     "内部": "blue",
+     "敏感": "red"
+    },
+    "width": 80
+   },
+   {
+    "key": "finding",
+    "label": "发现",
+    "type": "long"
+   },
+   {
+    "key": "evidence",
+    "label": "证据",
+    "type": "select",
+    "options": [
+     "原话",
+     "观察",
+     "推断",
+     "假设"
+    ],
+    "colors": {
+     "原话": "blue",
+     "观察": "green",
+     "推断": "purple",
+     "假设": "orange"
+    },
+    "width": 80
+   },
+   {
+    "key": "access",
+    "label": "访问",
+    "type": "select",
+    "options": [
+     "允许",
+     "拒绝",
+     "未知",
+     "不适用"
+    ],
+    "colors": {
+     "允许": "green",
+     "拒绝": "red",
+     "未知": "gray",
+     "不适用": "blue"
+    },
+    "width": 80
+   },
+   {
+    "key": "nAReason",
+    "label": "不适用原因",
+    "type": "long",
+    "placeholder": "status 或 access 为不适用时必填"
+   },
+   {
+    "key": "gap",
+    "label": "缺口 / 风险",
+    "type": "long"
+   },
+   {
+    "key": "owner",
+    "label": "现场责任人",
+    "type": "text",
+    "width": 110
+   },
+   {
+    "key": "status",
+    "label": "状态",
+    "type": "select",
+    "options": [
+     "已确认",
+     "未知",
+     "不适用",
+     "阻塞"
+    ],
+    "colors": {
+     "已确认": "green",
+     "未知": "gray",
+     "不适用": "blue",
+     "阻塞": "red"
+    },
+    "width": 90
+   }
+  ],
+  "rows": []
+ },
+ "slice": {
+  "title": "纵向切片（可运行链路，不是分镜）",
+  "en": "Mechanism & Vertical Slice",
+  "phase": "prototype",
+  "intro": "比较规则、软件、检索、模型、Agent、人工，选出机制，再写一条从输入到结果的最小可运行链路。故事板是体验分格；本表是切片与取舍。风险行须写回滚。",
+  "rowLabel": "条目",
+  "columns": [
+   {
+    "key": "kind",
+    "label": "类型",
+    "type": "select",
+    "options": [
+     "机制比较",
+     "选定机制",
+     "切片步骤",
+     "结果",
+     "风险"
+    ],
+    "colors": {
+     "机制比较": "blue",
+     "选定机制": "green",
+     "切片步骤": "purple",
+     "结果": "teal",
+     "风险": "orange"
+    },
+    "width": 100
+   },
+   {
+    "key": "detail",
+    "label": "内容",
+    "type": "long"
+   },
+   {
+    "key": "evidence",
+    "label": "证据",
+    "type": "select",
+    "options": [
+     "原话",
+     "观察",
+     "推断",
+     "假设"
+    ],
+    "colors": {
+     "原话": "blue",
+     "观察": "green",
+     "推断": "purple",
+     "假设": "orange"
+    },
+    "width": 80
+   },
+   {
+    "key": "status",
+    "label": "状态",
+    "type": "select",
+    "options": [
+     "候选",
+     "已跑通",
+     "失败",
+     "待确认"
+    ],
+    "colors": {
+     "候选": "blue",
+     "已跑通": "green",
+     "失败": "red",
+     "待确认": "gray"
+    },
+    "width": 90
+   },
+   {
+    "key": "rollback",
+    "label": "回滚",
+    "type": "long",
+    "placeholder": "失败时如何退回上一状态"
+   }
+  ],
+  "rows": []
+ },
+ "evalMetrics": {
+  "title": "验证指标与证据",
+  "en": "Eval Metrics & Evidence",
+  "phase": "test",
+  "intro": "每条指标带来源和验收条件。无证据不得写通过。人工接受失败时在证据列写理由，保留原结果。测试计划管场景；本表管可举证的指标。",
+  "rowLabel": "指标",
+  "columns": [
+   {
+    "key": "metric",
+    "label": "指标",
+    "type": "text",
+    "width": 140
+   },
+   {
+    "key": "kind",
+    "label": "类别",
+    "type": "select",
+    "options": [
+     "业务",
+     "接口",
+     "界面",
+     "AI",
+     "性能",
+     "安全"
+    ],
+    "colors": {
+     "业务": "green",
+     "接口": "blue",
+     "界面": "purple",
+     "AI": "teal",
+     "性能": "orange",
+     "安全": "red"
+    },
+    "width": 80
+   },
+   {
+    "key": "criterion",
+    "label": "验收条件",
+    "type": "long"
+   },
+   {
+    "key": "baseline",
+    "label": "基线",
+    "type": "text",
+    "width": 110,
+    "placeholder": "当前值或对照"
+   },
+   {
+    "key": "evalSet",
+    "label": "评测集",
+    "type": "text",
+    "width": 120,
+    "placeholder": "样本 / 场景集合"
+   },
+   {
+    "key": "required",
+    "label": "必测",
+    "type": "check",
+    "width": 60
+   },
+   {
+    "key": "source",
+    "label": "来源",
+    "type": "text",
+    "width": 140,
+    "placeholder": "前序画布或文档"
+   },
+   {
+    "key": "status",
+    "label": "结果",
+    "type": "select",
+    "options": [
+     "未跑",
+     "进行中",
+     "通过",
+     "警告",
+     "失败"
+    ],
+    "colors": {
+     "未跑": "gray",
+     "进行中": "blue",
+     "通过": "green",
+     "警告": "orange",
+     "失败": "red"
+    },
+    "width": 80
+   },
+   {
+    "key": "proof",
+    "label": "证据",
+    "type": "long",
+    "placeholder": "路径、摘要或人工接受理由"
+   }
+  ],
+  "rows": []
+ },
+ "pilot": {
+  "title": "试点范围与结果",
+  "en": "Pilot Scope & Results",
+  "phase": "reflect",
+  "intro": "记录受控试点的授权、集成、恢复、技术与业务结果。本地测试不能冒充试点。真实部署须用户明确授权后再记为已执行。",
+  "rowLabel": "条目",
+  "columns": [
+   {
+    "key": "category",
+    "label": "类别",
+    "type": "select",
+    "options": [
+     "授权",
+     "集成",
+     "恢复",
+     "技术",
+     "业务",
+     "问题"
+    ],
+    "colors": {
+     "授权": "purple",
+     "集成": "blue",
+     "恢复": "orange",
+     "技术": "teal",
+     "业务": "green",
+     "问题": "red"
+    },
+    "width": 80
+   },
+   {
+    "key": "summary",
+    "label": "内容",
+    "type": "long"
+   },
+   {
+    "key": "scope",
+    "label": "范围",
+    "type": "select",
+    "options": [
+     "本地",
+     "沙箱",
+     "试点",
+     "生产"
+    ],
+    "colors": {
+     "本地": "gray",
+     "沙箱": "blue",
+     "试点": "orange",
+     "生产": "green"
+    },
+    "width": 80
+   },
+   {
+    "key": "status",
+    "label": "状态",
+    "type": "select",
+    "options": [
+     "未知",
+     "待处理",
+     "进行中",
+     "通过",
+     "失败",
+     "阻塞",
+     "不适用"
+    ],
+    "colors": {
+     "未知": "gray",
+     "待处理": "blue",
+     "进行中": "teal",
+     "通过": "green",
+     "失败": "red",
+     "阻塞": "orange",
+     "不适用": "gray"
+    },
+    "width": 90
+   },
+   {
+    "key": "proof",
+    "label": "证据",
+    "type": "long"
+   },
+   {
+    "key": "owner",
+    "label": "责任人",
+    "type": "text",
+    "width": 100
+   }
+  ],
+  "rows": []
+ },
+ "handover": {
+  "title": "验收与移交",
+  "en": "Acceptance & Handover",
+  "phase": "reflect",
+  "intro": "记录发布、采用、验收、交付物和责任移交。不编造客户签字或培训完成。缺证据保持待处理。",
+  "rowLabel": "条目",
+  "columns": [
+   {
+    "key": "category",
+    "label": "类别",
+    "type": "select",
+    "options": [
+     "发布",
+     "采用",
+     "验收",
+     "交付物",
+     "移交"
+    ],
+    "colors": {
+     "发布": "blue",
+     "采用": "teal",
+     "验收": "green",
+     "交付物": "purple",
+     "移交": "orange"
+    },
+    "width": 80
+   },
+   {
+    "key": "summary",
+    "label": "内容",
+    "type": "long"
+   },
+   {
+    "key": "status",
+    "label": "状态",
+    "type": "select",
+    "options": [
+     "待处理",
+     "通过",
+     "失败",
+     "阻塞"
+    ],
+    "colors": {
+     "待处理": "gray",
+     "通过": "green",
+     "失败": "red",
+     "阻塞": "orange"
+    },
+    "width": 90
+   },
+   {
+    "key": "proof",
+    "label": "证据",
+    "type": "long"
+   },
+   {
+    "key": "owner",
+    "label": "接收人",
+    "type": "text",
+    "width": 100
+   }
+  ],
+  "rows": []
  }
 }

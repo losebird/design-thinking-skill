@@ -3,7 +3,8 @@
 
 用法:
   python3 render.py <模板名或路径> <数据.json> <输出.html> [--target boards.retro]
-  python3 render.py --all <数据.json> <输出目录>      # 按数据内容批量生成全部页面
+  python3 render.py --all <数据.json> <输出目录>      # 专用页（有数据才出）+ 已注册通用工具空页 + 数据里多出来的键
+  python3 render.py --selftest                       # 空注册页 / 额外键 / 过期清理
   python3 render.py --list                           # 列出模板与预设
   python3 render.py --preset boards.retro            # 打印某个预设的 JSON
 
@@ -13,7 +14,7 @@
     若 presets/ 里有同名预设（如 boards.retro），会自动补全列定义、说明等，数据中的字段优先。
   * 不能运行 Python 时，可手动把模板中的 /*DT_DATA*/ 替换为 JSON（其中 "</" 写成 "<\\/"）。
 """
-import copy, datetime, json, pathlib, sys
+import copy, datetime, json, pathlib, sys, tempfile
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 from validate import check
 
@@ -43,7 +44,7 @@ def has_data(tool, d):
     return any(has(at(d, p)) for p in tool["check"])
 
 
-# (输出文件, 模板, 判断数据是否存在)——专用模板来自 tools.json；通用模板（board/table/radial）按数据中的键生成
+# 专用模板来自 tools.json（有数据才出页）；通用模板（board/table/radial）见 generic_jobs
 PAGES = [("overview.html", "overview", lambda d: True)] + [
     (t["file"], t["tpl"], (lambda t: lambda d: has_data(t, d))(t)) for t in REG["tools"] if t["tpl"] not in GENERIC.values()
 ] + [("dashboard.html", "dashboard", lambda d: True)]
@@ -139,13 +140,30 @@ def render(tpl, data, out, target=None, rev=None, pages=None):
     return out
 
 
+def generic_jobs(data):
+    """已注册通用工具一律出页（缺键用预设空壳）；数据里多出来的键仍出 {tpl}-{key}.html。"""
+    jobs, seen = [], set()
+    for t in REG["tools"]:
+        if t["tpl"] not in GENERIC.values() or not t.get("path"):
+            continue
+        target = t["path"][0]
+        jobs.append((t["tpl"], t["file"], target))
+        seen.add(target)
+    for group, tpl in GENERIC.items():
+        for key in (data.get(group) or {}):
+            target = f"{group}.{key}"
+            if target in seen:
+                continue
+            jobs.append((tpl, f"{tpl}-{key}.html", target))
+            seen.add(target)
+    return jobs
+
+
 def render_all(data, outdir):
     outdir = pathlib.Path(outdir)
     rev = datetime.datetime.now().isoformat(timespec="seconds")
     jobs = [(tpl, fname, None) for fname, tpl, ok in PAGES if ok(data)]
-    for group, tpl in GENERIC.items():
-        for key in (data.get(group) or {}):
-            jobs.append((tpl, f"{tpl}-{key}.html", f"{group}.{key}"))
+    jobs.extend(generic_jobs(data))
     pages = [f for _, f, _ in jobs]
     # 清理过期页面：注册表中的固定文件名 + board-/table-/radial- 前缀但本次未生成的 html
     if outdir.exists():
@@ -168,9 +186,54 @@ def report(data):
         print(f"数据检查：{len(E)} 个错误，{len(W)} 个提醒（详见 scripts/validate.py）")
 
 
+def selftest():
+    fails = []
+    wanted = [t["file"] for t in REG["tools"] if t["tpl"] in GENERIC.values() and t.get("path")]
+    data = {"meta": {"project": "empty-shell", "phase": "empathize"}}
+    with tempfile.TemporaryDirectory() as tmp:
+        out = pathlib.Path(tmp) / "pages"
+        names = {p.name for p in render_all(data, out)}
+        for f in wanted:
+            if f not in names:
+                fails.append("missing registered empty page " + f)
+        if "persona.html" in names:
+            fails.append("dedicated persona.html should stay gated")
+        if "overview.html" not in names or "dashboard.html" not in names:
+            fails.append("overview/dashboard missing")
+        wf = (out / "table-workflows.html").read_text("utf-8")
+        if "不要把方案写成现状" not in wf:
+            fails.append("empty workflows page missing preset intro")
+        dash = (out / "dashboard.html").read_text("utf-8")
+        if "table-workflows.html" not in dash:
+            fails.append("dashboard _pages missing table-workflows.html")
+        if "tables" in data:
+            fails.append("render_all mutated input")
+
+        extra_dir = pathlib.Path(tmp) / "extra"
+        extra_dir.mkdir()
+        (extra_dir / "board-gone.html").write_text("stale", "utf-8")
+        extra = {"meta": {"project": "x"}, "tables": {"customFoo": {"rows": [{"id": "r1", "name": "z"}]}}}
+        names2 = {p.name for p in render_all(extra, extra_dir)}
+        if "table-customFoo.html" not in names2:
+            fails.append("extra unregistered key should emit table-customFoo.html")
+        if (extra_dir / "board-gone.html").exists():
+            fails.append("stale unregistered board-gone.html should unlink")
+        if not (extra_dir / "table-workflows.html").exists():
+            fails.append("registered empty should not be treated as stale")
+
+    if fails:
+        print("render selftest 失败：")
+        for f in fails:
+            print(" -", f)
+        sys.exit(1)
+    print("✓ render empty-generic selftest")
+
+
 def main(a):
     if not a or a[0] in ("-h", "--help"):
         print(__doc__); return
+    if a[0] == "--selftest":
+        selftest(); return
     if a[0] == "--list":
         print("模板:", ", ".join(sorted(x.stem for x in TPL.glob("*.html"))))
         for g, items in load_presets().items():

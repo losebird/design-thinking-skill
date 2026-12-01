@@ -90,6 +90,10 @@ textarea{resize:vertical}
 
 /* 进度条 */
 .db-progress{margin:12px 0 0;display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
+.db-handoff{border:2px solid var(--green);border-radius:12px;padding:14px 16px;margin-bottom:16px;background:var(--green-s)}
+.db-handoff h3{margin:0 0 8px;font-size:15px;color:var(--green)}
+.db-handoff p{margin:0 0 8px;font-size:13.5px;line-height:1.55}
+.db-handoff .db-handoff-actions{display:flex;flex-wrap:wrap;gap:8px}
 .db-ph{border-radius:8px;padding:8px 10px;border:2px solid transparent;cursor:default;background:var(--soft)}
 .db-ph.cur{border-color:var(--c);background:var(--bg);box-shadow:0 0 0 1px var(--c)}
 .db-ph-name{font-size:12.5px;font-weight:650;color:var(--c)}
@@ -172,7 +176,7 @@ textarea{resize:vertical}
 <script id="dt-data" type="application/json">/*DT_DATA*/</script>
 <script>
 const DT=(function(){
- const REG={"phases":[{"k":"empathize","n":"共情","en":"Empathize"},{"k":"define","n":"定义视角","en":"Point of View"},{"k":"ideate","n":"构思","en":"Ideate"},{"k":"prototype","n":"原型","en":"Prototype"},{"k":"test","n":"测试","en":"Test"},{"k":"reflect","n":"反思","en":"Reflect"}],"tools":[{"phase":"empathize","name":"用户画像 Persona","file":"persona.html","tpl":"persona","path":["personas","personaSteps"],"check":["personas"],"core":1,"desc":"10 步法 + 画像画布，描述典型用户","when":"有了初步观察/访谈之后"},{"phase":"empathize","name":"移情图 Empathy Map","file":"empathy-map.html","tpl":"empathy-map","path":["empathyMap"],"check":["empathyMap"],"core":1,"desc":"看/听/说/做/想/感 + 痛点与收获","when":"整理访谈与观察记录"},{"phase":"empathize","name":"顾客旅程图","file":"journey.html","tpl":"journey","path":["journey"],"check":["journey.stages"],"core":2,"desc":"分阶段的行为、触点、情绪曲线与机会点","when":"理解完整体验与断点"},{"phase":"empathize","name":"Hook 上瘾模型","file":"hook.html","tpl":"hook","path":["hook"],"check":["hook"],"core":2,"desc":"触发-行动-奖赏-投入，含伦理检查","when":"研究习惯与持续使用"},{"phase":"empathize","name":"AEIOU 观察","file":"board-aeiou.html","tpl":"board","path":["boards.aeiou"],"check":["boards.aeiou.cards"],"core":2,"desc":"按活动/环境/互动/物体/用户结构化记录观察","when":"进入现场观察前与观察中"},{"phase":"empathize","name":"访谈提纲","file":"table-interview.html","tpl":"table","path":["tables.interview"],"check":["tables.interview.rows"],"core":2,"desc":"开放式问题 + 追问“为什么” + 例外","when":"真人访谈前准备"},{"phase":"empathize","name":"AEIOU 问卷","file":"table-survey.html","tpl":"table","path":["tables.survey"],"check":["tables.survey.rows"],"core":2,"desc":"按五维度设计问卷，验证访谈发现有多普遍","when":"访谈之后、需要量化验证时"},{"phase":"empathize","name":"利益相关者地图","file":"radial-stakeholders.html","tpl":"radial","path":["radials.stakeholders"],"check":["radials.stakeholders.items"],"core":2,"desc":"谁使用、谁付钱、谁决定、谁受影响（补充工具）","when":"项目开始、涉及多方时"},{"phase":"empathize","name":"极端 / 未来用户","file":"table-extremes.html","tpl":"table","path":["tables.extremes"],"check":["tables.extremes.rows"],"core":2,"desc":"从极端与领先用户身上发现隐性需求","when":"想突破主流用户的常规答案"},{"phase":"prototype","name":"故事板 Storyboard","file":"storyboard.html","tpl":"storyboard","path":["storyboard"],"check":["storyboard.frames"],"core":2,"desc":"用分镜讲清用户在具体情境中的经历","when":"原型阶段具象化方案使用场景（to-be），向用户展示和收集反馈"},{"phase":"empathize","name":"竞品分析","file":"table-competitors.html","tpl":"table","path":["tables.competitors"],"check":["tables.competitors.rows"],"core":2,"desc":"对比现有方案的优缺点与空白","when":"了解用户当前的替代方案"},{"phase":"empathize","name":"研究问题拆解","file":"research-query.html","tpl":"research-query","path":["deskResearch.query"],"check":["deskResearch.query.question"],"core":2,"desc":"把模糊问题拆成可检索的子问题，生成中英文搜索关键词矩阵","when":"桌面研究开始前，或进入陌生领域时"},{"phase":"empathize","name":"来源管理板","file":"source-board.html","tpl":"source-board","path":["deskResearch.sources"],"check":["deskResearch.sources"],"core":2,"desc":"记录二手资料的 URL、摘要、可信度与相关性，看板式筛选","when":"检索资料过程中，边读边记"},{"phase":"define","name":"JTBD → PoV → HMW","file":"pov.html","tpl":"pov","path":["define"],"check":["define"],"core":1,"desc":"任务、视角陈述与“我们可以如何”问题","when":"形成问题陈述、进入构思前"},{"phase":"define","name":"价值主张画布","file":"value-canvas.html","tpl":"value-canvas","path":["valueCanvas"],"check":["valueCanvas"],"core":2,"desc":"顾客任务/痛点/收益 ↔ 产品/止痛剂/增益","when":"检验方案是否对准真实需求"},{"phase":"define","name":"洞察聚类","file":"board-insights.html","tpl":"board","path":["boards.insights"],"check":["boards.insights.cards"],"core":2,"desc":"把观察卡片聚类、投票选出关键洞察","when":"共情资料较多、需要收敛时"},{"phase":"define","name":"360 度视角","file":"radial-view360.html","tpl":"radial","path":["radials.view360"],"check":["radials.view360.items"],"core":2,"desc":"从多个利益相关方视角审视问题","when":"问题涉及多方角色"},{"phase":"define","name":"九宫格","file":"board-ninegrid.html","tpl":"board","path":["boards.ninegrid"],"check":["boards.ninegrid.cards"],"core":2,"desc":"3×3 结构化拆解问题","when":"问题过于宽泛"},{"phase":"define","name":"雏菊图","file":"radial-daisy.html","tpl":"radial","path":["radials.daisy"],"check":["radials.daisy.items"],"core":2,"desc":"围绕核心问题展开要素花瓣","when":"梳理问题的组成部分"},{"phase":"define","name":"关键假设清单","file":"table-assumptions.html","tpl":"table","path":["tables.assumptions"],"check":["tables.assumptions.rows"],"core":2,"desc":"列出风险最高的假设及验证方式","when":"任何阶段，尤其是测试前"},{"phase":"define","name":"综合矩阵","file":"synthesis.html","tpl":"synthesis","path":["deskResearch.synthesis"],"check":["deskResearch.synthesis.consensus","deskResearch.synthesis.divergence","deskResearch.synthesis.uncertain"],"core":2,"desc":"跨来源对比观点：共识 / 分歧 / 不确定三列，每条关联来源","when":"来源收集到 6 条以上、需要提炼结论时"},{"phase":"define","name":"研究空白","file":"gap-analysis.html","tpl":"gap-analysis","path":["deskResearch.gaps"],"check":["deskResearch.gaps.known","deskResearch.gaps.unknown","deskResearch.gaps.toVerify"],"core":2,"desc":"已知 / 未知 / 需验证三格 + 下一步行动，衔接一手研究","when":"桌面研究收尾、决定还要研究什么时"},{"phase":"define","name":"研究报告","file":"research-report.html","tpl":"research-report","path":["deskResearch.report"],"check":["deskResearch.report.background","deskResearch.report.findings"],"core":2,"desc":"背景 → 发现 → 含义 → 行动建议，一键复制分享","when":"向团队同步桌面研究结论时"},{"phase":"ideate","name":"丘吉尔矩阵","file":"matrix.html","tpl":"matrix","path":["ideate.matrix"],"check":["ideate.matrix.items"],"core":1,"desc":"价值×可行性 或 影响×紧迫 两种维度收敛","when":"点子太多需要排序"},{"phase":"ideate","name":"SCAMPER 奔驰法","file":"scamper.html","tpl":"scamper","path":["ideate.scamper"],"check":["ideate.scamper"],"core":2,"desc":"七个角度改造现有方案","when":"有可改造的现有产品/流程"},{"phase":"ideate","name":"Crazy 8s","file":"board-crazy8.html","tpl":"board","path":["boards.crazy8"],"check":["boards.crazy8.cards"],"core":2,"desc":"8 分钟画 8 个不同方案（补充工具）","when":"需要快速产出多个差异化方案"},{"phase":"ideate","name":"头脑风暴墙","file":"board-brainstorm.html","tpl":"board","path":["boards.brainstorm"],"check":["boards.brainstorm.cards"],"core":2,"desc":"计时发散、贴卡、投票","when":"需要大量点子"},{"phase":"ideate","name":"问题反转","file":"table-reversal.html","tpl":"table","path":["tables.reversal"],"check":["tables.reversal.rows"],"core":2,"desc":"先想“如何让它更糟”，再反转","when":"思路卡住时"},{"phase":"ideate","name":"跨行业对标","file":"table-analogy.html","tpl":"table","path":["tables.analogy"],"check":["tables.analogy.rows"],"core":2,"desc":"借鉴其他行业如何解决类似问题","when":"想要突破行业惯性"},{"phase":"ideate","name":"点子沟通表","file":"table-ideas.html","tpl":"table","path":["tables.ideas"],"check":["tables.ideas.rows"],"core":2,"desc":"把点子讲清楚：名称、用户、价值、风险","when":"向团队/用户展示点子"},{"phase":"prototype","name":"盒子原则 + 保真度","file":"box.html","tpl":"box","path":["prototype"],"check":["prototype"],"core":1,"desc":"把方案做成一个“产品包装盒”，选择原型类型与保真度","when":"把点子变得有形"},{"phase":"prototype","name":"架子原则","file":"board-shelf.html","tpl":"board","path":["boards.shelf"],"check":["boards.shelf.cards"],"core":2,"desc":"把产品/服务/方案摆上不同货架，找空白与协同","when":"有多个方案或产品组合"},{"phase":"prototype","name":"原型工作坊","file":"board-workshop.html","tpl":"board","path":["boards.workshop"],"check":["boards.workshop.cards"],"core":2,"desc":"定义功能→变体→制作→红绿反馈→改进","when":"团队集体快速做原型"},{"phase":"prototype","name":"MVP 画布","file":"board-mvp.html","tpl":"board","path":["boards.mvp"],"check":["boards.mvp.cards"],"core":2,"desc":"用最小实验验证最关键假设（补充工具）","when":"准备上线验证前"},{"phase":"prototype","name":"服务蓝图","file":"table-blueprint.html","tpl":"table","path":["tables.blueprint"],"check":["tables.blueprint.rows"],"core":2,"desc":"前台/后台/支持流程逐步拆解","when":"服务类方案原型"},{"phase":"empathize","name":"用户研究计划","file":"research-plan.html","tpl":"research-plan","path":["researchPlan"],"check":["researchPlan.hypotheses"],"core":2,"desc":"假设清单、招募方案、访谈提纲、分析框架与进度追踪","when":"共情阶段访谈/问卷前制定假设与脚本；测试阶段可复用同一工具制定测试脚本"},{"phase":"test","name":"A/B 测试","file":"ab-test.html","tpl":"ab-test","path":["test.ab"],"check":["test.ab.a"],"core":2,"desc":"两版本对比，浏览器内计算显著性","when":"有可量化指标、样本足够时"},{"phase":"test","name":"测试计划","file":"table-testplan.html","tpl":"table","path":["tables.testplan"],"check":["tables.testplan.rows"],"core":2,"desc":"目标、场景、问题地图、角色分工","when":"每轮测试前"},{"phase":"test","name":"反馈收集表","file":"board-feedback.html","tpl":"board","path":["boards.feedback"],"check":["boards.feedback.cards"],"core":2,"desc":"喜欢 / 期望 / 问题 / 新点子 四象限","when":"测试中与测试后"},{"phase":"test","name":"试验表","file":"table-experiments.html","tpl":"table","path":["tables.experiments"],"check":["tables.experiments.rows"],"core":2,"desc":"假设→试验→指标→成功标准→学习→结论","when":"把每次测试记录成可复盘的试验"},{"phase":"reflect","name":"回溯板","file":"board-retro.html","tpl":"board","path":["boards.retro"],"check":["boards.retro.cards"],"core":2,"desc":"做得好 / 可改进 / 问题 / 行动项，含 6 步流程","when":"每个阶段或冲刺结束后"}]}||{phases:[],tools:[]};// 由 dev/build.py 从 tools.json 注入
+ const REG={"phases":[{"k":"empathize","n":"共情","en":"Empathize"},{"k":"define","n":"定义视角","en":"Point of View"},{"k":"ideate","n":"构思","en":"Ideate"},{"k":"prototype","n":"原型","en":"Prototype"},{"k":"test","n":"测试","en":"Test"},{"k":"reflect","n":"反思","en":"Reflect"}],"tools":[{"phase":"empathize","name":"用户画像 Persona","file":"persona.html","tpl":"persona","path":["personas","personaSteps"],"check":["personas"],"core":1,"desc":"10 步法 + 画像画布，描述典型用户","when":"有了初步观察/访谈之后","method":"empathize.md §4"},{"phase":"empathize","name":"移情图 Empathy Map","file":"empathy-map.html","tpl":"empathy-map","path":["empathyMap"],"check":["empathyMap"],"core":1,"desc":"看/听/说/做/想/感 + 痛点与收获","when":"整理访谈与观察记录","method":"empathize.md §5"},{"phase":"empathize","name":"顾客旅程图","file":"journey.html","tpl":"journey","path":["journey"],"check":["journey.stages"],"core":2,"desc":"分阶段的行为、触点、情绪曲线与机会点","when":"理解完整体验与断点","method":"empathize.md §6"},{"phase":"empathize","name":"Hook 上瘾模型","file":"hook.html","tpl":"hook","path":["hook"],"check":["hook"],"core":2,"desc":"触发-行动-奖赏-投入，含伦理检查","when":"研究习惯与持续使用","method":"empathize.md §7"},{"phase":"empathize","name":"AEIOU 观察","file":"board-aeiou.html","tpl":"board","path":["boards.aeiou"],"check":["boards.aeiou.cards"],"core":2,"desc":"按活动/环境/互动/物体/用户结构化记录观察","when":"进入现场观察前与观察中","method":"empathize.md §3"},{"phase":"empathize","name":"访谈提纲","file":"table-interview.html","tpl":"table","path":["tables.interview"],"check":["tables.interview.rows"],"core":2,"desc":"开放式问题 + 追问“为什么” + 例外","when":"真人访谈前准备","method":"empathize.md §2"},{"phase":"empathize","name":"AEIOU 问卷","file":"table-survey.html","tpl":"table","path":["tables.survey"],"check":["tables.survey.rows"],"core":2,"desc":"按五维度设计问卷，验证访谈发现有多普遍","when":"访谈之后、需要量化验证时","method":"empathize.md §3"},{"phase":"empathize","name":"利益相关者地图","file":"radial-stakeholders.html","tpl":"radial","path":["radials.stakeholders"],"check":["radials.stakeholders.items"],"core":2,"desc":"谁使用、谁付钱、谁决定、谁受影响（补充工具）","when":"项目开始、涉及多方时","method":"empathize.md §1"},{"phase":"empathize","name":"极端 / 未来用户","file":"table-extremes.html","tpl":"table","path":["tables.extremes"],"check":["tables.extremes.rows"],"core":2,"desc":"从极端与领先用户身上发现隐性需求","when":"想突破主流用户的常规答案","method":"empathize.md §8"},{"phase":"empathize","name":"候选工作流（现状，不是旅程）","file":"table-workflows.html","tpl":"table","path":["tables.workflows"],"check":["tables.workflows.rows"],"core":1,"desc":"现在真实怎么做事：触发、步骤、回退与证据；不是顾客旅程，也不是方案","when":"画像和移情图有初稿之后","method":"delivery.md §1"},{"phase":"prototype","name":"故事板 Storyboard","file":"storyboard.html","tpl":"storyboard","path":["storyboard"],"check":["storyboard.frames"],"core":2,"desc":"用分镜讲清用户在具体情境中的经历","when":"原型阶段具象化方案使用场景（to-be），向用户展示和收集反馈","method":"prototype.md §1b"},{"phase":"prototype","name":"纵向切片（可运行链路，不是分镜）","file":"table-slice.html","tpl":"table","path":["tables.slice"],"check":["tables.slice.rows"],"core":1,"desc":"比较实现方式，打通一条端到端最小可运行链路；不是故事板分镜","when":"盒子原则有方向之后、写测试之前","method":"delivery.md §4"},{"phase":"empathize","name":"竞品分析","file":"table-competitors.html","tpl":"table","path":["tables.competitors"],"check":["tables.competitors.rows"],"core":2,"desc":"对比现有方案的优缺点与空白","when":"了解用户当前的替代方案","method":"empathize.md §9"},{"phase":"empathize","name":"研究问题拆解","file":"research-query.html","tpl":"research-query","path":["deskResearch.query"],"check":["deskResearch.query.question"],"core":2,"desc":"把模糊问题拆成可检索的子问题，生成中英文搜索关键词矩阵","when":"桌面研究开始前，或进入陌生领域时","method":"desk-research.md §2.1"},{"phase":"empathize","name":"来源管理板","file":"source-board.html","tpl":"source-board","path":["deskResearch.sources"],"check":["deskResearch.sources"],"core":2,"desc":"记录二手资料的 URL、摘要、可信度与相关性，看板式筛选","when":"检索资料过程中，边读边记","method":"desk-research.md §2.2"},{"phase":"define","name":"JTBD → PoV → HMW","file":"pov.html","tpl":"pov","path":["define"],"check":["define"],"core":1,"desc":"任务、视角陈述与“我们可以如何”问题","when":"形成问题陈述、进入构思前","method":"define.md §3–6"},{"phase":"define","name":"价值主张画布","file":"value-canvas.html","tpl":"value-canvas","path":["valueCanvas"],"check":["valueCanvas"],"core":2,"desc":"顾客任务/痛点/收益 ↔ 产品/止痛剂/增益","when":"检验方案是否对准真实需求","method":"define.md §2"},{"phase":"define","name":"洞察聚类","file":"board-insights.html","tpl":"board","path":["boards.insights"],"check":["boards.insights.cards"],"core":2,"desc":"把观察卡片聚类、投票选出关键洞察","when":"共情资料较多、需要收敛时","method":"define.md §1"},{"phase":"define","name":"360 度视角","file":"radial-view360.html","tpl":"radial","path":["radials.view360"],"check":["radials.view360.items"],"core":2,"desc":"从多个利益相关方视角审视问题","when":"问题涉及多方角色","method":"define.md §2"},{"phase":"define","name":"九宫格","file":"board-ninegrid.html","tpl":"board","path":["boards.ninegrid"],"check":["boards.ninegrid.cards"],"core":2,"desc":"3×3 结构化拆解问题","when":"问题过于宽泛","method":"define.md §2"},{"phase":"define","name":"雏菊图","file":"radial-daisy.html","tpl":"radial","path":["radials.daisy"],"check":["radials.daisy.items"],"core":2,"desc":"围绕核心问题展开要素花瓣","when":"梳理问题的组成部分","method":"define.md §2"},{"phase":"define","name":"关键假设清单","file":"table-assumptions.html","tpl":"table","path":["tables.assumptions"],"check":["tables.assumptions.rows"],"core":2,"desc":"列出风险最高的假设及验证方式","when":"任何阶段，尤其是测试前","method":"define.md §2"},{"phase":"define","name":"综合矩阵","file":"synthesis.html","tpl":"synthesis","path":["deskResearch.synthesis"],"check":["deskResearch.synthesis.consensus","deskResearch.synthesis.divergence","deskResearch.synthesis.uncertain"],"core":2,"desc":"跨来源对比观点：共识 / 分歧 / 不确定三列，每条关联来源","when":"来源收集到 6 条以上、需要提炼结论时","method":"desk-research.md §2.3"},{"phase":"define","name":"研究空白","file":"gap-analysis.html","tpl":"gap-analysis","path":["deskResearch.gaps"],"check":["deskResearch.gaps.known","deskResearch.gaps.unknown","deskResearch.gaps.toVerify"],"core":2,"desc":"已知 / 未知 / 需验证三格 + 下一步行动，衔接一手研究","when":"桌面研究收尾、决定还要研究什么时","method":"desk-research.md §2.4"},{"phase":"define","name":"研究报告","file":"research-report.html","tpl":"research-report","path":["deskResearch.report"],"check":["deskResearch.report.background","deskResearch.report.findings"],"core":2,"desc":"背景 → 发现 → 含义 → 行动建议，一键复制分享","when":"向团队同步桌面研究结论时","method":"desk-research.md §2.5"},{"phase":"define","name":"结果与范围约定","file":"table-outcome.html","tpl":"table","path":["tables.outcome"],"check":["tables.outcome.rows"],"core":1,"desc":"结果、范围、非目标、责任人、停止条件","when":"PoV 和 HMW 收敛之后","method":"delivery.md §2"},{"phase":"define","name":"现场条件调查","file":"table-environment.html","tpl":"table","path":["tables.environment"],"check":["tables.environment.rows"],"core":1,"desc":"数据、系统、接口、安全、组织能不能支撑","when":"结果约定有初稿、准备进入构思/原型之前","method":"delivery.md §3"},{"phase":"ideate","name":"丘吉尔矩阵","file":"matrix.html","tpl":"matrix","path":["ideate.matrix"],"check":["ideate.matrix.items"],"core":1,"desc":"价值×可行性 或 影响×紧迫 两种维度收敛","when":"点子太多需要排序","method":"ideate.md §9"},{"phase":"ideate","name":"SCAMPER 奔驰法","file":"scamper.html","tpl":"scamper","path":["ideate.scamper"],"check":["ideate.scamper"],"core":2,"desc":"七个角度改造现有方案","when":"有可改造的现有产品/流程","method":"ideate.md §4"},{"phase":"ideate","name":"Crazy 8s","file":"board-crazy8.html","tpl":"board","path":["boards.crazy8"],"check":["boards.crazy8.cards"],"core":2,"desc":"8 分钟画 8 个不同方案（补充工具）","when":"需要快速产出多个差异化方案","method":"ideate.md §3"},{"phase":"ideate","name":"头脑风暴墙","file":"board-brainstorm.html","tpl":"board","path":["boards.brainstorm"],"check":["boards.brainstorm.cards"],"core":2,"desc":"计时发散、贴卡、投票","when":"需要大量点子","method":"ideate.md §3"},{"phase":"ideate","name":"问题反转","file":"table-reversal.html","tpl":"table","path":["tables.reversal"],"check":["tables.reversal.rows"],"core":2,"desc":"先想“如何让它更糟”，再反转","when":"思路卡住时","method":"ideate.md §5"},{"phase":"ideate","name":"跨行业对标","file":"table-analogy.html","tpl":"table","path":["tables.analogy"],"check":["tables.analogy.rows"],"core":2,"desc":"借鉴其他行业如何解决类似问题","when":"想要突破行业惯性","method":"ideate.md §6"},{"phase":"ideate","name":"点子沟通表","file":"table-ideas.html","tpl":"table","path":["tables.ideas"],"check":["tables.ideas.rows"],"core":2,"desc":"把点子讲清楚：名称、用户、价值、风险","when":"向团队/用户展示点子","method":"ideate.md §8"},{"phase":"prototype","name":"盒子原则 + 保真度","file":"box.html","tpl":"box","path":["prototype"],"check":["prototype"],"core":1,"desc":"把方案做成一个“产品包装盒”，选择原型类型与保真度","when":"把点子变得有形","method":"prototype.md §2–4"},{"phase":"prototype","name":"架子原则","file":"board-shelf.html","tpl":"board","path":["boards.shelf"],"check":["boards.shelf.cards"],"core":2,"desc":"把产品/服务/方案摆上不同货架，找空白与协同","when":"有多个方案或产品组合","method":"prototype.md §5"},{"phase":"prototype","name":"原型工作坊","file":"board-workshop.html","tpl":"board","path":["boards.workshop"],"check":["boards.workshop.cards"],"core":2,"desc":"定义功能→变体→制作→红绿反馈→改进","when":"团队集体快速做原型","method":"prototype.md §6"},{"phase":"prototype","name":"MVP 画布","file":"board-mvp.html","tpl":"board","path":["boards.mvp"],"check":["boards.mvp.cards"],"core":2,"desc":"用最小实验验证最关键假设（补充工具）","when":"准备上线验证前","method":"prototype.md §4"},{"phase":"prototype","name":"服务蓝图","file":"table-blueprint.html","tpl":"table","path":["tables.blueprint"],"check":["tables.blueprint.rows"],"core":2,"desc":"前台/后台/支持流程逐步拆解","when":"服务类方案原型","method":"prototype.md §2"},{"phase":"empathize","name":"用户研究计划","file":"research-plan.html","tpl":"research-plan","path":["researchPlan"],"check":["researchPlan.hypotheses"],"core":2,"desc":"假设清单、招募方案、访谈提纲、分析框架与进度追踪","when":"共情阶段访谈/问卷前制定假设与脚本；测试阶段可复用同一工具制定测试脚本","method":"empathize.md §12"},{"phase":"test","name":"A/B 测试","file":"ab-test.html","tpl":"ab-test","path":["test.ab"],"check":["test.ab.a"],"core":2,"desc":"两版本对比，浏览器内计算显著性","when":"有可量化指标、样本足够时","method":"test.md §4"},{"phase":"test","name":"测试计划","file":"table-testplan.html","tpl":"table","path":["tables.testplan"],"check":["tables.testplan.rows"],"core":2,"desc":"目标、场景、问题地图、角色分工","when":"每轮测试前","method":"test.md §2"},{"phase":"test","name":"反馈收集表","file":"board-feedback.html","tpl":"board","path":["boards.feedback"],"check":["boards.feedback.cards"],"core":2,"desc":"喜欢 / 期望 / 问题 / 新点子 四象限","when":"测试中与测试后","method":"test.md §3"},{"phase":"test","name":"试验表","file":"table-experiments.html","tpl":"table","path":["tables.experiments"],"check":["tables.experiments.rows"],"core":2,"desc":"假设→试验→指标→成功标准→学习→结论","when":"把每次测试记录成可复盘的试验","method":"test.md §5"},{"phase":"test","name":"验证指标与证据","file":"table-evalMetrics.html","tpl":"table","path":["tables.evalMetrics"],"check":["tables.evalMetrics.rows"],"core":1,"desc":"指标、阈值、必测项、结果与证据","when":"测试计划有场景之后","method":"delivery.md §5"},{"phase":"reflect","name":"回溯板","file":"board-retro.html","tpl":"board","path":["boards.retro"],"check":["boards.retro.cards"],"core":2,"desc":"做得好 / 可改进 / 问题 / 行动项，含 6 步流程","when":"每个阶段或冲刺结束后","method":"reflect.md"},{"phase":"reflect","name":"试点范围与结果","file":"table-pilot.html","tpl":"table","path":["tables.pilot"],"check":["tables.pilot.rows"],"core":1,"desc":"授权、集成、恢复、试点证据；本地测试不能冒充试点","when":"验证有结论、准备受控试点","method":"delivery.md §6"},{"phase":"reflect","name":"验收与移交","file":"table-handover.html","tpl":"table","path":["tables.handover"],"check":["tables.handover.rows"],"core":1,"desc":"发布、采用、验收、交付物和责任移交","when":"试点有结果、准备交接","method":"delivery.md §7"},{"phase":"reflect","name":"改进排序","file":"board-improvement.html","tpl":"board","path":["boards.improvement"],"check":["boards.improvement.cards"],"core":2,"desc":"按现场信号排改动、影响和回归验证","when":"上线后或每轮复盘后","method":"delivery.md §8"}]}||{phases:[],tools:[]};// 由 dev/build.py 从 tools.json 注入
  const raw=document.getElementById('dt-data').textContent.trim();
  let init={};try{init=raw&&raw.indexOf('DT_DATA')<0?JSON.parse(raw):{}}catch(e){console.error('数据解析失败',e)}
  const tpl=document.body.dataset.tpl||'page';
@@ -216,8 +220,8 @@ const DT=(function(){
   hd.innerHTML='<div><h1>'+esc(opts.title)+'<small>'+esc(opts.en||'')+'</small></h1><div class="sub">'+esc(st.meta.project||'')+(opts.subtitle?' · '+esc(opts.subtitle()):'')+' '+aiBadge()+'</div></div><div class="tools" id="dt-tools"></div>';
   $('dt-src').onclick=()=>{const o=['ai','mixed','human'];st.meta.generatedBy=o[(o.indexOf(st.meta.generatedBy||'ai')+1)%3];save();header()};const t=$('dt-tools');(opts.extra||[]).forEach(b=>t.appendChild(b));
   const b=(txt,cls,fn,title)=>{const x=h('button',{class:cls||''},txt);if(title)x.title=title;x.onclick=fn;t.appendChild(x)};
-  // #7：复制给 AI 只含本页路径数据 + meta，减少发给 AI 的 token；dashboard/overview（PATH==='全部'）仍发完整数据
-  const copyPayload=()=>{const ps=myPaths();if(!ps.length)return out();const full=out();const r={meta:full.meta||{}};ps.forEach(p=>{const top=p.split('.')[0];if(full[top]!==undefined)r[top]=full[top]});return r};
+  // #7：复制给 AI 只含本页路径数据 + meta（按路径嵌套，tables.workflows → {meta,tables:{workflows}}）；dashboard/overview（PATH==='全部'）仍发完整数据
+  const copyPayload=()=>{const ps=myPaths();if(!ps.length)return out();const full=out();const r={meta:full.meta||{}};ps.forEach(p=>{const v=at(full,p);if(v===undefined)return;const ks=p.split('.');let o=r;for(let i=0;i<ks.length-1;i++){const k=ks[i];if(o[k]==null||typeof o[k]!=='object'||Array.isArray(o[k]))o[k]={};o=o[k]}o[ks[ks.length-1]]=v});return r};
   b('复制给 AI','primary',()=>copy('以下是我在可视化页面中修改后的设计思维项目数据（当前页面「'+opts.title+'」，负责路径：'+PATH()+'）。'+(older?'注意：本页是旧版本，只合并本页负责的路径。':'本页路径的数据已同步，请合并到对应路径。')+'请合并回 project.json，然后继续：\n```json\n'+JSON.stringify(copyPayload(),null,2)+'\n```','已复制，粘贴回对话即可继续'),'把修改后的本页数据复制到剪贴板');
   if(opts.md)b('导出 Markdown','',()=>dl(tpl+'.md',opts.md(),'text/markdown'));
   b('导出 JSON','',()=>dl((st.meta.project||'project')+'.json',JSON.stringify(out(),null,2),'application/json'));
@@ -257,6 +261,52 @@ const DT=(function(){
  function srcPick(obj,key,onChange){key=key||'sources';obj[key]=obj[key]||[];const srcs=(st.deskResearch&&st.deskResearch.sources)||[];const w=h('div',{class:'srcs'});
   const draw=()=>{w.innerHTML='';obj[key].forEach((id,i)=>{const s=srcs.find(x=>x.id===id);const c=h('button',{class:'src-chip'+(s?'':' miss'),title:s?(s.title||'')+(s.url?'\n'+s.url:''):'来源不存在：'+id+'（点击移除）'},esc(id)+' ×');c.onclick=()=>{obj[key].splice(i,1);save();draw();onChange&&onChange()};w.appendChild(c)});
    const left=srcs.filter(s=>obj[key].indexOf(s.id)<0);if(left.length){const sel=h('select',{class:'src-add','aria-label':'关联来源'});sel.appendChild(h('option',{value:''},'+ 来源'));left.forEach(s=>sel.appendChild(h('option',{value:s.id},esc(s.id+' · '+(s.title||'').slice(0,24)))));sel.onchange=()=>{if(sel.value){obj[key].push(sel.value);save();draw();onChange&&onChange()}};w.appendChild(sel)}};draw();return w}
+ function isDelivery(t){return String((t&&t.method)||'').indexOf('delivery.md')===0}
+ function coreTools(){
+  const order={};(REG.phases||[]).forEach((p,i)=>{order[p.k]=i});
+  const list=(REG.tools||[]).filter(t=>t.core===1);
+  const idx={};list.forEach((t,i)=>{idx[t.file]=i});
+  return list.slice().sort((a,b)=>{
+   const pa=order[a.phase],pb=order[b.phase];
+   if(pa!==pb) return (pa==null?9:pa)-(pb==null?9:pb);
+   const da=isDelivery(a)?1:0,db=isDelivery(b)?1:0;
+   if(da!==db) return da-db;
+   return (idx[a.file]||0)-(idx[b.file]||0);
+  });
+ }
+ function shortName(t){
+  const n=String(t.name||'');
+  const m=n.match(/^([\u4e00-\u9fff][^A-Za-z]*?)\s+[A-Za-z].*$/);
+  return (m&&m[1].trim())||n;
+ }
+ function coreStats(s){
+  s=s||st;
+  const cores=coreTools();
+  const design=cores.filter(t=>!isDelivery(t));
+  const delivery=cores.filter(isDelivery);
+  const filled=list=>list.filter(t=>hasData(t,s)).length;
+  return {cores:cores.length,coreDone:filled(cores),design:design.length,designDone:filled(design),delivery:delivery.length,deliveryDone:filled(delivery),missing:cores.filter(t=>!hasData(t,s))};
+ }
+ function nextSteps(s){
+  s=s||st;
+  const steps=[];
+  coreTools().forEach(t=>{
+   if(!hasData(t,s)) steps.push({t:shortName(t),d:t.when||t.desc||'',f:t.file,ok:false,delivery:isDelivery(t)});
+  });
+  const handed=s.handoff&&s.handoff.generatedAt;
+  if(!handed&&!coreStats(s).missing.length){
+   steps.push({t:'确认设计，生成开工包',d:'核心工具（含交付画布）已有内容。说「开工」产出 PRD、Spec 和项目目录。',f:'dashboard.html',ok:false,handoff:true});
+  }
+  if(!steps.length) steps.push({t:'继续迭代',d:'核心工具已有内容。查看工具总览或修改任意页面。',f:'overview.html',ok:true});
+  return steps.slice(0,3);
+ }
+ function handoffPrompt(s){
+  s=s||st;
+  const miss=coreStats(s).missing;
+  const base='请按开工流程（references/handoff.md）产出 PRD、Spec，以及前后端分离、带产品内 Agent 的通用项目目录。';
+  if(!miss.length) return '设计我已确认，没有问题。'+base;
+  return '核心画布还缺：'+miss.map(shortName).join('、')+'。若确认先继续，'+base+'缺项会写入缺口。';
+ }
  function boot(o){opts=o;
   // 非仪表盘页面注入固定顶部导航栏
   if(tpl!=='dashboard'){
@@ -271,7 +321,7 @@ const DT=(function(){
   document.addEventListener('keydown',e=>{if(e.key==='Escape')$('dt-modal').classList.remove('open')});
   window.addEventListener('storage',e=>{if(e.key!==KEY||!e.newValue)return;try{const o=JSON.parse(e.newValue);if(o.__base===HS){st=o.st;st.meta=st.meta||{};rerender()}}catch(_){}});
   rerender();if(fresh)setTimeout(()=>toast('已载入 agent 生成的新版本数据（旧的本地修改已备份）'),300);if(older)setTimeout(()=>toast('本页数据比其他已打开的页面旧，修改只保存在本页'),300)}
- return {get st(){return st},get,save,toast,esc,ed,h,nid,dl,copy,boot,rerender,evBtn,list,openImport,TOOLS:REG.tools,PHASES:REG.phases,hasData,has:hasV,pages:init._pages||null,importData,aiPanel,ctx,srcPick,target:init._target||''};
+ return {get st(){return st},get,save,toast,esc,ed,h,nid,dl,copy,boot,rerender,evBtn,list,openImport,TOOLS:REG.tools,PHASES:REG.phases,hasData,has:hasV,pages:init._pages||null,importData,aiPanel,ctx,srcPick,target:init._target||'',isDelivery,coreTools,coreStats,nextSteps,handoffPrompt,shortName};
 })();
 
 (function(){
@@ -374,9 +424,25 @@ const PV={
   s=>{const r=rowsOf(s.tables&&s.tables.experiments);return r.length?`${r.length} 条试验`:'未填写'},
  'board-retro.html':
   s=>{const b=s.boards&&s.boards.retro;if(!b)return '未填写';const n=Object.values(b.cards||{}).flat().length;return n?`${n} 条复盘`:'未填写'},
+ 'table-workflows.html':
+  s=>{const r=rowsOf(s.tables&&s.tables.workflows);if(!r.length)return '未填写';const n=r.filter(x=>x.disposition==='入选').length;return `${r.length} 条工作流${n?` · 入选 ${n}`:''}`},
+ 'table-outcome.html':
+  s=>{const r=rowsOf(s.tables&&s.tables.outcome);if(!r.length)return '未填写';const n=r.filter(x=>x.status==='已确认').length;return `${r.length} 条约定${n?` · 已确认 ${n}`:''}`},
+ 'table-environment.html':
+  s=>{const r=rowsOf(s.tables&&s.tables.environment);if(!r.length)return '未填写';const unk=r.filter(x=>x.status==='未知'||x.status==='阻塞').length;return `${r.length} 条发现${unk?` · ${unk} 条未知/阻塞`:''}`},
+ 'table-slice.html':
+  s=>{const r=rowsOf(s.tables&&s.tables.slice);if(!r.length)return '未填写';const ok=r.filter(x=>x.status==='已跑通').length;return `${r.length} 条${ok?` · 已跑通 ${ok}`:''}`},
+ 'table-evalMetrics.html':
+  s=>{const r=rowsOf(s.tables&&s.tables.evalMetrics);if(!r.length)return '未填写';const pass=r.filter(x=>x.status==='通过').length;return `${r.length} 条指标 · 通过 ${pass}`},
+ 'table-pilot.html':
+  s=>{const r=rowsOf(s.tables&&s.tables.pilot);if(!r.length)return '未填写';return `${r.length} 条试点记录`},
+ 'table-handover.html':
+  s=>{const r=rowsOf(s.tables&&s.tables.handover);if(!r.length)return '未填写';const pass=r.filter(x=>x.status==='通过').length;return `${r.length} 条移交${pass?` · 通过 ${pass}`:''}`},
+ 'board-improvement.html':
+  s=>{const b=s.boards&&s.boards.improvement;if(!b)return '未填写';const n=Object.values(b.cards||{}).flat().length;return n?`${n} 张卡片`:'未填写'},
 };
-// [阶段, 中文名, 文件, 有数据?, 重要(1核心/2补充), 预览函数, 数据路径]
-const TOOLS=DT.TOOLS.map(t=>[t.phase,t.name,t.file,s=>DT.hasData(t,s),t.core,PV[t.file]||(s=>DT.hasData(t,s)?'已填写':'未填写'),t.path.join(', ')]);
+// [阶段, 中文名, 文件, 有数据?, 重要(1核心/2补充), 预览函数, 数据路径, method]
+const TOOLS=DT.TOOLS.map(t=>[t.phase,t.name,t.file,s=>DT.hasData(t,s),t.core,PV[t.file]||(s=>DT.hasData(t,s)?'已填写':'未填写'),t.path.join(', '),t.method]);
 const exists=f=>!!(DT.pages&&DT.pages.indexOf(f)>=0);
 
 function collectVerify(s){
@@ -388,23 +454,8 @@ function collectVerify(s){
   return out.filter(x=>x.t);
 }
 
-function nextSteps(s){
-  const steps=[];
-  const hasPersona=has(s.personas);
-  const hasPOV=has(s.define);
-  const mx=s.ideate&&s.ideate.matrix;const hasMatrix=mx&&has(mx.items||Object.values(mx).find(v=>Array.isArray(v)));
-  const hasProto=has(s.prototype)||okFile('board-mvp.html',s);
-  const hasResearch=has(s.researchPlan&&s.researchPlan.hypotheses);
-  const hasVC=has(s.valueCanvas);
-  if(!hasPersona) steps.push({t:'建立用户画像',d:'用 AI 生成第一个画像，作为后续所有工具的基础',f:'persona.html',ok:false});
-  if(hasPersona&&!hasPOV) steps.push({t:'写出 POV 洞察句',d:'把访谈/观察收敛成清晰的问题陈述',f:'pov.html',ok:false});
-  if(hasPOV&&!hasMatrix) steps.push({t:'用丘吉尔矩阵筛选方案',d:'选出最值得原型化的方向',f:'matrix.html',ok:false});
-  if(hasMatrix&&!hasVC) steps.push({t:'检验价值主张画布',d:'验证方案是否真正对准用户痛点',f:'value-canvas.html',ok:false});
-  if(hasMatrix&&!hasProto) steps.push({t:'制作 MVP 画布',d:'定义最小实验与成功标准',f:'board-mvp.html',ok:false});
-  if(hasProto&&!hasResearch) steps.push({t:'制定用户研究计划',d:'在真实用户面前测试前，整理假设与访谈提纲',f:'research-plan.html',ok:false});
-  if(!steps.length) steps.push({t:'继续迭代',d:'所有核心工具已有内容，查看工具总览或修改任意页面',f:'overview.html',ok:true});
-  return steps.slice(0,3);
-}
+function nextSteps(s){return DT.nextSteps(s)}
+function handoffPrompt(s){return DT.handoffPrompt(s)}
 
 function genPrompt(tool){
   const s=DT.st;
@@ -430,9 +481,10 @@ function render(){
   // 进度条
   const prog=h('div',{class:'db-progress'});
   PH.forEach(p=>{
-    const ts=TOOLS.filter(t=>t[0]===p.k),done=ts.filter(t=>t[3](s)).length;
-    const pd=h('div',{class:'db-ph'+(s.meta.phase===p.k?' cur':''),style:'--c:'+p.c});
-    pd.innerHTML=`<div class="db-ph-name">${p.n}</div><div class="db-ph-bar"><i style="width:${ts.length?done/ts.length*100:0}%"></i></div><div class="db-ph-cnt">${done}/${ts.length}</div>`;
+    const ts=DT.coreTools().filter(t=>t.phase===p.k);
+    const done=ts.filter(t=>DT.hasData(t,s)).length;
+    const pd=h('div',{class:'db-ph'+(s.meta.phase===p.k?' cur':''),style:'--c:'+p.c,title:'本阶段核心工具'});
+    pd.innerHTML=`<div class="db-ph-name">${p.n}</div><div class="db-ph-bar"><i style="width:${ts.length?done/ts.length*100:0}%"></i></div><div class="db-ph-cnt">${done}/${ts.length} 核心</div>`;
     prog.appendChild(pd);
   });
   hl.appendChild(prog);
@@ -449,7 +501,7 @@ function render(){
 
   // ── 摘要数字 ──
   const totalT=TOOLS.length,doneT=TOOLS.filter(t=>t[3](s)).length;
-  const coreT=TOOLS.filter(t=>t[4]===1),coreDoneT=coreT.filter(t=>t[3](s)).length;
+  const cs=DT.coreStats(s);
   const vl=collectVerify(s);
   // _vchecked 存 localStorage 避免污染 JSON 导出
   const vcKey='dt:vchecked:'+(s.meta.project||'default');
@@ -457,7 +509,7 @@ function render(){
   const checked=vcLoad();
   const pendV=vl.filter(x=>!checked.includes(x.t)).length;
   const stat=h('div',{class:'db-stats'});
-  [[doneT+' / '+totalT,'工具已填写','var(--blue)'],[coreDoneT+' / '+coreT.length,'核心工具','var(--green)'],[pendV,'待验证项','var(--orange)'],[(PH.find(p=>p.k===s.meta.phase)||PH[0]).n,'当前阶段','var(--purple)']].forEach(([v,l,c])=>{
+  [[doneT+' / '+totalT,'工具已填写','var(--blue)'],[cs.coreDone+' / '+cs.cores,'核心 · 设计 '+cs.designDone+'/'+cs.design+' · 交付 '+cs.deliveryDone+'/'+cs.delivery,'var(--green)'],[pendV,'待验证项','var(--orange)'],[(PH.find(p=>p.k===s.meta.phase)||PH[0]).n,'当前阶段','var(--purple)']].forEach(([v,l,c])=>{
     const cell=h('div',{class:'db-stat'});
     cell.appendChild(h('div',{class:'v',style:'color:'+c},String(v)));
     cell.appendChild(h('div',{class:'l'},l));
@@ -479,25 +531,60 @@ function render(){
     row.appendChild(nc);
     const na=h('div',{class:'db-next-actions'});
     if(!n.ok){
-      const tool=TOOLS.find(t=>t[2]===n.f);
-      if(tool){
-        const cp=h('button',{},'复制生成指令');
-        cp.onclick=()=>{const p=genPrompt(tool);DT.copy(p,'已复制，粘贴给 AI 即可')};
+      if(n.handoff){
+        const cp=h('button',{},'复制开工指令');
+        cp.onclick=()=>{const p=handoffPrompt(s);DT.copy(p,'已复制，粘贴给 AI 即可开工')};
         na.appendChild(cp);
+      }else{
+        const tool=TOOLS.find(t=>t[2]===n.f);
+        if(tool){
+          const cp=h('button',{},'复制生成指令');
+          cp.onclick=()=>{const p=genPrompt(tool);DT.copy(p,'已复制，粘贴给 AI 即可')};
+          na.appendChild(cp);
+        }
       }
     }
-    const link=h('a',{href:n.f},n.ok?'查看':'打开');
-    na.appendChild(link);
+    if(n.handoff||n.ok||exists(n.f)){
+      const link=h('a',{href:n.f},n.ok?'查看':(n.handoff?'说明':'打开'));
+      na.appendChild(link);
+    }
     row.appendChild(na);
     ni.appendChild(row);
   });
   nb.appendChild(ni);
   app.appendChild(nb);
 
+  // ── 开工包 ──
+  const ho=s.handoff||{};
+  const hb=h('div',{class:'db-handoff'});
+  hb.appendChild(h('h3',{},ho.generatedAt?'📦 开工包已生成':'📦 开工包 · PRD / Spec / 项目目录'));
+  if(ho.generatedAt){
+    hb.appendChild(h('p',{},'已于 '+esc(ho.generatedAt)+' 生成'+(ho.product?' · '+esc(ho.product):'')+'。把 <code>AGENTS.md</code> 交给 coding agent，按 <code>docs/prd.md</code> 与 <code>docs/draft-edited.md</code> 填 <code>frontend/</code> 和 <code>backend/</code>。'));
+  }else if(cs.missing.length){
+    hb.appendChild(h('p',{},'⚠️ 核心还缺：'+esc(cs.missing.map(DT.shortName).join('、'))+'。补齐后再开工更稳；用户说「我知道，先继续」也可以现在生成。'));
+  }else{
+    hb.appendChild(h('p',{},'核心画布已齐。设计确认没问题后，对 AI 说「开工」。会生成 PRD、给 coding agent 的 Spec，以及前后端分离、带产品内 Agent 的空壳（不把产品写完）。'));
+  }
+  const ha=h('div',{class:'db-handoff-actions'});
+  const hcp=h('button',{class:'primary'},ho.generatedAt?'复制开工说明':'复制开工指令');
+  hcp.onclick=()=>{
+    const t=ho.generatedAt
+      ? '开工包已在仓库根目录（AGENTS.md、DESIGN.md、docs/、frontend/、backend/）。请根据 docs/prd.md、docs/draft-edited.md 和 AGENTS.md 实现产品。前后端分离，产品内 Agent 走 FastAPI。不要改 pages/ 和 project.json。'
+      : handoffPrompt(s);
+    DT.copy(t,ho.generatedAt?'已复制给 coding agent 的说明':'已复制，粘贴给 AI 即可开工');
+  };
+  ha.appendChild(hcp);
+  hb.appendChild(ha);
+  app.appendChild(hb);
+
   // ── 各阶段工具卡片 ──
   app.appendChild(h('h3',{class:'sec'},'所有工具'));
   PH.forEach(p=>{
-    const ts=TOOLS.filter(t=>t[0]===p.k);
+    const ts=TOOLS.filter(t=>t[0]===p.k).slice().sort((a,b)=>{
+      const ca=a[4]===1?0:1,cb=b[4]===1?0:1;if(ca!==cb)return ca-cb;
+      const da=DT.isDelivery({method:a[7]})?1:0,db=DT.isDelivery({method:b[7]})?1:0;if(da!==db)return da-db;
+      return 0;
+    });
     const done=ts.filter(t=>t[3](s)).length;
     const sec=h('div',{class:'db-phase-sec'});
     const hd=h('div',{class:'db-phase-hd',style:'--c:'+p.c});
@@ -509,7 +596,7 @@ function render(){
       const ok=tool[3](s);
       const card=h('div',{class:'db-tool'+(ok?' has-data':''),style:'--c:'+p.c});
       const thd=h('div',{class:'db-tool-hd'});
-      thd.appendChild(h('span',{class:'db-tool-name'},tool[1]+(tool[4]===2?' ·':'')));
+      thd.appendChild(h('span',{class:'db-tool-name'},tool[1]+(DT.isDelivery({method:tool[7]})?' · 交付':'')));
       thd.appendChild(h('span',{class:'db-tool-badge'},ok?'有内容':'未开始'));
       card.appendChild(thd);
       const prev=h('div',{class:'db-tool-preview'});

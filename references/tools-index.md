@@ -1,6 +1,6 @@
 # 工具索引：工具 → 页面 → 数据
 
-渲染：`python3 scripts/render.py <模板> <数据.json> <输出.html> [--target 路径]`，或 `--all <数据.json> <目录>` 一次生成全部。通用模板（board/table/radial）的预设见 `presets/`，用 `--list` 查看、`--preset boards.retro` 打印。数据只需写 `cards` / `rows` / `items`，预设会自动补齐列定义与说明。
+渲染：`python3 scripts/render.py <模板> <数据.json> <输出.html> [--target 路径]`，或 `--all <数据.json> <目录>` 一次生成全部。`--all`：专用模板有数据才出页；已注册通用工具即使数据缺失也出空页（预设壳）；数据里多出来的未注册键仍按 `{tpl}-{key}.html` 生成。通用模板（board/table/radial）的预设见 `presets/`，用 `--list` 查看、`--preset boards.retro` 打印。数据只需写 `cards` / `rows` / `items`，预设会自动补齐列定义与说明。
 
 <!-- tools:start（由 dev/build.py 根据 tools.json 生成，请勿手改） -->
 | 阶段 | 工具 | 模板 / 输出文件 | 数据路径 | 方法 |
@@ -16,7 +16,9 @@
 | 共情 | AEIOU 问卷 | table / table-survey.html | `tables.survey` | empathize.md §3 |
 | 共情 | 利益相关者地图 | radial / radial-stakeholders.html | `radials.stakeholders` | empathize.md §1 |
 | 共情 | 极端 / 未来用户 | table / table-extremes.html | `tables.extremes` | empathize.md §8 |
+| 共情 | 候选工作流（现状，不是旅程） | table / table-workflows.html | `tables.workflows` | delivery.md §1 |
 | 原型 | 故事板 Storyboard | storyboard / storyboard.html | `storyboard` | prototype.md §1b |
+| 原型 | 纵向切片（可运行链路，不是分镜） | table / table-slice.html | `tables.slice` | delivery.md §4 |
 | 共情 | 竞品分析 | table / table-competitors.html | `tables.competitors` | empathize.md §9 |
 | 共情 | 研究问题拆解 | research-query / research-query.html | `deskResearch.query` | desk-research.md §2.1 |
 | 共情 | 来源管理板 | source-board / source-board.html | `deskResearch.sources` | desk-research.md §2.2 |
@@ -30,6 +32,8 @@
 | 定义 | 综合矩阵 | synthesis / synthesis.html | `deskResearch.synthesis` | desk-research.md §2.3 |
 | 定义 | 研究空白 | gap-analysis / gap-analysis.html | `deskResearch.gaps` | desk-research.md §2.4 |
 | 定义 | 研究报告 | research-report / research-report.html | `deskResearch.report` | desk-research.md §2.5 |
+| 定义 | 结果与范围约定 | table / table-outcome.html | `tables.outcome` | delivery.md §2 |
+| 定义 | 现场条件调查 | table / table-environment.html | `tables.environment` | delivery.md §3 |
 | 构思 | 丘吉尔矩阵 | matrix / matrix.html | `ideate.matrix` | ideate.md §9 |
 | 构思 | SCAMPER 奔驰法 | scamper / scamper.html | `ideate.scamper` | ideate.md §4 |
 | 构思 | Crazy 8s | board / board-crazy8.html | `boards.crazy8` | ideate.md §3 |
@@ -47,10 +51,16 @@
 | 测试 | 测试计划 | table / table-testplan.html | `tables.testplan` | test.md §2 |
 | 测试 | 反馈收集表 | board / board-feedback.html | `boards.feedback` | test.md §3 |
 | 测试 | 试验表 | table / table-experiments.html | `tables.experiments` | test.md §5 |
+| 测试 | 验证指标与证据 | table / table-evalMetrics.html | `tables.evalMetrics` | delivery.md §5 |
 | 反思 | 回溯板 | board / board-retro.html | `boards.retro` | reflect.md |
+| 反思 | 试点范围与结果 | table / table-pilot.html | `tables.pilot` | delivery.md §6 |
+| 反思 | 验收与移交 | table / table-handover.html | `tables.handover` | delivery.md §7 |
+| 反思 | 改进排序 | board / board-improvement.html | `boards.improvement` | delivery.md §8 |
 <!-- tools:end -->
 
 只有方法、没有专门页面的：发言棒、正念、WH 问题（并入访谈提纲）、草图、理想原型、MVP。需要时可自建 `boards.<新key>` / `tables.<新key>`（自带 `title`、`columns`），通用模板同样能渲染。
+
+八张交付画布挂在原六阶段上（方法见 `delivery.md`），不是新的 `meta.phase`。开工包不是画布工具：`python3 scripts/handoff.py project.json` 写出 `docs/`（idea / prd / draft-edited / test-cases）、根目录 `AGENTS.md` / `README.md` / `DESIGN.md`、以及 `frontend/`（Vite）和 `backend/`（FastAPI + 产品内 Agent）（方法见 `handoff.md`）。入场 / 开工清单在 `tools.json` 的 `gates`，由 `dev/build.py` 写进 SKILL.md / delivery.md / handoff.md。有阻断缺口时退出且不写文件，用户说「我知道，先继续」时加 `--continue`。交付表为空只警告；有内容时约束页面 / API / Agent / 成功标准。`validate.py` 对入选无证据、通过无真实 proof、未知无原因、本地冒充试点打 ❌。可选字段 `handoff` 记录生成时间。`examples/clinic.json` 是设计画布示例，不含交付表。
 
 ## 数据格式速查
 完整示例：`examples/smart-locker.json`；结构定义：`schema/project.schema.json`。所有列表项都带唯一 `id`（如 `"s1"`）。
@@ -90,3 +100,17 @@
 }
 ```
 自定义看板/表格时补充：board `{title,en,intro,cols,columns:[{key,title,hint,color}],voting:{enabled,perPerson},timer:{minutes},steps:[],actionsEnabled}`；table `{title,en,intro,rowLabel,columns:[{key,label,type:"text|long|select|number|check|date",options,colors,width,placeholder}]}`。
+
+### 交付表行字段
+列定义在 `presets/tables.json` / `presets/boards.json`，数据只写 `rows` / `cards`。
+
+| 路径 | 行字段 |
+|---|---|
+| `tables.workflows` | `name` 工作流 · `trigger` 谁何时触发 · `steps` 真实步骤 · `fallback` 回退 · `evidence` 原话/观察/推断/假设 · `source` · `disposition` 候选/入选/暂缓/排除 · `freq` 每日/每周/每月/偶发/未知 · `cost` 高/中/低/未知 · `stopCost` 高/中/低/未知 · `worth` |
+| `tables.outcome` | `kind` 结果/范围/非目标/责任人/停止条件/基线 · `statement` · `evidence` · `owner` · `check` 如何验收 · `status` 待确认/已确认/阻塞 |
+| `tables.environment` | `area` 数据/系统/接口/安全/组织 · `class` 公开/内部/敏感 · `finding` · `evidence` · `access` 允许/拒绝/未知/不适用 · `nAReason` · `gap` · `owner` · `status` 已确认/未知/不适用/阻塞 |
+| `tables.slice` | `kind` 机制比较/选定机制/切片步骤/结果/风险 · `detail` · `evidence` · `status` 候选/已跑通/失败/待确认 · `rollback` |
+| `tables.evalMetrics` | `metric` · `kind` 业务/接口/界面/AI/性能/安全 · `criterion` · `baseline` · `evalSet` · `required` · `source` · `status` 未跑/进行中/通过/警告/失败 · `proof` |
+| `tables.pilot` | `category` 授权/集成/恢复/技术/业务/问题 · `summary` · `scope` 本地/沙箱/试点/生产 · `status` · `proof` · `owner` |
+| `tables.handover` | `category` 发布/采用/验收/交付物/移交 · `summary` · `status` 待处理/通过/失败/阻塞 · `proof` · `owner` |
+| `boards.improvement` | 四栏 `signal` / `change` / `impact` / `validate`，卡片 `{id,text,votes}` |
