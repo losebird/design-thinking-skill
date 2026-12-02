@@ -8,9 +8,9 @@
 
 让 AI agent 带你走完设计思维全流程：**共情 → 定义视角 → 构思 → 原型 → 测试 → 反思**。每个步骤都会生成**可交互的图形化页面**，浏览器里打开即可，无需服务器。八张交付画布挂在这六个阶段上，共用同一份 `project.json` 和仪表盘。
 
-设计确认后说一句「开工」，得到给 coding agent 的 **PRD、Spec，以及前后端分离、带产品内 Agent 的项目空壳**。本 skill 产出画布和开工包；产品代码由 coding agent 按文档填写空壳。
+本 skill **不把产品写完**。它是开工闸门：先把问题、范围、非目标、现场未知和谁签字梳清，再交给任意 coding agent。设计确认后说一句「开工」，得到 **PRD、Spec、任务清单、评测合同，以及前后端分离、带产品内 Agent 的空壳**。空壳不是产品；`/task` 由 coding agent 按切片填写。
 
-**你只需要对 agent 说一句话，剩下全部由 agent 完成。**
+对 agent 说话即可，你不需要跑命令。填完 12 张核心、仪表盘变绿，都不等于开工。
 
 ---
 
@@ -22,7 +22,7 @@
 - **项目仪表盘**（`dashboard.html`）显示设计思维六阶段、FDE 八阶段、现场缺口、下一步建议和开工入口；`field-check.html` 汇总未知 / 待确认 / 未跑 / 阻塞
 - **页面间数据自动同步**：改任意页面，其他页面立刻更新
 - **内置 AI 工作流**：每个工具有「复制给 AI」和「质量自评」；交付画布另有「让 AI 填充」
-- **开工包**：`docs/`（idea / PRD / 详细设计 / 任务清单 / 评测合同 / 运行手册 / 测试）、`AGENTS.md`、`DESIGN.md`，以及 `frontend/`（Vite + React + TypeScript，:5173）和 `backend/`（FastAPI + SQLite + 产品内 Agent，:8000）。空壳只有 `/` 与 `/agent`，空壳不是产品；页面 / API / Agent 从切片和现场调查收口，不按「下单」猜预约页
+- **开工包**：`docs/`（idea / PRD / 详细设计 / 任务清单 / 评测合同 / 运行手册 / 测试）、`AGENTS.md`、`DESIGN.md`，以及 `frontend/`（Vite + React + TypeScript，:5173）和 `backend/`（FastAPI + SQLite + 产品内 Agent，:8000）。空壳只有 `/` 与 `/agent`，空壳不是产品。页面仍是 `/` `/agent` `/task`；对象名、字段、API、Agent 工具从切片步骤原文拆（如「未完项」→ `OpenItem` / `/api/open-items`），不按「下单 / 预约 / 开柜」猜行业页。`DESIGN.md` 是 Genesis 视觉规范，不是产品线框
 - **可选本体**：企业切片后可在本技能内建领域本体（内置 `vendor/ontology-business-map`），产物进 `docs/ontology/`。不必另装技能。默认不建，糊需求不自动跑；有图谱时 V1 仍只实现切片里的对象，不得铺满全部聚合
 - 单文件 HTML，**离线可用**；支持深色模式与手机端
 
@@ -48,7 +48,7 @@
 
 ### 项目总览 — 工具速查
 
-六个阶段的微观 / 宏观循环，加上 FDE 八阶段条；可切换入口（企业梳理 / 糊需求）和当前交付阶段。
+六个阶段的微观 / 宏观循环，加上 FDE 八阶段条；可切换入口（企业梳理 / 糊需求）。单击某个交付阶段设为当前，并只列出该阶段画布。
 
 ![项目总览](docs/screenshots/overview.png)
 
@@ -155,7 +155,9 @@ agent 会先问四件事（一句话挑战、当前阶段、已有资料、企�
 | 智能快餐柜 | [`examples/demo/dashboard.html`](examples/demo/dashboard.html) | 画布都有内容，含 8 张交付表；芯片「本体 · 已生成」打开图谱 |
 | 社区医院慢病复诊 | [`examples/demo-clinic/dashboard.html`](examples/demo-clinic/dashboard.html) | 只含设计画布，交付表故意留空 |
 | 糊需求金样 | [`examples/oneshot-seed.json`](examples/oneshot-seed.json) | 一句话报修助手：12 张核心全是假设，等人说开工 |
-| 拍板（电商决策台） | [`design-thinking/ecommerce-ai/`](design-thinking/ecommerce-ai/) | 完整 dogfood：画布 + 已生成的开工包 |
+| 来料快检 | [`design-thinking/incoming-qc/`](design-thinking/incoming-qc/) | 糊需求 dogfood：判定草稿 → `/api/drafts` |
+| 班组交接板 | [`design-thinking/shift-board/`](design-thinking/shift-board/) | 企业 dogfood：未完项（机台/工单/风险）+ 本体图谱 |
+| 拍板（电商决策台） | [`design-thinking/ecommerce-ai/`](design-thinking/ecommerce-ai/) | 早期 dogfood：画布 + 开工包 |
 
 ---
 
@@ -179,7 +181,7 @@ frontend/               Vite + React + TypeScript + Tailwind + shadcn/ui（:5173
 backend/                FastAPI + uv + SQLite + 产品内 Agent（:8000）
 ```
 
-空壳路由只有 `/` 与 `/agent`，空壳不是产品。页面、API、Agent 工具从 `tables.slice` 与 `tables.environment` 收口，写在 `docs/draft-edited.md`，由 coding agent 补进 `frontend/` / `backend/`。无切片则标【待补】，不发明预约/取件页。没有本体不挡开工，也不建空的 `docs/ontology/`。密钥放在 `backend/.env`（仓库里只有 `.env.example`）。
+空壳路由只有 `/` 与 `/agent`，空壳不是产品。页面、对象、API、Agent 工具从 `tables.slice` 与 `tables.environment` 收口，写在 `docs/draft-edited.md`，由 coding agent 补进 `frontend/` / `backend/`。对象名和字段从切片步骤原文拆（「写入一条未完（机台+工单+风险）」→ `OpenItem`，字段含机台/工单/风险）；无切片则标【待补】，不发明预约/取件页。`DESIGN.md` 约束视觉，不代替 `/task` 线框。没有本体不挡开工，也不建空的 `docs/ontology/`。密钥放在 `backend/.env`（仓库里只有 `.env.example`）。
 
 阻断缺口（缺画像 / PoV / 矩阵选中点子 / 盒子）时默认不写文件。企业入口另阻断空切片表、空现场调查表（行可全是未知）。糊需求交付表为空只警告。用户说「我知道，先继续」时加 `--continue`。
 
@@ -234,6 +236,8 @@ design-thinking/<项目>/
   docs/ontology/          可选；yaml + ontology-graph.html
 
 design-thinking/ecommerce-ai/  拍板 dogfood（画布 + 开工包）
+design-thinking/incoming-qc/   来料快检（糊需求 dogfood）
+design-thinking/shift-board/   班组交接板（企业 dogfood + 本体）
 
 dev/                        开发用（使用本 skill 不需要关心）
 ```
@@ -318,6 +322,7 @@ node dev/check.mjs ./screenshots
 4. **未知就写未知**——接口、权限、试点不要为过关改成已确认；本地演练不要标成试点/生产通过；试点/生产通过须有授权原话
 5. **Hook 模型伦理检查**——目标是帮用户养成他们自己想要的习惯，拒绝操纵式设计
 6. **用户是主角**——关键取舍交给用户决定，agent 给选项和理由
+7. **空壳不是产品**——开工包把范围和未知写清，交给 coding agent；本 skill 不生成可上线应用
 
 ---
 

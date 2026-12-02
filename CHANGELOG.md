@@ -5,6 +5,7 @@
 - `handoff.py` 从切片步骤 / 选定机制原文拆主对象、字段、API、Agent 工具（如「未完项」→ `OpenItem` / `/api/open-items` / `list_open_items`）。
 - 无切片仍是 `Item` + `/api/items`，标【待补】。不按「下单 / 预约 / 开柜」发明 `Order` / `Appointment` / `LockerCell`。
 - 页面仍只有 `/` `/agent` `/task`。本体不进 V1 信息架构。
+- README 写清开工闸门、切片长对象、来料快检 / 班组交接板 dogfood。
 
 ## 1.11.2 — 2026-12
 ### 八阶段可点、总览条子收细
