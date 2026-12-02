@@ -2200,14 +2200,14 @@
     }
   },
   "handoff": {
-    "generatedAt": "2026-12-02T11:38:00",
+    "generatedAt": "2026-12-02T13:25:23",
     "confirmedBy": "user",
     "product": "班组交接板",
     "slug": "app-b95bbee6",
     "files": [
       "docs/idea.md",
       "docs/prd.md",
-      "docs/draft-edited.md",
+      "docs/spec.md",
       "docs/tasks.md",
       "docs/eval-contract.md",
       "docs/runbook.md",

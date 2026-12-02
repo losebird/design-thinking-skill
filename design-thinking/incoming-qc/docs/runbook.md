@@ -1,6 +1,6 @@
 # 运行手册 · 来料快检
 
-空壳不是产品。本手册说明如何把空壳跑起来，以及未知系统如何 mock。生成时间 2026-12-02T11:38:00。
+空壳不是产品。本手册说明如何把空壳跑起来，以及未知系统如何 mock。生成时间 2026-12-02T13:25:23。
 
 ## 1. 启动空壳
 
@@ -10,7 +10,7 @@ cd backend && uv sync && uv run uvicorn app.main:app --reload --port 8000
 cd frontend && npm install && npm run dev   # :5173，/api 已代理到 :8000
 ```
 
-打开 `http://127.0.0.1:5173`。现在只有 `/` 与 `/agent`。主路径按 `docs/draft-edited.md` 与 `docs/tasks.md` 补。
+打开 `http://127.0.0.1:5173`。已有 `/`、`/agent`、`/task`（占位）。按 `docs/spec.md` 与 `docs/tasks.md` 把 `/task` 接上业务。
 
 ## 2. 必须 mock 的现场条件
 

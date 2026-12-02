@@ -1,9 +1,9 @@
 # PRD · 来料快检
 
-> 从设计思维项目生成。数据来源 `generatedBy=ai`。生成时间 2026-12-02T11:38:00。
+> 从设计思维项目生成。数据来源 `generatedBy=ai`。生成时间 2026-12-02T13:25:23。
 > 本包按假设填写（糊需求或 generatedBy=ai）：工作流是候选、结果待确认、指标未跑。coding agent 可实现主路径，不要当成客户已确认。
 > 空壳（`frontend/` 的 `/` 与 `/agent`）不是产品。未知或阻塞的系统/接口在 V1 只 mock。
-> 依据：`docs/idea.md`。实现细节见 `docs/draft-edited.md`。任务清单 `docs/tasks.md`，评测合同 `docs/eval-contract.md`。
+> 依据：`docs/idea.md`。实现细节见 `docs/spec.md`。任务清单 `docs/tasks.md`，评测合同 `docs/eval-contract.md`。
 
 ## 1. 一句话
 
@@ -14,7 +14,7 @@
 ## 2. 问题与谁痛
 
 - 谁：来料口质检员老陈
-- 何时何地：【待补】 · 【待补】
+- 何时何地：每班过 80–120 件 · 机加车间来料口
 - 为什么现在：判定写在纸上对不上批次，争议件只能口头等班长
 - 现在怎么凑合：见旅程图与痛点；不要把方案写成现状。
 
@@ -79,7 +79,7 @@ HMW：
 
 本包验收是**软件 V1 可演示**。未跑或示例数据的现场指标见第 9 节，不当作 V1 门槛。
 
-- 空壳（`/` 与 `/agent`）不是产品；主路径见 `docs/tasks.md`，评测见 `docs/eval-contract.md`，启动与 mock 见 `docs/runbook.md`。
+- 空壳（`/`、`/agent`、`/task` 占位）不是产品；主路径见 `docs/tasks.md`，评测见 `docs/eval-contract.md`，启动与 mock 见 `docs/runbook.md`。
 - 现场条件里系统或接口为未知、阻塞或拒绝访问：本包只做软件 mock，禁止对接未确认的真实系统。
 - 切片规定产品内 Agent 只读（推荐/查状态）；写操作走页面主路径，Agent 不提供写工具。
 - 必测指标未跑或证据为示例：不进入 V1 验收，写入「仍是假设」。
@@ -118,6 +118,7 @@ HMW：
 - tables.slice — 确认 Agent 只读是否可接受
 - tables.evalMetrics — 评测集从哪来
 - tables.evalMetrics — 不要把演示标通过
+- storyboard — 这些分格由切片生成，需真人走一遍主路径
 - 一张图抽出批次与划痕建议：20 张真实来料图中 ≥70% 字段可被质检直接用 — 未跑
 - 确认后记录可见：确认后 3 秒内状态从草稿变为已入账或已驳回 — 未跑
 

@@ -1,8 +1,8 @@
 # PRD · 班组交接板
 
-> 从设计思维项目生成。数据来源 `generatedBy=mixed`。生成时间 2026-12-02T11:38:00。
+> 从设计思维项目生成。数据来源 `generatedBy=mixed`。生成时间 2026-12-02T13:25:23。
 > 空壳（`frontend/` 的 `/` 与 `/agent`）不是产品。未知或阻塞的系统/接口在 V1 只 mock。
-> 依据：`docs/idea.md`。实现细节见 `docs/draft-edited.md`。任务清单 `docs/tasks.md`，评测合同 `docs/eval-contract.md`。
+> 依据：`docs/idea.md`。实现细节见 `docs/spec.md`。任务清单 `docs/tasks.md`，评测合同 `docs/eval-contract.md`。
 
 ## 1. 一句话
 
@@ -103,7 +103,7 @@ HMW：
 
 本包验收是**软件 V1 可演示**。未跑或示例数据的现场指标见第 9 节，不当作 V1 门槛。
 
-- 空壳（`/` 与 `/agent`）不是产品；主路径见 `docs/tasks.md`，评测见 `docs/eval-contract.md`，启动与 mock 见 `docs/runbook.md`。
+- 空壳（`/`、`/agent`、`/task` 占位）不是产品；主路径见 `docs/tasks.md`，评测见 `docs/eval-contract.md`，启动与 mock 见 `docs/runbook.md`。
 - 现场条件里系统或接口为未知、阻塞或拒绝访问：本包只做软件 mock，禁止对接未确认的真实系统。
 - 切片规定产品内 Agent 只读（推荐/查状态）；写操作走页面主路径，Agent 不提供写工具。
 - 必测指标未跑或证据为示例：不进入 V1 验收，写入「仍是假设」。

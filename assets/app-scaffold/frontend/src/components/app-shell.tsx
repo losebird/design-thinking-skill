@@ -21,6 +21,9 @@ export function AppShell() {
             <NavLink to="/" end className={navClass}>
               首页
             </NavLink>
+            <NavLink to="/task" className={navClass}>
+              主路径
+            </NavLink>
             <NavLink to="/agent" className={navClass}>
               Agent
             </NavLink>

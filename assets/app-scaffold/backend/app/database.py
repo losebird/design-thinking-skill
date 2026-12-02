@@ -31,7 +31,7 @@ CREATE TABLE IF NOT EXISTS kv (
 
 
 def init_database() -> None:
-    """空库就绪。coding agent 按 docs/draft-edited.md 的领域对象建表，不要把业务写进 kv。"""
+    """空库就绪。coding agent 按 docs/spec.md 的领域对象建表，不要把业务写进 kv。"""
     DB_PATH.parent.mkdir(parents=True, exist_ok=True)
     conn = connect()
     try:

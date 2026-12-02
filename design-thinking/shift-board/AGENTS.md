@@ -7,7 +7,7 @@
 - `@docs` 是开发要用的文档
 - `@docs/idea.md` 是初始需求，由设计思维结果抽出
 - `@docs/prd.md` 是产品需求，开发过程遵循它
-- `@docs/draft-edited.md` 是关键处的详细设计（页面、API、对象、Agent）；**业务以这份为准**
+- `@docs/spec.md` 是关键处的详细设计（页面、API、对象、Agent）；**业务以这份为准**
 - `@docs/tasks.md` 是主路径勾选清单
 - `@docs/eval-contract.md` 是评测合同（未跑指标不进成功标准）
 - `@docs/runbook.md` 是启动空壳与 mock 未知接口
@@ -64,13 +64,13 @@ React、Vite、TypeScript、Tailwind CSS、shadcn/ui、lucide-react。
 ## 复制给 coding agent
 
 ```
-请根据本项目的 docs/prd.md、docs/draft-edited.md 实现产品。空壳不是产品。
+请根据本项目的 docs/prd.md、docs/spec.md 实现产品。空壳不是产品。
 
 frontend/ = Vite + React + TypeScript + Tailwind + shadcn/ui。
 backend/ = FastAPI + uv + SQLite + 产品内 Agent。
-先读 AGENTS.md、DESIGN.md、docs/idea.md、docs/prd.md、docs/draft-edited.md、docs/tasks.md、docs/eval-contract.md、docs/runbook.md，再改代码。
-业务以 docs/draft-edited.md 为准。按第 4–8 节的页面、API、对象、Agent 工具落地。
-第 11–13 节（切片、现场条件、未跑指标、试点）是约束：与第 4–8 节冲突时以 11–13 为准。
+先读 AGENTS.md、DESIGN.md、docs/idea.md、docs/prd.md、docs/spec.md、docs/tasks.md、docs/eval-contract.md、docs/runbook.md，再改代码。
+业务以 docs/spec.md 为准。按逐屏、API、对象状态机、Agent 工具落地。
+切片、现场条件、未跑指标、试点是约束：与逐屏冲突时以切片和现场为准。
 主路径按 docs/tasks.md。未跑或示例数据的指标不要当验收（见 docs/eval-contract.md）。
 未知/阻塞/拒绝访问的系统或接口只 mock（见 docs/runbook.md），不要对接未确认的真实系统。
 切片规定 Agent 只读，不要添加写工具。
@@ -89,7 +89,7 @@ V1 数据用 SQLite。先打通主路径和 Agent 工具，再做美化。
 
 ## 开工约束（覆盖空壳默认）
 
-- 空壳（`/` 与 `/agent`）不是产品；主路径见 `docs/tasks.md`，评测见 `docs/eval-contract.md`，启动与 mock 见 `docs/runbook.md`。
+- 空壳（`/`、`/agent`、`/task` 占位）不是产品；主路径见 `docs/tasks.md`，评测见 `docs/eval-contract.md`，启动与 mock 见 `docs/runbook.md`。
 - 现场条件里系统或接口为未知、阻塞或拒绝访问：本包只做软件 mock，禁止对接未确认的真实系统。
 - 切片规定产品内 Agent 只读（推荐/查状态）；写操作走页面主路径，Agent 不提供写工具。
 - 必测指标未跑或证据为示例：不进入 V1 验收，写入「仍是假设」。

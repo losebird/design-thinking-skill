@@ -271,7 +271,9 @@
       "toVerify": [
         "盒子名是否被质检听懂",
         "「确认后才入账」是否符合工艺习惯"
-      ]
+      ],
+      "when": "每班过 80–120 件",
+      "where": "机加车间来料口"
     },
     "plan": {
       "kind": "service",
@@ -507,14 +509,14 @@
     }
   },
   "handoff": {
-    "generatedAt": "2026-12-02T11:38:00",
+    "generatedAt": "2026-12-02T13:25:23",
     "confirmedBy": "user",
     "product": "来料快检",
     "slug": "app-6696efe4",
     "files": [
       "docs/idea.md",
       "docs/prd.md",
-      "docs/draft-edited.md",
+      "docs/spec.md",
       "docs/tasks.md",
       "docs/eval-contract.md",
       "docs/runbook.md",
@@ -525,8 +527,58 @@
       "frontend/",
       "backend/"
     ],
-    "gaps": [
-      "故事板 storyboard（Spec 主路径会变弱）"
+    "gaps": []
+  },
+  "storyboard": {
+    "personaId": "p1",
+    "scenario": "拍一张，留下判定",
+    "question": "按切片生成的 to-be（假设），人看过再说开工",
+    "frames": [
+      {
+        "id": "f1",
+        "title": "质检员拍照或选图",
+        "action": "质检员拍照或选图",
+        "emotion": -1,
+        "thought": ""
+      },
+      {
+        "id": "f2",
+        "title": "抽出批次与划痕建议",
+        "action": "抽出批次与划痕建议",
+        "emotion": 0,
+        "thought": ""
+      },
+      {
+        "id": "f3",
+        "title": "生成判定草稿",
+        "action": "生成判定草稿",
+        "emotion": 1,
+        "thought": ""
+      },
+      {
+        "id": "f4",
+        "title": "人确认入账或驳回",
+        "action": "人确认入账或驳回",
+        "emotion": 1,
+        "thought": ""
+      },
+      {
+        "id": "f5",
+        "title": "查记录",
+        "action": "查记录",
+        "emotion": -2,
+        "thought": ""
+      },
+      {
+        "id": "ffail",
+        "title": "失败兜底",
+        "action": "识别失败则改手工填字段；未确认不得入账",
+        "emotion": -2,
+        "thought": "不能假装做完"
+      }
+    ],
+    "toVerify": [
+      "这些分格由切片生成，需真人走一遍主路径"
     ]
   }
 }

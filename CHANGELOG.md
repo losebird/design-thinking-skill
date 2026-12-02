@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.13.0 — 2026-12
+### 开工包编译成同一份产品说明书
+- 设计思维与 FDE 是同一条生产线：故事板 / 何时何地 / 失败格空了，就从切片生成并标假设，给人看一眼再开工。
+- Spec 改名为 `docs/spec.md`：角色、逐屏（空态/失败）、对象状态机。`tasks.md` 按屏写给定/当/则。
+- 空壳增加 `/task` 信息结构占位（`frontend/src/config/task-screen.ts`），不含业务逻辑。
+
 ## 1.12.0 — 2026-12
 ### 开工包对象从切片步骤拆出来
 - `handoff.py` 从切片步骤 / 选定机制原文拆主对象、字段、API、Agent 工具（如「未完项」→ `OpenItem` / `/api/open-items` / `list_open_items`）。

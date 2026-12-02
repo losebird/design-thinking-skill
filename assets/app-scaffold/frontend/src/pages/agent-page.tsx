@@ -9,7 +9,7 @@ export function AgentPage() {
   const [messages, setMessages] = useState<ChatMessage[]>([
     {
       role: "assistant",
-      content: "我是 __PROJECT_NAME__ 助手。按 docs/draft-edited.md 接上领域工具之前，我只能做通用对话或提示如何配置模型。",
+      content: "我是 __PROJECT_NAME__ 助手。按 docs/spec.md 接上领域工具之前，我只能做通用对话或提示如何配置模型。",
     },
   ]);
 

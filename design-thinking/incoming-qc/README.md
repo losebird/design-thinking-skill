@@ -1,11 +1,11 @@
 # 来料快检
 
-这是开工空壳，**不是产品**。未知或阻塞的系统/接口只 mock。按 `docs/draft-edited.md` 与 `docs/tasks.md` 把主路径做出来。
+这是开工空壳，**不是产品**。未知或阻塞的系统/接口只 mock。按 `docs/spec.md` 与 `docs/tasks.md` 把主路径做出来。
 
 拍一张，留下判定
 
 前端 Vite + React + TypeScript + Tailwind + shadcn/ui（:5173）。后端 FastAPI + uv + SQLite（:8000），产品内 Agent 走后端。
-业务还没写完。按 `docs/prd.md` 与 `docs/draft-edited.md` 填，界面遵循 `DESIGN.md`。
+业务还没写完。按 `docs/prd.md` 与 `docs/spec.md` 填，界面遵循 `DESIGN.md`。
 
 ## 本地启动
 
@@ -39,7 +39,7 @@ npm run dev
 
 - `docs/idea.md` 初始创意
 - `docs/prd.md` 产品需求
-- `docs/draft-edited.md` 页面 / API / 对象 / Agent
+- `docs/spec.md` 页面 / API / 对象 / Agent
 - `docs/tasks.md` 主路径勾选清单
 - `docs/eval-contract.md` 评测合同（未跑指标不进成功标准）
 - `docs/runbook.md` 启动空壳与 mock 未知接口

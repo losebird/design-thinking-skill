@@ -3,7 +3,7 @@
 [![License: MIT](https://img.shields.io/badge/代码-MIT-blue.svg)](LICENSE)
 [![Content: CC BY-NC-SA 4.0](https://img.shields.io/badge/内容-CC%20BY--NC--SA%204.0-lightgrey.svg)](LICENSE)
 [![Tools](https://img.shields.io/badge/工具页面-50个-orange.svg)](references/tools-index.md)
-[![Version](https://img.shields.io/badge/版本-1.12.0-green.svg)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/版本-1.13.0-green.svg)](CHANGELOG.md)
 [![Python](https://img.shields.io/badge/Python-3.8+-green.svg)]()
 
 让 AI agent 带你走完设计思维全流程：**共情 → 定义视角 → 构思 → 原型 → 测试 → 反思**。每个步骤都会生成**可交互的图形化页面**，浏览器里打开即可，无需服务器。八张交付画布挂在这六个阶段上，共用同一份 `project.json` 和仪表盘。
@@ -22,7 +22,7 @@
 - **项目仪表盘**（`dashboard.html`）显示设计思维六阶段、FDE 八阶段、现场缺口、下一步建议和开工入口；`field-check.html` 汇总未知 / 待确认 / 未跑 / 阻塞
 - **页面间数据自动同步**：改任意页面，其他页面立刻更新
 - **内置 AI 工作流**：每个工具有「复制给 AI」和「质量自评」；交付画布另有「让 AI 填充」
-- **开工包**：`docs/`（idea / PRD / 详细设计 / 任务清单 / 评测合同 / 运行手册 / 测试）、`AGENTS.md`、`DESIGN.md`，以及 `frontend/`（Vite + React + TypeScript，:5173）和 `backend/`（FastAPI + SQLite + 产品内 Agent，:8000）。空壳只有 `/` 与 `/agent`，空壳不是产品。页面仍是 `/` `/agent` `/task`；对象名、字段、API、Agent 工具从切片步骤原文拆（如「未完项」→ `OpenItem` / `/api/open-items`），不按「下单 / 预约 / 开柜」猜行业页。`DESIGN.md` 是 Genesis 视觉规范，不是产品线框
+- **开工包**：`docs/`（idea / PRD / spec / 按屏任务 / 评测合同 / 运行手册 / 测试）、`AGENTS.md`、`DESIGN.md`，以及 `frontend/`（Vite + React + TypeScript，:5173）和 `backend/`（FastAPI + SQLite + 产品内 Agent，:8000）。空壳有 `/` `/agent` `/task`（`/task` 是信息结构占位）。对象名、字段、API、Agent 工具从切片步骤原文拆；故事板/逐屏/状态机从整条方法编译，空则标假设。不按「下单 / 预约 / 开柜」猜行业页
 - **可选本体**：企业切片后可在本技能内建领域本体（内置 `vendor/ontology-business-map`），产物进 `docs/ontology/`。不必另装技能。默认不建，糊需求不自动跑；有图谱时 V1 仍只实现切片里的对象，不得铺满全部聚合
 - 单文件 HTML，**离线可用**；支持深色模式与手机端
 
@@ -168,7 +168,7 @@ agent 会先问四件事（一句话挑战、当前阶段、已有资料、企�
 ```
 docs/idea.md            初始创意
 docs/prd.md             产品需求（含交付表第 11–13 节）
-docs/draft-edited.md    详细设计：页面 / API / 对象 / Agent
+docs/spec.md            详细设计：角色、逐屏、空态/失败、API、对象状态机
 docs/tasks.md           主路径勾选清单
 docs/eval-contract.md   评测合同（未跑指标不进成功标准）
 docs/runbook.md         启动空壳；未知系统只 mock
@@ -181,7 +181,7 @@ frontend/               Vite + React + TypeScript + Tailwind + shadcn/ui（:5173
 backend/                FastAPI + uv + SQLite + 产品内 Agent（:8000）
 ```
 
-空壳路由只有 `/` 与 `/agent`，空壳不是产品。页面、对象、API、Agent 工具从 `tables.slice` 与 `tables.environment` 收口，写在 `docs/draft-edited.md`，由 coding agent 补进 `frontend/` / `backend/`。对象名和字段从切片步骤原文拆（「写入一条未完（机台+工单+风险）」→ `OpenItem`，字段含机台/工单/风险）；无切片则标【待补】，不发明预约/取件页。`DESIGN.md` 约束视觉，不代替 `/task` 线框。没有本体不挡开工，也不建空的 `docs/ontology/`。密钥放在 `backend/.env`（仓库里只有 `.env.example`）。
+空壳路由有 `/`、`/agent`、`/task`。`/task` 是逐屏信息结构占位。页面、对象、API、Agent 从切片与现场调查收口，写在 `docs/spec.md`；`docs/tasks.md` 按屏写给定/当/则。对象名和字段从切片步骤原文拆。故事板空则从切片生成 to-be 并标假设。无切片则标【待补】，不发明预约/取件页。`DESIGN.md` 约束视觉。没有本体不挡开工，也不建空的 `docs/ontology/`。密钥放在 `backend/.env`（仓库里只有 `.env.example`）。
 
 阻断缺口（缺画像 / PoV / 矩阵选中点子 / 盒子）时默认不写文件。企业入口另阻断空切片表、空现场调查表（行可全是未知）。糊需求交付表为空只警告。用户说「我知道，先继续」时加 `--continue`。
 

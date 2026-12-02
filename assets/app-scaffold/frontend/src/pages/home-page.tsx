@@ -21,10 +21,14 @@ export function HomePage() {
         <h1 className="font-display text-5xl font-semibold tracking-[-0.04em]">__PROJECT_NAME__</h1>
         <p className="mt-4 max-w-xl text-[17px] text-muted-foreground">__SLOGAN__</p>
         <p className="mt-6 max-w-xl text-sm text-muted-foreground">
-          按 <code className="font-mono text-[13px]">docs/draft-edited.md</code> 把主路径接到这里。产品内 Agent 已作为一等入口。
+          主路径在 <code className="font-mono text-[13px]">/task</code>
+          （信息结构占位）。按 <code className="font-mono text-[13px]">docs/spec.md</code> 接上业务。
         </p>
-        <div className="mt-8">
+        <div className="mt-8 flex flex-wrap gap-3">
           <Button asChild>
+            <Link to="/task">打开主路径</Link>
+          </Button>
+          <Button asChild variant="outline">
             <Link to="/agent">打开 Agent</Link>
           </Button>
         </div>

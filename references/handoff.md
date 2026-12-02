@@ -15,8 +15,8 @@ python3 <skill>/scripts/handoff.py <project.json> [输出目录] [--force] [--co
 ```
 docs/idea.md           初始创意（从挑战 / 画像抽出）
 docs/prd.md            产品需求：为什么做、做什么、不做、成功标准
-docs/draft-edited.md   详细设计：页面、API、数据、产品内 Agent
-docs/tasks.md          主路径勾选清单（从切片步骤按 → 拆开）
+docs/spec.md           详细设计：角色、逐屏、空态/失败、API、对象状态机、Agent
+docs/tasks.md          按屏验收（给定 / 当 / 则）
 docs/eval-contract.md  评测合同：必测指标、评测集、如何算通过
 docs/runbook.md        启动空壳；未知/阻塞/拒绝的系统只 mock
 docs/test-cases.md     从页面 / Agent / 指标抽出的测试
@@ -28,7 +28,7 @@ frontend/              Vite + React + TypeScript + Tailwind + shadcn/ui（:5173�
 backend/               FastAPI + uv + SQLite + 产品内 Agent（:8000，密钥在服务端）
 ```
 
-空壳只有 `/` 与 `/agent`，空壳不是产品。推断出的业务页面写在 `docs/draft-edited.md`，由 coding agent 补进 `frontend/`。
+空壳有 `/`、`/agent`、`/task`。`/task` 是逐屏信息结构占位，不含业务逻辑。业务以 `docs/spec.md` 为准，由 coding agent 把占位接上 API。
 
 企业原件在项目目录 `sources/`（与 `project.json` 同级）。开工包不搬运原件、不做 PDF 预览。入选 / 已确认已由 `validate.py` 要求引用文件名+摘录；糊需求没有 `sources/` 仍可开工，包里写清全是假设（工作流候选、结果待确认、指标未跑）。指标 `通过` 的 proof 须是仓库内已有文件。试点/生产通过须有用户授权原话。
 
@@ -36,8 +36,8 @@ backend/               FastAPI + uv + SQLite + 产品内 Agent（:8000，密钥�
 
 然后：
 
-1. 打开生成的 `docs/prd.md`、`docs/draft-edited.md`，补全所有 `【待补】`。
-2. 页面 / API / 对象 / Agent 工具只从 `tables.slice`（选定机制、切片步骤）和 `tables.environment` 收口。对象名、字段、`/api/…` 路径从切片步骤原文拆（例如「写入一条未完（机台+工单+风险）」→ 未完项 / 机台、工单、风险）。无切片则 Spec 标【待补】，**不要**按「下单 / 预约 / 开柜」等关键词发明预约页、取件页或 Appointment。盒子原则与选中点子作补充，必须标「假设」。故事板分格是用户流程，不是产品页面；失败格做成对应页的错误态。切片规定 Agent 只读时，Spec 不要求写工具。未知 / 阻塞 / 拒绝访问的系统或接口只 mock，禁止对接未确认的真实系统。
+1. 打开生成的 `docs/prd.md`、`docs/spec.md`，补全所有 `【待补】`。
+2. 页面 / API / 对象 / Agent 工具只从 `tables.slice`（选定机制、切片步骤）和 `tables.environment` 收口。对象名、字段、`/api/…` 路径从切片步骤原文拆。故事板、角色、逐屏空态/失败、对象状态机从整条方法编译；画布空则从切片生成并标假设。无切片则 Spec 标【待补】，**不要**按「下单 / 预约 / 开柜」等关键词发明预约页、取件页或 Appointment。盒子原则与选中点子作补充，必须标「假设」。故事板分格是用户流程；失败格做成 `/task` 对应屏的错误态，不要再拆路由。切片规定 Agent 只读时，Spec 不要求写工具。未知 / 阻塞 / 拒绝访问的系统或接口只 mock，禁止对接未确认的真实系统。
 3. 必测指标 `status=未跑` 或证据为示例/模拟的，写入「仍是假设」和 `docs/eval-contract.md`，不进 PRD 成功标准。不编造用户原话、数字、来源 URL。缺证据就写「未填写」或「假设」。
 4. 把下面片段合并进 `project.json`，再 `--all` 渲染仪表盘。
 
@@ -45,7 +45,7 @@ backend/               FastAPI + uv + SQLite + 产品内 Agent（:8000，密钥�
 "handoff": {
   "generatedAt": "<脚本打印的时间>",
   "confirmedBy": "user",
-  "files": ["docs/idea.md", "docs/prd.md", "docs/draft-edited.md", "docs/tasks.md", "docs/eval-contract.md", "docs/runbook.md", "docs/test-cases.md", "AGENTS.md", "README.md", "DESIGN.md", "frontend/", "backend/"]
+  "files": ["docs/idea.md", "docs/prd.md", "docs/spec.md", "docs/tasks.md", "docs/eval-contract.md", "docs/runbook.md", "docs/test-cases.md", "AGENTS.md", "README.md", "DESIGN.md", "frontend/", "backend/"]
 }
 ```
 
@@ -95,7 +95,7 @@ backend/               FastAPI + uv + SQLite + 产品内 Agent（:8000，密钥�
 
 ## 两份文档怎么分工
 
-| | PRD（`docs/prd.md`） | 详细设计（`docs/draft-edited.md`） |
+| | PRD（`docs/prd.md`） | 详细设计（`docs/spec.md`） |
 |---|---|---|
 | 读者 | 人 + coding agent | coding agent |
 | 写什么 | 谁、问题、V1 范围、非目标、成功标准 | 前端页面、后端 API、对象、Agent 角色与工具、验收 |

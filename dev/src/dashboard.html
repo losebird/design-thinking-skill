@@ -384,7 +384,7 @@ function render(){
   const hb=h('div',{class:'db-handoff'});
   hb.appendChild(h('h3',{},ho.generatedAt?'📦 开工包已生成':'📦 开工包 · PRD / Spec / 项目目录'));
   if(ho.generatedAt){
-    hb.appendChild(h('p',{},'已于 '+esc(ho.generatedAt)+' 生成'+(ho.product?' · '+esc(ho.product):'')+'。把 <code>AGENTS.md</code> 交给 coding agent，按 <code>docs/prd.md</code> 与 <code>docs/draft-edited.md</code> 填 <code>frontend/</code> 和 <code>backend/</code>。'));
+    hb.appendChild(h('p',{},'已于 '+esc(ho.generatedAt)+' 生成'+(ho.product?' · '+esc(ho.product):'')+'。把 <code>AGENTS.md</code> 交给 coding agent，按 <code>docs/prd.md</code> 与 <code>docs/spec.md</code> 填 <code>frontend/</code> 和 <code>backend/</code>。'));
   }else if(cs.missing.length){
     hb.appendChild(h('p',{},'⚠️ 核心还缺：'+esc(cs.missing.map(DT.shortName).join('、'))+'。补齐后再开工更稳；用户说「我知道，先继续」也可以现在生成。'));
   }else{
@@ -394,7 +394,7 @@ function render(){
   const hcp=h('button',{class:'primary'},ho.generatedAt?'复制开工说明':'复制开工指令');
   hcp.onclick=()=>{
     const t=ho.generatedAt
-      ? '开工包已在仓库根目录（AGENTS.md、DESIGN.md、docs/、frontend/、backend/）。请根据 docs/prd.md、docs/draft-edited.md 和 AGENTS.md 实现产品。前后端分离，产品内 Agent 走 FastAPI。不要改 pages/ 和 project.json。'
+      ? '开工包已在仓库根目录（AGENTS.md、DESIGN.md、docs/、frontend/、backend/）。请根据 docs/prd.md、docs/spec.md 和 AGENTS.md 实现产品。前后端分离，产品内 Agent 走 FastAPI。不要改 pages/ 和 project.json。'
       : handoffPrompt(s);
     DT.copy(t,ho.generatedAt?'已复制给 coding agent 的说明':'已复制，粘贴给 AI 即可开工');
   };

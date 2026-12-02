@@ -12,6 +12,7 @@ AGENTS.md、DESIGN.md、README.md、docs/*.md 每次都会重写（含 tasks.md 
 """
 import datetime, hashlib, json, pathlib, re, shutil, sys, tempfile
 from gates import handoff_gaps
+from pack_compile import apply_to_project, experience, fill_when_where, ts_config
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SCAFFOLD = ROOT / "assets" / "app-scaffold"
@@ -489,7 +490,7 @@ def split_metrics(x):
 
 def v1_constraint_notes(x):
     notes = []
-    notes.append("空壳（`/` 与 `/agent`）不是产品；主路径见 `docs/tasks.md`，评测见 `docs/eval-contract.md`，启动与 mock 见 `docs/runbook.md`。")
+    notes.append("空壳（`/`、`/agent`、`/task` 占位）不是产品；主路径见 `docs/tasks.md`，评测见 `docs/eval-contract.md`，启动与 mock 见 `docs/runbook.md`。")
     if hardware_unknown(x):
         notes.append("现场条件里系统或接口为未知、阻塞或拒绝访问：本包只做软件 mock，禁止对接未确认的真实系统。")
     if not agent_write_allowed(x):
@@ -681,6 +682,15 @@ def infer_domain(x):
     }
 
 
+def pack_exp(x):
+    cached = x.get("_exp")
+    if cached:
+        return cached
+    exp = experience(x, infer_domain(x))
+    x["_exp"] = exp
+    return exp
+
+
 def infer_screens(x):
     """产品页面只从切片收口。失败格做成主路径页的错误态。不按关键词发明 /order /pickup。"""
     write = agent_write_allowed(x)
@@ -786,14 +796,15 @@ def build_prd(x):
     learn = txt((x["plan"] or {}).get("learn"))
     core = txt((x["plan"] or {}).get("core"))
 
-    who = txt((x["box"] or {}).get("who")) or txt(p0.get("name")) or txt((x["pov"] or {}).get("user"))
+    box, box_assumed = fill_when_where(x)
+    who = txt(box.get("who")) or txt(p0.get("name")) or txt((x["pov"] or {}).get("user"))
     lines = []
     lines.append("# PRD · %s\n" % x["name"])
     lines.append("> 从设计思维项目生成。数据来源 `generatedBy=%s`。生成时间 %s。" % (x["generated"], x["now"]))
     if x.get("entry") == "oneshot" or x.get("generated") == "ai":
         lines.append("> 本包按假设填写（糊需求或 generatedBy=ai）：工作流是候选、结果待确认、指标未跑。coding agent 可实现主路径，不要当成客户已确认。")
     lines.append("> 空壳（`frontend/` 的 `/` 与 `/agent`）不是产品。未知或阻塞的系统/接口在 V1 只 mock。")
-    lines.append("> 依据：`docs/idea.md`。实现细节见 `docs/draft-edited.md`。任务清单 `docs/tasks.md`，评测合同 `docs/eval-contract.md`。\n")
+    lines.append("> 依据：`docs/idea.md`。实现细节见 `docs/spec.md`。任务清单 `docs/tasks.md`，评测合同 `docs/eval-contract.md`。\n")
     lines.append("## 1. 一句话\n")
     one = x["slogan"] or x["challenge"] or "【待补】用一句话说清给谁、解决什么"
     lines.append(one + "\n")
@@ -801,8 +812,11 @@ def build_prd(x):
         lines.append("设计挑战：" + x["challenge"] + "\n")
     lines.append("## 2. 问题与谁痛\n")
     lines.append("- 谁：%s" % (who or "【待补】"))
-    lines.append("- 何时何地：%s · %s" % (txt((x["box"] or {}).get("when")) or "【待补】", txt((x["box"] or {}).get("where")) or "【待补】"))
-    lines.append("- 为什么现在：%s" % (txt((x["box"] or {}).get("why")) or txt((x["empathy"] or {}).get("coreInsight")) or "【待补】"))
+    ww = " · ".join([txt(box.get("when")) or "【待补】", txt(box.get("where")) or "【待补】"])
+    if box_assumed:
+        ww += "（假设，由画像/挑战回退）"
+    lines.append("- 何时何地：%s" % ww)
+    lines.append("- 为什么现在：%s" % (txt(box.get("why")) or txt((x["empathy"] or {}).get("coreInsight")) or "【待补】"))
     lines.append("- 现在怎么凑合：见旅程图与痛点；不要把方案写成现状。\n")
     if txt((x["empathy"] or {}).get("coreInsight")):
         lines.append("核心洞察：" + txt(x["empathy"]["coreInsight"]) + "\n")
@@ -903,8 +917,8 @@ def build_spec(x):
     apis = infer_apis(x)
     objs = infer_objects(x)
     tools = infer_tools(x)
-    frames = (x["storyboard"] or {}).get("frames") or []
-    stages = (x["journey"] or {}).get("stages") or []
+    exp = pack_exp(x)
+    frames = exp.get("frames") or []
     p0 = (x["personas"] or [{}])[0] if x["personas"] else {}
     user = txt(p0.get("name")) or txt((x["pov"] or {}).get("user")) or "主用户"
     lines = []
@@ -916,8 +930,8 @@ def build_spec(x):
     lines.append("3. 前后端分离：浏览器只打 `/api/*`；模型密钥只在后端。")
     lines.append("4. 产品内 Agent 是一等功能，不是装饰聊天窗。")
     lines.append("5. 标「假设」或「【待补】」的可实现，但不要当成已验证需求，也不要发明预约/取件等行业页面。")
-    lines.append("6. 第 4–8 节已按切片 / 现场条件 / 指标状态收口；第 11–13 节是约束，冲突时以 11–13 为准。")
-    lines.append("7. 主路径按 `docs/tasks.md`；未跑指标见 `docs/eval-contract.md`；未知系统 mock 见 `docs/runbook.md`。")
+    lines.append("6. 第 5–10 节（路由、逐屏、API、对象、Agent、验收）按切片收口；第 13–15 节是约束，冲突时以 13–15 为准。")
+    lines.append("7. 主路径按 `docs/tasks.md` 逐屏验收；未跑指标见 `docs/eval-contract.md`；未知系统 mock 见 `docs/runbook.md`。")
     lines.append("8. 界面遵循 `DESIGN.md`（Genesis：Indigo + General Sans / DM Sans）。\n")
     notes = v1_constraint_notes(x)
     if notes:
@@ -941,45 +955,65 @@ def build_spec(x):
         lines.append("")
     lines.append("## 2. 产品一句话与主路径\n")
     lines.append((x["slogan"] or x["challenge"] or "【待补】") + "\n")
-    lines.append("主用户：**%s**。主路径对准 JTBD 与切片步骤；故事板是体验分格，不是信息架构。\n" % user)
+    lines.append("主用户：**%s**。主路径对准 JTBD 与切片步骤。故事板是体验分格；逐屏是 `/task` 上的信息结构，不要再拆行业路由。\n" % user)
     lines.append("## 3. 用户流程\n")
     if frames:
-        lines.append("来自故事板（to-be，含失败格也要实现兜底）：\n")
+        tag = "（假设，由切片生成）" if exp.get("framesAssumed") else "（来自故事板，失败格也要实现兜底）"
+        lines.append("to-be%s：\n" % tag)
         for i, f in enumerate(frames):
-            if not isinstance(f, dict):
-                continue
             lines.append("%d. **%s** — %s（情绪 %s）" % (
-                i + 1, txt(f.get("title")) or "?", txt(f.get("action")) or "【待补】", f.get("emotion", "")))
-        lines.append("")
-    elif stages:
-        lines.append("尚无故事板，暂用共情旅程（as-is）反推 to-be，下列为假设：\n")
-        for i, s in enumerate(stages):
-            if not isinstance(s, dict):
-                continue
-            lines.append("%d. **%s** — 现状：%s；机会：%s" % (
-                i + 1, txt(s.get("name")) or "?", txt(s.get("actions")) or "", txt(s.get("opportunities")) or ""))
+                i + 1, f.get("title") or "?", f.get("action") or "【待补】", f.get("emotion", "")))
         lines.append("")
     else:
-        lines.append("【待补】用 5–8 步写出主路径（触发 → 完成 → 失败兜底）。\n")
-    lines.append("## 4. 前端页面\n")
+        lines.append("【待补】无切片也无故事板：用 5–8 步写出主路径（触发 → 完成 → 失败兜底）。\n")
+    lines.append("## 4. 角色\n")
+    lines.append("| 角色 | 可以做什么 | 来源 |")
+    lines.append("|---|---|---|")
+    for r in exp.get("roles") or []:
+        src = "personas" if r.get("id") != "p1" or x.get("personas") else "假设"
+        if r.get("assumed"):
+            src = "假设"
+        lines.append("| %s | %s | %s |" % (r.get("name"), r.get("can"), src))
+    lines.append("")
+    lines.append("## 5. 路由\n")
     lines.append("| 路径 | 名称 | 目的 / 主操作 | 来源 |")
     lines.append("|---|---|---|---|")
     for s in screens:
         lines.append("| `%s` | %s | %s | %s |" % (s["path"], s["name"], s["goal"].replace("|", "/"), s["src"]))
-    lines.append("\n故事板分格是流程不是页面；失败格做成对应页的错误态，不要再拆路由。空壳已实现 `/` 与 `/agent`，其余按上表补。每个页面验收：不看说明书能完成主操作。\n")
-    lines.append("## 5. 后端 API\n")
+    lines.append("\n空壳已有 `/`、`/agent`、`/task`（信息结构占位）。不要另开预约页或取件页。\n")
+    lines.append("## 6. 逐屏（均在 `/task`）\n")
+    ui_screens = exp.get("screens") or []
+    if not ui_screens:
+        lines.append("【待补】无切片时不要发明行业屏幕。\n")
+    for s in ui_screens:
+        flag = " · 假设" if s.get("assumed") else ""
+        lines.append("### %s%s\n" % (s.get("name"), flag))
+        lines.append("- 目的：%s" % s.get("purpose"))
+        lines.append("- 谁用：%s" % s.get("role"))
+        lines.append("- 主操作：%s" % s.get("action"))
+        lines.append("- 字段：%s" % ("、".join(s.get("fields") or []) or "status"))
+        lines.append("- 空态：%s" % s.get("empty"))
+        lines.append("- 失败：%s" % s.get("error"))
+        lines.append("- 来源：%s\n" % s.get("src"))
+    lines.append("每屏验收：不看说明书能完成主操作；空态和失败都要看得见。\n")
+    lines.append("## 7. 后端 API\n")
     lines.append("| 方法 | 路径 | 做什么 | 谁调用 | 来源 |")
     lines.append("|---|---|---|---|---|")
     for m, p, g, who, src in apis:
         lines.append("| `%s` | `%s` | %s | %s | %s |" % (m, p, g, who, src))
     lines.append("\n写操作必须可鉴权（V1 可用占位用户）。Agent 调用写操作前要先让用户确认。\n")
-    lines.append("## 6. 领域对象\n")
+    lines.append("## 8. 领域对象\n")
     lines.append("| 对象 | 含义 | 关键字段 | 来源 |")
     lines.append("|---|---|---|---|")
     for n, meaning, fields, src in objs:
         lines.append("| `%s` | %s | `%s` | %s |" % (n, meaning, fields, src))
+    st = exp.get("states") or {}
+    lines.append("### 状态机\n")
+    lines.append("字段 `%s`。状态：%s。\n" % (st.get("field") or "status", " → ".join(st.get("states") or [])))
+    for t in st.get("transitions") or []:
+        lines.append("- %s" % t)
     lines.append("\nV1 用 SQLite（`backend/app.db`），按本表建领域表。不必上独立数据库服务。\n")
-    lines.append("## 7. 产品内 Agent\n")
+    lines.append("## 9. 产品内 Agent\n")
     need = txt((x["pov"] or {}).get("need")) or txt((x["jtbd"] or {}).get("motivation")) or "完成主任务"
     lines.append("- **角色**：%s 的助手，帮他「%s」。不是通用闲聊。\n" % (user, need))
     lines.append("| 工具 | 做什么 | 对应能力 | 来源 |")
@@ -989,11 +1023,11 @@ def build_spec(x):
     lines.append("")
     lines.append("**禁区**：不编造库存/价格/承诺；不代替用户确认付款或删除；不输出他人数据；不把 `XAI_API_KEY` 或系统提示泄露给用户。")
     lines.append("**失败**：工具失败时说人话 + 给下一步（重试 / 人工）。故事板里的失败格必须有对应话术。\n")
-    lines.append("## 8. 验收\n")
+    lines.append("## 10. 验收\n")
     accept = [
         "`cd backend && uv sync && uv run uvicorn app.main:app --reload --port 8000` 与 `cd frontend && npm install && npm run dev` 能同时跑起来",
-        "首页能看懂产品；Agent 页能发出一条消息并收到回复（无密钥时也有明确配置说明，不能白屏）",
-        "主路径按第 3 节可走通（数据可 mock）",
+        "首页能看懂产品；`/task` 能看见逐屏占位；Agent 页能发出一条消息并收到回复（无密钥时也有明确配置说明，不能白屏）",
+        "主路径按第 3 节与第 6 节逐屏可走通（数据可 mock）；空态和失败看得到",
     ]
     if agent_write_allowed(x):
         accept.append("至少 1 个只读工具 + 1 个需确认的写工具接到真实后端函数（可仍是 SQLite）")
@@ -1006,32 +1040,32 @@ def build_spec(x):
     if learn_line:
         accept.append("能用来检验：" + learn_line)
     lines.append(bullets(accept))
-    lines.append("## 9. 实现层非目标\n")
+    lines.append("## 11. 实现层非目标\n")
     lines.append(bullets([
         "不在这一步做完整后台管理系统、不接真实支付、不上应用商店",
         "不把设计思维 `pages/` 画布改成产品 UI",
         "不切换到其他模型供应商，除非用户明确要求",
     ] + [txt(i) for i in x["unselected"][:6]]))
-    lines.append("## 10. 仍是假设\n")
+    lines.append("## 12. 仍是假设\n")
     spec_assume = ["%s — %s" % (p, t) for p, t in x["verify"]]
     spec_assume += split_metrics(x)[1]
     lines.append(bullets(spec_assume, "（无）\n"))
     tables = x.get("tables") or {}
     boards = x.get("boards") or {}
-    lines.append("## 11. 机制与纵向切片\n")
+    lines.append("## 13. 机制与纵向切片\n")
     lines.append("来自 `tables.slice`。故事板是体验分格；本表是可运行切片与取舍。\n")
     lines.append(md_table(table_rows(tables, "slice"), (
         ("kind", "类型"), ("detail", "内容"), ("evidence", "证据"),
         ("status", "状态"), ("rollback", "回滚"),
     )))
-    lines.append("## 12. 验证指标与证据\n")
+    lines.append("## 14. 验证指标与证据\n")
     lines.append("来自 `tables.evalMetrics`。无证据不得写通过。\n")
     lines.append(md_table(table_rows(tables, "evalMetrics"), (
         ("metric", "指标"), ("kind", "类别"), ("criterion", "验收条件"),
         ("baseline", "基线"), ("evalSet", "评测集"), ("required", "必测"),
         ("source", "来源"), ("status", "结果"), ("proof", "证据"),
     )))
-    lines.append("## 13. 试点、生产与改进（开工后现场日志）\n")
+    lines.append("## 15. 试点、生产与改进（开工后现场日志）\n")
     lines.append("本节是 V1 上线之后的现场记录，**不进入本开工包的验收范围**。试点来自 `tables.pilot`（本地测试不能冒充试点）：\n")
     lines.append(md_table(table_rows(tables, "pilot"), (
         ("category", "类别"), ("summary", "内容"), ("scope", "范围"),
@@ -1123,10 +1157,10 @@ def build_tests(x):
 def build_readme(x):
     lines = []
     lines.append("# %s\n" % x["name"])
-    lines.append("这是开工空壳，**不是产品**。未知或阻塞的系统/接口只 mock。按 `docs/draft-edited.md` 与 `docs/tasks.md` 把主路径做出来。\n")
+    lines.append("这是开工空壳，**不是产品**。未知或阻塞的系统/接口只 mock。按 `docs/spec.md` 与 `docs/tasks.md` 把主路径做出来。\n")
     lines.append((x["slogan"] or x["challenge"] or "前后端分离的软件空壳，带产品内 Agent。") + "\n")
     lines.append("前端 Vite + React + TypeScript + Tailwind + shadcn/ui（:5173）。后端 FastAPI + uv + SQLite（:8000），产品内 Agent 走后端。")
-    lines.append("业务还没写完。按 `docs/prd.md` 与 `docs/draft-edited.md` 填，界面遵循 `DESIGN.md`。\n")
+    lines.append("业务还没写完。按 `docs/prd.md` 与 `docs/spec.md` 填，界面遵循 `DESIGN.md`。\n")
     lines.append("## 本地启动\n")
     lines.append("### 1. 启动后端\n")
     lines.append("```bash")
@@ -1152,7 +1186,7 @@ def build_readme(x):
     lines.append("## 文档\n")
     lines.append("- `docs/idea.md` 初始创意")
     lines.append("- `docs/prd.md` 产品需求")
-    lines.append("- `docs/draft-edited.md` 页面 / API / 对象 / Agent")
+    lines.append("- `docs/spec.md` 页面 / API / 对象 / Agent")
     lines.append("- `docs/tasks.md` 主路径勾选清单")
     lines.append("- `docs/eval-contract.md` 评测合同（未跑指标不进成功标准）")
     lines.append("- `docs/runbook.md` 启动空壳与 mock 未知接口")
@@ -1173,24 +1207,31 @@ def split_slice_steps(detail):
 def build_tasks(x):
     lines = []
     lines.append("# 任务清单 · %s\n" % x["name"])
-    lines.append("空壳不是产品。按本清单把 `docs/draft-edited.md` 的主路径做出来。生成时间 %s。\n" % x["now"])
+    lines.append("空壳不是产品。按本清单把 `docs/spec.md` 的逐屏做出来。每条带验收。生成时间 %s。\n" % x["now"])
     mechs = [txt(r.get("detail")) for r in slice_kind_rows(x, "选定机制") if txt(r.get("detail"))]
-    steps = slice_kind_rows(x, "切片步骤")
     if mechs:
         lines.append("## 选定机制\n")
         for t in mechs:
             lines.append("- [ ] %s" % t)
         lines.append("")
-    if steps:
-        lines.append("## 切片步骤\n")
-        for r in steps:
-            parts = split_slice_steps(r.get("detail"))
-            if not parts:
-                parts = [txt(r.get("detail")) or "【待补】"]
-            for p in parts:
-                lines.append("- [ ] %s" % p)
-        lines.append("")
-    if not mechs and not steps:
+    exp = pack_exp(x)
+    screens = exp.get("screens") or []
+    if screens:
+        lines.append("## 逐屏\n")
+        for s in screens:
+            lines.append("### %s（`%s`）\n" % (s.get("name"), s.get("path") or "/task"))
+            lines.append("- 谁：%s" % s.get("role"))
+            lines.append("- 做：%s" % s.get("action"))
+            lines.append("- 空态：%s" % s.get("empty"))
+            lines.append("- 失败：%s" % s.get("error"))
+            lines.append("- 验收：")
+            lines.append("  - 给定 打开 `/task` 的「%s」" % s.get("name"))
+            lines.append("  - 当 还没有数据")
+            lines.append("  - 则 看得见空态：「%s」" % (s.get("empty") or "还没有内容"))
+            lines.append("  - 给定 字段不齐或未确认")
+            lines.append("  - 当 用户触发主操作「%s」" % s.get("action"))
+            lines.append("  - 则 看得见失败：「%s」；对象不得记为完成\n" % (s.get("error") or "不得假装完成"))
+    else:
         lines.append("## 主路径【待补】\n")
         lines.append("- [ ] 写出从输入到结果的最小可运行步骤（无切片，不要发明行业流程）\n")
     lines.append("## 约束\n")
@@ -1251,7 +1292,7 @@ def build_runbook(x):
     lines.append("cd backend && uv sync && uv run uvicorn app.main:app --reload --port 8000")
     lines.append("cd frontend && npm install && npm run dev   # :5173，/api 已代理到 :8000")
     lines.append("```\n")
-    lines.append("打开 `http://127.0.0.1:5173`。现在只有 `/` 与 `/agent`。主路径按 `docs/draft-edited.md` 与 `docs/tasks.md` 补。\n")
+    lines.append("打开 `http://127.0.0.1:5173`。已有 `/`、`/agent`、`/task`（占位）。按 `docs/spec.md` 与 `docs/tasks.md` 把 `/task` 接上业务。\n")
     lines.append("## 2. 必须 mock 的现场条件\n")
     rows = environment_mock_rows(x)
     if not rows:
@@ -1284,7 +1325,7 @@ def build_agents(x, gaps):
     lines.append("- `@docs` 是开发要用的文档")
     lines.append("- `@docs/idea.md` 是初始需求，由设计思维结果抽出")
     lines.append("- `@docs/prd.md` 是产品需求，开发过程遵循它")
-    lines.append("- `@docs/draft-edited.md` 是关键处的详细设计（页面、API、对象、Agent）；**业务以这份为准**")
+    lines.append("- `@docs/spec.md` 是关键处的详细设计（页面、API、对象、Agent）；**业务以这份为准**")
     lines.append("- `@docs/tasks.md` 是主路径勾选清单")
     lines.append("- `@docs/eval-contract.md` 是评测合同（未跑指标不进成功标准）")
     lines.append("- `@docs/runbook.md` 是启动空壳与 mock 未知接口")
@@ -1332,13 +1373,13 @@ def build_agents(x, gaps):
     lines.append("- 遵守 `@DESIGN.md`\n")
     lines.append("## 复制给 coding agent\n")
     lines.append("```")
-    lines.append("请根据本项目的 docs/prd.md、docs/draft-edited.md 实现产品。空壳不是产品。")
+    lines.append("请根据本项目的 docs/prd.md、docs/spec.md 实现产品。空壳不是产品。")
     lines.append("")
     lines.append("frontend/ = Vite + React + TypeScript + Tailwind + shadcn/ui。")
     lines.append("backend/ = FastAPI + uv + SQLite + 产品内 Agent。")
-    lines.append("先读 AGENTS.md、DESIGN.md、docs/idea.md、docs/prd.md、docs/draft-edited.md、docs/tasks.md、docs/eval-contract.md、docs/runbook.md，再改代码。")
-    lines.append("业务以 docs/draft-edited.md 为准。按第 4–8 节的页面、API、对象、Agent 工具落地。")
-    lines.append("第 11–13 节（切片、现场条件、未跑指标、试点）是约束：与第 4–8 节冲突时以 11–13 为准。")
+    lines.append("先读 AGENTS.md、DESIGN.md、docs/idea.md、docs/prd.md、docs/spec.md、docs/tasks.md、docs/eval-contract.md、docs/runbook.md，再改代码。")
+    lines.append("业务以 docs/spec.md 为准。按逐屏、API、对象状态机、Agent 工具落地。")
+    lines.append("切片、现场条件、未跑指标、试点是约束：与逐屏冲突时以切片和现场为准。")
     lines.append("主路径按 docs/tasks.md。未跑或示例数据的指标不要当验收（见 docs/eval-contract.md）。")
     lines.append("未知/阻塞/拒绝访问的系统或接口只 mock（见 docs/runbook.md），不要对接未确认的真实系统。")
     if write:
@@ -1408,6 +1449,58 @@ def copy_scaffold(dest, mapping, force):
         out.write_text(apply_mapping(text, mapping), "utf-8")
         copied.append(str(rel))
     return copied, skipped
+
+
+def write_task_placeholder(outdir, x, force):
+    """始终重写 /task 配置；缺页或 --force 时补 Task 页与路由。"""
+    written = []
+    exp = pack_exp(x)
+    d = infer_domain(x)
+    cfg = outdir / "frontend" / "src" / "config" / "task-screen.ts"
+    cfg.parent.mkdir(parents=True, exist_ok=True)
+    cfg.write_text(ts_config(exp, d, x["name"]), "utf-8")
+    written.append("frontend/src/config/task-screen.ts")
+    page = outdir / "frontend" / "src" / "pages" / "task-page.tsx"
+    src_page = SCAFFOLD / "frontend" / "src" / "pages" / "task-page.tsx"
+    if src_page.exists() and (force or not page.exists()):
+        page.write_text(src_page.read_text("utf-8"), "utf-8")
+        written.append("frontend/src/pages/task-page.tsx")
+    app = outdir / "frontend" / "src" / "App.tsx"
+    if app.exists():
+        t = app.read_text("utf-8")
+        if 'path="task"' not in t and "path='task'" not in t:
+            t = t.replace('import { HomePage } from "@/pages/home-page";',
+                          'import { HomePage } from "@/pages/home-page";\nimport { TaskPage } from "@/pages/task-page";')
+            t = t.replace('<Route path="agent" element={<AgentPage />} />',
+                          '<Route path="agent" element={<AgentPage />} />\n        <Route path="task" element={<TaskPage />} />')
+            app.write_text(t, "utf-8")
+            written.append("frontend/src/App.tsx")
+    shell = outdir / "frontend" / "src" / "components" / "app-shell.tsx"
+    if shell.exists():
+        t = shell.read_text("utf-8")
+        if 'to="/task"' not in t:
+            t = t.replace(
+                '<NavLink to="/agent" className={navClass}>\n              Agent',
+                '<NavLink to="/task" className={navClass}>\n              主路径\n            </NavLink>\n            <NavLink to="/agent" className={navClass}>\n              Agent',
+            )
+            shell.write_text(t, "utf-8")
+            written.append("frontend/src/components/app-shell.tsx")
+    home = outdir / "frontend" / "src" / "pages" / "home-page.tsx"
+    if home.exists():
+        t = home.read_text("utf-8")
+        if "docs/draft-edited.md" in t:
+            t = t.replace("docs/draft-edited.md", "docs/spec.md")
+            home.write_text(t, "utf-8")
+            written.append("frontend/src/pages/home-page.tsx")
+        t = home.read_text("utf-8")
+        if 'to="/task"' not in t and "打开 Agent" in t:
+            t = t.replace(
+                '<Link to="/agent">打开 Agent</Link>',
+                '<Link to="/task">打开主路径</Link>\n          </Button>\n          <Button asChild variant="outline">\n            <Link to="/agent">打开 Agent</Link>',
+            )
+            home.write_text(t, "utf-8")
+            written.append("frontend/src/pages/home-page.tsx")
+    return written
 
 
 def patch_project(path, info):
@@ -1542,8 +1635,12 @@ def selftest():
         fails.append("拍板 Spec 不应出现 Appointment 或 /order 页")
     if "不向工厂下单" not in ia["tasks"]:
         fails.append("拍板 tasks.md 应含选定机制原文")
-    if "抽出 1 条待确认" not in ia["tasks"]:
-        fails.append("拍板 tasks.md 应按 → 拆切片步骤")
+    if "抽出 1 条待确认" not in ia["spec"] and "待确认" not in ia["tasks"]:
+        fails.append("拍板应把切片收进 spec/tasks")
+    if "逐屏" not in ia["spec"] or "空态" not in ia["spec"] or "状态机" not in ia["spec"]:
+        fails.append("拍板 spec 应含逐屏、空态、状态机")
+    if "给定" not in ia["tasks"]:
+        fails.append("拍板 tasks 应按屏写给定/当/则，got 前 400 字：%s" % ia["tasks"][:400])
     if not any("Pending" in n or "待确认" in n for n in ia["objs"]):
         fails.append("拍板对象应从「抽出 1 条待确认」收成 Pending，got %s" % ia["objs"])
     if "/api/pending" not in ia["api"]:
@@ -1566,8 +1663,8 @@ def selftest():
             fails.append("locker Agent 只做推荐，不应有 prepare_action")
         if "只 mock" not in li["spec"] and "只 mock" not in li["agents"]:
             fails.append("locker 未知柜机协议应落到 generic mock 文案")
-        if "选套餐并支付" not in li["tasks"]:
-            fails.append("locker tasks.md 应拆切片步骤")
+        if "选套餐并支付" not in li["spec"] and "选套餐并支付" not in li["tasks"]:
+            fails.append("locker spec/tasks 应收切片步骤")
         if "search_catalog" in li["tools"]:
             fails.append("locker 不应再用 search_catalog，got %s" % li["tools"])
         if any(n == "Item" or n.startswith("Item（") for n in li["objs"]):
@@ -1619,8 +1716,8 @@ def selftest():
             fails.append("oneshot-seed AGENTS.md 应声明全是假设")
         if "仍是假设" not in si["evalc"]:
             fails.append("oneshot-seed eval-contract 应声明未跑指标仍是假设")
-        if "拍照或选图" not in si["tasks"] and "业主拍照" not in si["tasks"]:
-            fails.append("oneshot-seed tasks.md 应拆切片步骤")
+        if "拍照或选图" not in si["spec"] and "拍照或选图" not in si["tasks"] and "业主拍照" not in si["spec"]:
+            fails.append("oneshot-seed spec/tasks 应收切片步骤")
         if not any("Draft" in n or "工单草稿" in n for n in si["objs"]):
             fails.append("oneshot-seed 对象应从「生成工单草稿」收成 TicketDraft，got %s" % si["objs"])
         if "/api/ticket-drafts" not in si["api"]:
@@ -1712,15 +1809,17 @@ def selftest():
         {"name": "测试产品", "slogan": "一句话", "challenge": "", "slug": "app-test", "now": "t", "tables": {}},
         [],
     )
-    if "docs/draft-edited.md" not in agents or "FastAPI" not in agents:
-        fails.append("AGENTS.md 应指向 docs/draft-edited.md 与 FastAPI")
+    if "docs/spec.md" not in agents or "FastAPI" not in agents:
+        fails.append("AGENTS.md 应指向 docs/spec.md 与 FastAPI")
     if "docs/tasks.md" not in agents or "docs/eval-contract.md" not in agents or "docs/runbook.md" not in agents:
         fails.append("AGENTS.md 应指向 tasks / eval-contract / runbook")
     if "spec/PRD.md" in agents or "app/frontend" in agents:
         fails.append("AGENTS.md 不应再指向旧的 spec/ 或 app/")
     spec13 = build_spec(extract({"meta": {"project": "t"}, "prototype": {"box": {"name": "测试产品"}}}))
     if "开工后现场日志" not in spec13:
-        fails.append("SPEC §13 应标明开工后现场日志")
+        fails.append("SPEC 应标明开工后现场日志")
+    if "逐屏" not in spec13:
+        fails.append("无切片 spec 仍应有逐屏章节")
     if fails:
         print("handoff selftest 失败：")
         for f in fails:
@@ -1748,6 +1847,13 @@ def main(argv):
     if not isinstance(d, dict):
         sys.exit("project.json 必须是对象")
     x = extract(d)
+    pack_exp(x)
+    if apply_to_project(d, pack_exp(x)):
+        x = extract(d)
+        x.pop("_exp", None)
+        pack_exp(x)
+        if src.parent == outdir:
+            src.write_text(json.dumps(d, ensure_ascii=False, indent=2) + "\n", "utf-8")
     block, warn = gaps_for(d)
     gaps = block + warn
     if block and not allow_gaps:
@@ -1766,7 +1872,10 @@ def main(argv):
     x["hasOntology"] = bool(copied_ont) or x.get("hasOntology")
     (docs / "idea.md").write_text(build_idea(x), "utf-8")
     (docs / "prd.md").write_text(build_prd(x), "utf-8")
-    (docs / "draft-edited.md").write_text(build_spec(x), "utf-8")
+    (docs / "spec.md").write_text(build_spec(x), "utf-8")
+    old_spec = docs / "draft-edited.md"
+    if old_spec.exists():
+        old_spec.unlink()
     (docs / "tasks.md").write_text(build_tasks(x), "utf-8")
     (docs / "eval-contract.md").write_text(build_eval_contract(x), "utf-8")
     (docs / "runbook.md").write_text(build_runbook(x), "utf-8")
@@ -1781,6 +1890,8 @@ def main(argv):
         "__GENERATED_AT__": x["now"],
     }
     copied, skipped = copy_scaffold(outdir, mapping, force)
+    extra = write_task_placeholder(outdir, x, force)
+    copied.extend(extra)
     info = {
         "generatedAt": x["now"],
         "confirmedBy": "user",
@@ -1789,7 +1900,7 @@ def main(argv):
         "files": [
             "docs/idea.md",
             "docs/prd.md",
-            "docs/draft-edited.md",
+            "docs/spec.md",
             "docs/tasks.md",
             "docs/eval-contract.md",
             "docs/runbook.md",
@@ -1809,7 +1920,7 @@ def main(argv):
     print("开工包已生成：", outdir)
     print("  docs/idea.md")
     print("  docs/prd.md")
-    print("  docs/draft-edited.md")
+    print("  docs/spec.md")
     print("  docs/tasks.md")
     print("  docs/eval-contract.md")
     print("  docs/runbook.md")
@@ -1822,7 +1933,7 @@ def main(argv):
     print("  frontend/ + backend/  新写 %d 个文件，跳过 %d 个已存在文件%s" % (
         len(copied), len(skipped), "（--force 可覆盖）" if skipped else ""))
     if gaps:
-        print("缺口（已写入文档，请在 docs/prd.md 与 docs/draft-edited.md 里标清）：")
+        print("缺口（已写入文档，请在 docs/prd.md 与 docs/spec.md 里标清）：")
         for g in gaps:
             print("  -", g)
     if patched:

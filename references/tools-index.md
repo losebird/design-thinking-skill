@@ -62,7 +62,7 @@
 
 只有方法、没有专门页面的：发言棒、正念、WH 问题（并入访谈提纲）、草图、理想原型、MVP。需要时可自建 `boards.<新key>` / `tables.<新key>`（自带 `title`、`columns`），通用模板同样能渲染。
 
-八张交付画布挂在原六阶段上（方法见 `delivery.md`），不是新的 `meta.phase`。开工包不是画布工具：`python3 scripts/handoff.py project.json` 写出 `docs/`（idea / prd / draft-edited / test-cases）、根目录 `AGENTS.md` / `README.md` / `DESIGN.md`、以及 `frontend/`（Vite）和 `backend/`（FastAPI + 产品内 Agent）（方法见 `handoff.md`）。入场 / 开工清单在 `tools.json` 的 `gates`，由 `dev/build.py` 写进 SKILL.md / delivery.md / handoff.md。有阻断缺口时退出且不写文件，用户说「我知道，先继续」时加 `--continue`。交付表为空只警告；有内容时约束页面 / API / Agent / 成功标准。`validate.py` 对入选无证据、通过无真实 proof、未知无原因、本地冒充试点打 ❌。可选字段 `handoff` 记录生成时间。`examples/clinic.json` 是设计画布示例，不含交付表。
+八张交付画布挂在原六阶段上（方法见 `delivery.md`），不是新的 `meta.phase`。开工包不是画布工具：`python3 scripts/handoff.py project.json` 写出 `docs/`（idea / prd / spec / tasks / test-cases）、根目录 `AGENTS.md` / `README.md` / `DESIGN.md`、以及 `frontend/`（Vite，含 `/task` 占位）和 `backend/`（FastAPI + 产品内 Agent）（方法见 `handoff.md`）。入场 / 开工清单在 `tools.json` 的 `gates`，由 `dev/build.py` 写进 SKILL.md / delivery.md / handoff.md。有阻断缺口时退出且不写文件，用户说「我知道，先继续」时加 `--continue`。交付表为空只警告；有内容时约束页面 / API / Agent / 成功标准。`validate.py` 对入选无证据、通过无真实 proof、未知无原因、本地冒充试点打 ❌。可选字段 `handoff` 记录生成时间。`examples/clinic.json` 是设计画布示例，不含交付表。
 
 可选本体：企业切片后可在本技能内建（方法 `ontology.md`，流水线 `vendor/ontology-business-map`）。产物在开工包 `docs/ontology/`。不是第 51 个工具，也不是第九阶段。糊需求默认不跑。没有本体不挡开工。不必另装技能。
 
