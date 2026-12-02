@@ -1,0 +1,275 @@
+{
+  "note": "节点级旁挂信息（能力归属/文档证据），不进入 YAML",
+  "nodes": {
+    "OBJ-SH-WORKER": {
+      "_cap": "CAP-ORG"
+    },
+    "OBJ-SH-LEADER": {
+      "_cap": "CAP-ORG"
+    },
+    "OBJ-SH-SHIFT": {
+      "_cap": "CAP-ORG"
+    },
+    "OBJ-SH-MACHINE": {
+      "_cap": "CAP-WRITE"
+    },
+    "OBJ-SH-WORK-ORDER": {
+      "_cap": "CAP-WRITE"
+    },
+    "OBJ-SH-HANDOVER": {
+      "_cap": "CAP-ACK"
+    },
+    "OBJ-SH-OPEN-ITEM": {
+      "_cap": "CAP-WRITE"
+    },
+    "OBJ-SH-RISK": {
+      "_cap": "CAP-WRITE"
+    },
+    "OBJ-SH-ACK": {
+      "_cap": "CAP-ACK"
+    },
+    "OBJ-SH-CALL": {
+      "_cap": "CAP-CALL"
+    },
+    "OBJ-SH-DOWNTIME": {
+      "_cap": "CAP-CALL"
+    },
+    "OBJ-SH-SITE": {
+      "_cap": "CAP-ORG"
+    },
+    "OBJ-SH-SUPERVISOR": {
+      "_cap": "CAP-ORG"
+    },
+    "OBJ-SH-CHECKLIST": {
+      "_cap": "CAP-CHECK"
+    },
+    "OBJ-SH-NOTE": {
+      "_cap": "CAP-NOTE"
+    },
+    "ASSOC-SH-ITEM-MACHINE": {
+      "_cap": "CAP-WRITE"
+    },
+    "ASSOC-SH-ITEM-WO": {
+      "_cap": "CAP-WRITE"
+    },
+    "ASSOC-SH-ITEM-RISK": {
+      "_cap": "CAP-WRITE"
+    },
+    "ASSOC-SH-ITEM-HAND": {
+      "_cap": "CAP-WRITE"
+    },
+    "ASSOC-SH-HAND-SHIFT": {
+      "_cap": "CAP-ACK"
+    },
+    "ASSOC-SH-HAND-FROM": {
+      "_cap": "CAP-ACK"
+    },
+    "ASSOC-SH-HAND-TO": {
+      "_cap": "CAP-ACK"
+    },
+    "ASSOC-SH-ACK-HAND": {
+      "_cap": "CAP-ACK"
+    },
+    "ASSOC-SH-ACK-LEADER": {
+      "_cap": "CAP-ACK"
+    },
+    "ASSOC-SH-CALL-HAND": {
+      "_cap": "CAP-CALL"
+    },
+    "ASSOC-SH-DOWN-MACHINE": {
+      "_cap": "CAP-CALL"
+    },
+    "ASSOC-SH-DOWN-CALL": {
+      "_cap": "CAP-CALL"
+    },
+    "ASSOC-SH-SHIFT-SITE": {
+      "_cap": "CAP-ORG"
+    },
+    "ASSOC-SH-LEADER-SHIFT": {
+      "_cap": "CAP-ORG"
+    },
+    "ASSOC-SH-CHECK-SHIFT": {
+      "_cap": "CAP-CHECK"
+    },
+    "ASSOC-SH-NOTE-ITEM": {
+      "_cap": "CAP-NOTE"
+    },
+    "DICT-SH-HAND-STATUS": {
+      "_cap": "CAP-ACK"
+    },
+    "DICT-SH-ITEM-STATUS": {
+      "_cap": "CAP-WRITE"
+    },
+    "BHV-SH-ADD-ITEM": {
+      "_cap": "CAP-WRITE"
+    },
+    "BHV-SH-EDIT-ITEM": {
+      "_cap": "CAP-WRITE"
+    },
+    "BHV-SH-ATTACH-RISK": {
+      "_cap": "CAP-WRITE"
+    },
+    "BHV-SH-OPEN-HAND": {
+      "_cap": "CAP-ACK"
+    },
+    "BHV-SH-ACK-HAND": {
+      "_cap": "CAP-ACK"
+    },
+    "BHV-SH-MARK-UNFINISHED": {
+      "_cap": "CAP-ACK"
+    },
+    "BHV-SH-PROXY-WRITE": {
+      "_cap": "CAP-NOTE"
+    },
+    "BHV-SH-LOG-CALL": {
+      "_cap": "CAP-CALL"
+    },
+    "BHV-SH-LOG-DOWN": {
+      "_cap": "CAP-CALL"
+    },
+    "BHV-SH-MERGE-CHECK": {
+      "_cap": "CAP-CHECK"
+    },
+    "BHV-SH-ASSIGN-LEADER": {
+      "_cap": "CAP-ORG"
+    },
+    "BHV-SH-OPEN-SHIFT": {
+      "_cap": "CAP-ORG"
+    },
+    "BHV-SH-CLOSE-SHIFT": {
+      "_cap": "CAP-ACK"
+    },
+    "BHV-SH-REJECT-MES": {
+      "_cap": "CAP-ORG"
+    },
+    "BHV-SH-ALLOW-CALL": {
+      "_cap": "CAP-CALL"
+    },
+    "BHV-SH-QUERY-ITEM": {
+      "_cap": "CAP-AGENT"
+    },
+    "BHV-SH-QUERY-HAND": {
+      "_cap": "CAP-AGENT"
+    },
+    "BHV-SH-QUERY-ACK": {
+      "_cap": "CAP-AGENT"
+    },
+    "BHV-SH-QUERY-CALL": {
+      "_cap": "CAP-AGENT"
+    },
+    "BHV-SH-QUERY-DOWN": {
+      "_cap": "CAP-AGENT"
+    },
+    "BHV-SH-QUERY-MACHINE": {
+      "_cap": "CAP-AGENT"
+    },
+    "BHV-SH-QUERY-WO": {
+      "_cap": "CAP-AGENT"
+    },
+    "BHV-SH-QUERY-SHIFT": {
+      "_cap": "CAP-AGENT"
+    },
+    "BHV-SH-QUERY-LEADER": {
+      "_cap": "CAP-AGENT"
+    },
+    "BHV-SH-QUERY-RISK": {
+      "_cap": "CAP-AGENT"
+    },
+    "RULE-SH-THREE-FIELDS": {
+      "_cap": "CAP-WRITE"
+    },
+    "RULE-SH-ACK-REQUIRED": {
+      "_cap": "CAP-ACK"
+    },
+    "RULE-SH-NO-MES": {
+      "_cap": "CAP-ORG"
+    },
+    "RULE-SH-AGENT-RO": {
+      "_cap": "CAP-AGENT"
+    },
+    "RULE-SH-PROXY-OK": {
+      "_cap": "CAP-NOTE"
+    },
+    "RULE-SH-CALL-NOT-DONE": {
+      "_cap": "CAP-CALL"
+    },
+    "RULE-SH-CHECK-IN-RISK": {
+      "_cap": "CAP-CHECK"
+    },
+    "RULE-SH-CLOSE-NEEDS-ACK": {
+      "_cap": "CAP-ACK"
+    },
+    "RULE-SH-ONE-SCREEN": {
+      "_cap": "CAP-WRITE"
+    },
+    "RULE-SH-SITE-FACE": {
+      "_cap": "CAP-ORG"
+    },
+    "SCN-SH-HAPPY": {
+      "_cap": "CAP-ACK"
+    },
+    "SCN-SH-NO-ACK": {
+      "_cap": "CAP-ACK"
+    },
+    "SCN-SH-CALL-DOWN": {
+      "_cap": "CAP-CALL"
+    },
+    "SCN-SH-PROXY": {
+      "_cap": "CAP-NOTE"
+    },
+    "QR-SH-ITEM": {
+      "_cap": "CAP-AGENT"
+    },
+    "QR-SH-HAND": {
+      "_cap": "CAP-AGENT"
+    },
+    "QR-SH-ACK": {
+      "_cap": "CAP-AGENT"
+    },
+    "QR-SH-CALL": {
+      "_cap": "CAP-AGENT"
+    },
+    "QR-SH-DOWN": {
+      "_cap": "CAP-AGENT"
+    },
+    "QR-SH-MACHINE": {
+      "_cap": "CAP-AGENT"
+    },
+    "QR-SH-WO": {
+      "_cap": "CAP-AGENT"
+    },
+    "QR-SH-SHIFT": {
+      "_cap": "CAP-AGENT"
+    },
+    "QR-SH-LEADER": {
+      "_cap": "CAP-AGENT"
+    },
+    "QR-SH-RISK": {
+      "_cap": "CAP-AGENT"
+    },
+    "EVT-SH-ITEM-ADDED": {
+      "_cap": "CAP-WRITE"
+    },
+    "EVT-SH-HAND-OPENED": {
+      "_cap": "CAP-ACK"
+    },
+    "EVT-SH-ACKED": {
+      "_cap": "CAP-ACK"
+    },
+    "EVT-SH-UNFINISHED": {
+      "_cap": "CAP-ACK"
+    },
+    "EVT-SH-CALLED": {
+      "_cap": "CAP-CALL"
+    },
+    "EVT-SH-DOWN": {
+      "_cap": "CAP-CALL"
+    },
+    "EVT-SH-SHIFT-CLOSED": {
+      "_cap": "CAP-ACK"
+    },
+    "EVT-SH-PROXY-WRITTEN": {
+      "_cap": "CAP-NOTE"
+    }
+  }
+}

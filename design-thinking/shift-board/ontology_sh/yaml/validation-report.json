@@ -1,0 +1,113 @@
+{
+  "meta": {
+    "generatedAt": "2026-12-02 02:05:13",
+    "sourceDir": "/Users/zxz/Downloads/design-thinking-skill-main/design-thinking/shift-board/ontology_sh/yaml",
+    "sourceFiles": [
+      "m1-object-model.yaml",
+      "m2-behavior-model.yaml",
+      "m3-rule-model.yaml",
+      "m4-scenario-model.yaml",
+      "m7-report-model.yaml",
+      "me-event-model.yaml"
+    ]
+  },
+  "summary": {
+    "errors": 0,
+    "warnings": 10,
+    "counts": {
+      "aggregates": 15,
+      "associations": 16,
+      "dictionaries": 2,
+      "behaviors": 25,
+      "rules": 10,
+      "events": 8,
+      "scenarios": 4,
+      "reports": 10
+    }
+  },
+  "items": [
+    {
+      "level": "warn",
+      "code": "M4_TRIGGER_EXTERNAL",
+      "message": "SCN-SH-HAPPY 的触发事件 EVT-SH-ITEM-ADDED 未在本场景步骤中产生（作为外部前置事件）",
+      "refs": [
+        "SCN-SH-HAPPY"
+      ]
+    },
+    {
+      "level": "warn",
+      "code": "M4_TRIGGER_EXTERNAL",
+      "message": "SCN-SH-NO-ACK 的触发事件 EVT-SH-HAND-OPENED 未在本场景步骤中产生（作为外部前置事件）",
+      "refs": [
+        "SCN-SH-NO-ACK"
+      ]
+    },
+    {
+      "level": "warn",
+      "code": "M4_TRIGGER_EXTERNAL",
+      "message": "SCN-SH-CALL-DOWN 的触发事件 EVT-SH-UNFINISHED 未在本场景步骤中产生（作为外部前置事件）",
+      "refs": [
+        "SCN-SH-CALL-DOWN"
+      ]
+    },
+    {
+      "level": "warn",
+      "code": "M4_TARGET_INDIRECT",
+      "message": "SCN-SH-CALL-DOWN 的目标对象 OBJ-SH-MACHINE 未直接出现在步骤行为中（作为结果对象）",
+      "refs": [
+        "SCN-SH-CALL-DOWN",
+        "OBJ-SH-MACHINE"
+      ]
+    },
+    {
+      "level": "warn",
+      "code": "M4_TARGET_INDIRECT",
+      "message": "SCN-SH-CALL-DOWN 的目标对象 OBJ-SH-HANDOVER 未直接出现在步骤行为中（作为结果对象）",
+      "refs": [
+        "SCN-SH-CALL-DOWN",
+        "OBJ-SH-HANDOVER"
+      ]
+    },
+    {
+      "level": "warn",
+      "code": "M4_TRIGGER_EXTERNAL",
+      "message": "SCN-SH-PROXY 的触发事件 EVT-SH-ITEM-ADDED 未在本场景步骤中产生（作为外部前置事件）",
+      "refs": [
+        "SCN-SH-PROXY"
+      ]
+    },
+    {
+      "level": "warn",
+      "code": "M4_TARGET_INDIRECT",
+      "message": "SCN-SH-PROXY 的目标对象 OBJ-SH-LEADER 未直接出现在步骤行为中（作为结果对象）",
+      "refs": [
+        "SCN-SH-PROXY",
+        "OBJ-SH-LEADER"
+      ]
+    },
+    {
+      "level": "warn",
+      "code": "COVERAGE_OBJECT",
+      "message": "对象 OBJ-SH-SUPERVISOR 没有直连行为（作为被引用主数据可接受）",
+      "refs": [
+        "OBJ-SH-SUPERVISOR"
+      ]
+    },
+    {
+      "level": "warn",
+      "code": "COVERAGE_OBJECT",
+      "message": "对象 OBJ-SH-SITE 没有直连行为（作为被引用主数据可接受）",
+      "refs": [
+        "OBJ-SH-SITE"
+      ]
+    },
+    {
+      "level": "warn",
+      "code": "COVERAGE_OBJECT",
+      "message": "对象 OBJ-SH-WORKER 没有直连行为（作为被引用主数据可接受）",
+      "refs": [
+        "OBJ-SH-WORKER"
+      ]
+    }
+  ]
+}

@@ -1,5 +1,5 @@
 const DT=(function(){
- const REG=/*DT_TOOLS*/null||{phases:[],tools:[]};// 由 dev/build.py 从 tools.json 注入
+ const REG=/*DT_TOOLS*/null||{phases:[],tools:[],deliveryStages:[]};// 由 dev/build.py 从 tools.json 注入
  const raw=document.getElementById('dt-data').textContent.trim();
  let init={};try{init=raw&&raw.indexOf('DT_DATA')<0?JSON.parse(raw):{}}catch(e){console.error('数据解析失败',e)}
  const tpl=document.body.dataset.tpl||'page';
@@ -34,7 +34,7 @@ const DT=(function(){
  const out=()=>{const c=pruneEmpty(strip(st));if(c.meta)delete c.meta._vchecked;return c};
  function aiBadge(){const g=st.meta.generatedBy||'ai';const m={ai:['','AI 假设 · 待验证'],mixed:['info','调研 + AI 推断'],human:['ok','基于真实调研']}[g]||['','AI 假设 · 待验证'];return '<button class="badge '+m[0]+'" id="dt-src" title="数据来源（点击切换）：AI 假设 / 调研 + AI 推断 / 基于真实调研">'+m[1]+'</button>'}
  const GEN=['board','table','radial'];
- const PATHS={overview:'meta',dashboard:'全部'};REG.tools.forEach(t=>{if(GEN.indexOf(t.tpl)<0)PATHS[t.tpl]=t.path.join(', ')});
+ const PATHS={overview:'meta',dashboard:'全部','field-check':'全部'};REG.tools.forEach(t=>{if(GEN.indexOf(t.tpl)<0)PATHS[t.tpl]=t.path.join(', ')});
  const hasV=o=>{if(o==null)return false;if(Array.isArray(o))return o.length>0;if(typeof o==='object')return Object.keys(o).some(k=>k!=='id'&&hasV(o[k]));return String(o).trim()!==''&&o!==false&&o!==0};
  const at=(o,p)=>p.split('.').reduce((a,k)=>a==null?undefined:a[k],o);
  const hasData=(t,s)=>t.check.some(p=>hasV(at(s||st,p)));
@@ -123,6 +123,132 @@ const DT=(function(){
   if(!steps.length) steps.push({t:'继续迭代',d:'核心工具已有内容。查看工具总览或修改任意页面。',f:'overview.html',ok:true});
   return steps.slice(0,3);
  }
+ function deliveryStages(){return REG.deliveryStages||[]}
+ function _rowsOf(tb){if(!tb)return [];for(const k of ['rows','questions','items'])if(Array.isArray(tb[k])&&tb[k].length)return tb[k];return []}
+ function deliveryStageStats(s){
+  s=s||st;
+  return deliveryStages().map(st0=>{
+   const ts=(REG.tools||[]).filter(t=>(st0.files||[]).indexOf(t.file)>=0);
+   const done=ts.filter(t=>hasData(t,s)).length;
+   return {k:st0.k,n:st0.n,en:st0.en,i:st0.i,ask:st0.ask,c:st0.c,files:st0.files||[],total:ts.length,done,ok:ts.length?done===ts.length:false};
+  });
+ }
+ function inferDeliveryStage(s){
+  s=s||st;
+  const cur=s.meta&&s.meta.deliveryStage;
+  if(cur&&deliveryStages().some(x=>x.k===cur)) return cur;
+  const stats=deliveryStageStats(s);
+  const first=stats.find(x=>!x.ok);
+  return (first||stats[stats.length-1]||{}).k||'discovery';
+ }
+ function currentDeliveryStage(s){
+  s=s||st;
+  const k=inferDeliveryStage(s);
+  return deliveryStages().find(x=>x.k===k)||deliveryStages()[0]||{k:'discovery',n:'发现',i:1,ask:''};
+ }
+ function deliveryFocus(s, k){
+  s=s||st;
+  const stats=deliveryStageStats(s);
+  const st0=stats.find(x=>x.k===(k||inferDeliveryStage(s)))||stats[0]||{k:'discovery',n:'发现',i:1,ask:'',c:'var(--blue)',files:[],done:0,total:0};
+  const tools=(REG.tools||[]).filter(t=>(st0.files||[]).indexOf(t.file)>=0);
+  const gaps=fieldCheckItems(s).filter(x=>x.stage===st0.k);
+  return Object.assign({}, st0, {tools, gaps});
+ }
+ function deliveryStagePanel(s, focusKey, onClear){
+  const foc=deliveryFocus(s, focusKey||inferDeliveryStage(s));
+  const box=h('div',{class:'dstage',style:'--c:'+foc.c});
+  const hd=h('div',{class:'ds-hd'});
+  hd.appendChild(h('b',{},'第 '+foc.i+' 阶段 · '+esc(foc.n)));
+  hd.appendChild(h('span',{class:'hint'},foc.done+' / '+foc.total+' 张画布'));
+  if(focusKey&&onClear){
+   const all=h('button',{class:'ds-all',type:'button'},'显示全部工具');
+   all.onclick=onClear;
+   hd.appendChild(all);
+  }
+  box.appendChild(hd);
+  box.appendChild(h('p',{class:'ds-ask'},'本阶段要收：'+esc(foc.ask||'')));
+  const files=h('div',{class:'ds-files'});
+  (foc.tools||[]).forEach(t=>{
+   const ok=hasData(t,s);
+   files.appendChild(h('a',{href:t.file},esc(shortName(t))+(ok?' · 有内容':' · 未开始')));
+  });
+  box.appendChild(files);
+  const gn=(foc.gaps||[]).filter(x=>x.sev!=='info').length;
+  if(gn){
+   const gp=h('p',{class:'ds-gaps'});
+   gp.innerHTML='本阶段现场缺口 '+gn+' 条 → <a href="field-check.html">现场核对</a>';
+   box.appendChild(gp);
+  }
+  return box;
+ }
+ function entryLabel(s){
+  const e=(s||st).meta&&(s||st).meta.entry;
+  return e==='enterprise'?'企业梳理':e==='oneshot'?'糊需求':'入口未选';
+ }
+ function cycleEntry(s){
+  s=s||st;s.meta=s.meta||{};
+  const o=['','oneshot','enterprise'];
+  const i=o.indexOf(s.meta.entry||'');
+  const n=o[(i+1)%o.length];
+  if(n)s.meta.entry=n;else delete s.meta.entry;
+  save();return entryLabel(s);
+ }
+ function ontologyLabel(s){
+  const o=(s||st).meta&&(s||st).meta.ontology;
+  const k=o&&o.status;
+  return k==='generated'?'已生成':k==='skipped'?'已跳过':'未跑';
+ }
+ function ontologyHref(s){
+  const o=((s||st).meta||{}).ontology||{};
+  if(o.status!=='generated') return '';
+  const dest=String(o.copiedTo||'docs/ontology').replace(/\/?$/,'/');
+  return '../'+dest+'ontology-graph.html';
+ }
+ function fieldCheckItems(s){
+  s=s||st;
+  const items=[];
+  const rows=k=>_rowsOf((s.tables||{})[k]);
+  const add=(sev,stage,title,detail,file)=>{items.push({sev,stage,title,detail,file})};
+  deliveryStageStats(s).forEach(st0=>{
+   if(st0.ok)return;
+   const miss=(st0.files||[]).filter(f=>{const t=(REG.tools||[]).find(x=>x.file===f);return t&&!hasData(t,s)});
+   miss.forEach(f=>{const t=(REG.tools||[]).find(x=>x.file===f);add('empty',st0.k,shortName(t||{name:f}),'本阶段画布尚未填写',f)});
+  });
+  rows('environment').forEach(r=>{
+   if(r.status==='未知'||r.status==='阻塞'||r.access==='未知'||r.access==='拒绝')
+    add('gap','investigation',r.finding||r.area||'现场条件',(r.status||'')+(r.access?' · '+r.access:''),'table-environment.html');
+  });
+  rows('outcome').forEach(r=>{
+   if(r.status==='待确认'||r.status==='阻塞')
+    add('ask','definition',r.statement||r.kind||'结果约定',r.status,'table-outcome.html');
+  });
+  rows('slice').forEach(r=>{
+   if(r.status==='待确认'||r.status==='失败')
+    add('ask','design',r.detail||r.kind||'切片',r.status,'table-slice.html');
+  });
+  const cand=rows('workflows').filter(r=>!r.disposition||r.disposition==='候选');
+  if(cand.length) add('info','discovery',cand.length+' 条工作流仍是候选','入选需要原话/观察和确认日志','table-workflows.html');
+  rows('evalMetrics').forEach(r=>{
+   const req=r.required===true||r.required==='true'||r.required===1;
+   if(r.status==='未跑'||r.status==='进行中'||(req&&r.status!=='通过'))
+    add('eval','evaluation',r.metric||'指标',(req?'必测 · ':'')+(r.status||'未跑'),'table-evalMetrics.html');
+  });
+  rows('pilot').forEach(r=>{
+   if(['未知','待处理','阻塞','失败'].indexOf(r.status)>=0)
+    add('field','pilot',r.summary||r.category||'试点',(r.scope?r.scope+' · ':'')+(r.status||''),'table-pilot.html');
+  });
+  rows('handover').forEach(r=>{
+   if(['未知','待处理','阻塞','失败'].indexOf(r.status)>=0)
+    add('field','production',r.summary||r.category||'移交',r.status||'','table-handover.html');
+  });
+  if(!rows('confirmations').length) add('info','definition','确认日志是空的','客户点头后记一笔；没有对应行 validate 不允许改已确认/入选','table-confirmations.html');
+  const ost=((s.meta||{}).ontology||{}).status;
+  if((s.meta||{}).entry==='enterprise'&&rows('slice').length&&ost!=='generated'&&ost!=='skipped')
+    add('info','design','本体未跑（可选）','切片后可在本技能内建本体；默认不建，不挡开工','table-slice.html');
+  if(ost==='generated')
+    add('info','design','本体已生成','打开图谱。V1 仍只实现切片里的对象，不得铺满全部聚合',ontologyHref(s)||'../docs/ontology/ontology-graph.html');
+  return items;
+ }
  function handoffPrompt(s){
   s=s||st;
   const miss=coreStats(s).missing;
@@ -134,7 +260,7 @@ const DT=(function(){
   // 非仪表盘页面注入固定顶部导航栏
   if(tpl!=='dashboard'){
     const nb=document.createElement('nav');nb.id='dt-nav';nb.setAttribute('aria-label','项目导航');
-    nb.innerHTML='<a href="dashboard.html" class="dt-nav-home" title="返回项目仪表盘">⬡ 仪表盘</a><a href="overview.html" class="dt-nav-ov" title="查看全部工具">工具总览</a><span class="dt-nav-sep"></span><span class="dt-nav-proj" id="dt-nav-proj"></span>';
+    nb.innerHTML='<a href="dashboard.html" class="dt-nav-home" title="返回项目仪表盘">⬡ 仪表盘</a><a href="overview.html" class="dt-nav-ov" title="查看全部工具">工具总览</a><a href="field-check.html" class="dt-nav-ov" title="未知 / 待确认 / 未跑 / 阻塞">现场核对</a><span class="dt-nav-sep"></span><span class="dt-nav-proj" id="dt-nav-proj"></span>';
     document.body.insertBefore(nb,document.body.firstChild);
     // 更新项目名
     setTimeout(()=>{const el=document.getElementById('dt-nav-proj');if(el)el.textContent=st.meta&&st.meta.name||st.meta&&st.meta.project||'';},50);
@@ -144,5 +270,5 @@ const DT=(function(){
   document.addEventListener('keydown',e=>{if(e.key==='Escape')$('dt-modal').classList.remove('open')});
   window.addEventListener('storage',e=>{if(e.key!==KEY||!e.newValue)return;try{const o=JSON.parse(e.newValue);if(o.__base===HS){st=o.st;st.meta=st.meta||{};rerender()}}catch(_){}});
   rerender();if(fresh)setTimeout(()=>toast('已载入 agent 生成的新版本数据（旧的本地修改已备份）'),300);if(older)setTimeout(()=>toast('本页数据比其他已打开的页面旧，修改只保存在本页'),300)}
- return {get st(){return st},get,save,toast,esc,ed,h,nid,dl,copy,boot,rerender,evBtn,list,openImport,TOOLS:REG.tools,PHASES:REG.phases,hasData,has:hasV,pages:init._pages||null,importData,aiPanel,ctx,srcPick,target:init._target||'',isDelivery,coreTools,coreStats,nextSteps,handoffPrompt,shortName};
+ return {get st(){return st},get,save,toast,esc,ed,h,nid,dl,copy,boot,rerender,evBtn,list,openImport,TOOLS:REG.tools,PHASES:REG.phases,DELIVERY:REG.deliveryStages||[],hasData,has:hasV,pages:init._pages||null,importData,aiPanel,ctx,srcPick,target:init._target||'',isDelivery,coreTools,coreStats,nextSteps,handoffPrompt,shortName,deliveryStages,deliveryStageStats,inferDeliveryStage,currentDeliveryStage,deliveryFocus,deliveryStagePanel,entryLabel,cycleEntry,ontologyLabel,ontologyHref,fieldCheckItems};
 })();

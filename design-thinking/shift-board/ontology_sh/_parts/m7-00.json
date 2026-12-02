@@ -1,0 +1,300 @@
+{
+  "model": "REPORT",
+  "domain": "班组交接",
+  "query_reports": [
+    {
+      "id": "QR-SH-ITEM",
+      "name": "本班未完条数",
+      "alias": "OpenItemCnt",
+      "objectType": "STATISTICAL_QUERY",
+      "description": "本班未完条数",
+      "behaviorRef": "BHV-SH-QUERY-ITEM",
+      "sourceObjects": [
+        {
+          "objectRef": "OBJ-SH-OPEN-ITEM",
+          "alias": "a",
+          "primary": true
+        }
+      ],
+      "joins": [],
+      "resultColumns": [
+        {
+          "name": "cnt",
+          "label": "数量",
+          "dataType": "Integer",
+          "sourceExpression": "COUNT(a.id)",
+          "aggregateFunction": "COUNT"
+        }
+      ],
+      "version": "1.0",
+      "_cap": "CAP-AGENT"
+    },
+    {
+      "id": "QR-SH-HAND",
+      "name": "交接完成数",
+      "alias": "HandoverCnt",
+      "objectType": "STATISTICAL_QUERY",
+      "description": "交接完成数",
+      "behaviorRef": "BHV-SH-QUERY-HAND",
+      "sourceObjects": [
+        {
+          "objectRef": "OBJ-SH-HANDOVER",
+          "alias": "a",
+          "primary": true
+        }
+      ],
+      "joins": [],
+      "resultColumns": [
+        {
+          "name": "cnt",
+          "label": "数量",
+          "dataType": "Integer",
+          "sourceExpression": "COUNT(a.id)",
+          "aggregateFunction": "COUNT"
+        }
+      ],
+      "version": "1.0",
+      "_cap": "CAP-AGENT"
+    },
+    {
+      "id": "QR-SH-ACK",
+      "name": "收到比例",
+      "alias": "AckRate",
+      "objectType": "STATISTICAL_QUERY",
+      "description": "收到比例",
+      "behaviorRef": "BHV-SH-QUERY-ACK",
+      "sourceObjects": [
+        {
+          "objectRef": "OBJ-SH-ACK",
+          "alias": "a",
+          "primary": true
+        },
+        {
+          "objectRef": "OBJ-SH-HANDOVER",
+          "alias": "b",
+          "primary": false
+        }
+      ],
+      "joins": [
+        {
+          "joinType": "LEFT",
+          "leftSource": "a",
+          "rightSource": "b",
+          "condition": "a.id = b.id"
+        }
+      ],
+      "resultColumns": [
+        {
+          "name": "cnt",
+          "label": "数量",
+          "dataType": "Integer",
+          "sourceExpression": "COUNT(a.id)",
+          "aggregateFunction": "COUNT"
+        }
+      ],
+      "version": "1.0",
+      "_cap": "CAP-AGENT"
+    },
+    {
+      "id": "QR-SH-CALL",
+      "name": "来电次数",
+      "alias": "CallCnt",
+      "objectType": "STATISTICAL_QUERY",
+      "description": "来电次数",
+      "behaviorRef": "BHV-SH-QUERY-CALL",
+      "sourceObjects": [
+        {
+          "objectRef": "OBJ-SH-CALL",
+          "alias": "a",
+          "primary": true
+        }
+      ],
+      "joins": [],
+      "resultColumns": [
+        {
+          "name": "cnt",
+          "label": "数量",
+          "dataType": "Integer",
+          "sourceExpression": "COUNT(a.id)",
+          "aggregateFunction": "COUNT"
+        }
+      ],
+      "version": "1.0",
+      "_cap": "CAP-AGENT"
+    },
+    {
+      "id": "QR-SH-DOWN",
+      "name": "停机次数",
+      "alias": "DownCnt",
+      "objectType": "STATISTICAL_QUERY",
+      "description": "停机次数",
+      "behaviorRef": "BHV-SH-QUERY-DOWN",
+      "sourceObjects": [
+        {
+          "objectRef": "OBJ-SH-DOWNTIME",
+          "alias": "a",
+          "primary": true
+        }
+      ],
+      "joins": [],
+      "resultColumns": [
+        {
+          "name": "cnt",
+          "label": "数量",
+          "dataType": "Integer",
+          "sourceExpression": "COUNT(a.id)",
+          "aggregateFunction": "COUNT"
+        }
+      ],
+      "version": "1.0",
+      "_cap": "CAP-AGENT"
+    },
+    {
+      "id": "QR-SH-MACHINE",
+      "name": "机台未完",
+      "alias": "MachineOpen",
+      "objectType": "STATISTICAL_QUERY",
+      "description": "机台未完",
+      "behaviorRef": "BHV-SH-QUERY-MACHINE",
+      "sourceObjects": [
+        {
+          "objectRef": "OBJ-SH-MACHINE",
+          "alias": "a",
+          "primary": true
+        },
+        {
+          "objectRef": "OBJ-SH-OPEN-ITEM",
+          "alias": "b",
+          "primary": false
+        }
+      ],
+      "joins": [
+        {
+          "joinType": "LEFT",
+          "leftSource": "a",
+          "rightSource": "b",
+          "condition": "a.id = b.id"
+        }
+      ],
+      "resultColumns": [
+        {
+          "name": "cnt",
+          "label": "数量",
+          "dataType": "Integer",
+          "sourceExpression": "COUNT(a.id)",
+          "aggregateFunction": "COUNT"
+        }
+      ],
+      "version": "1.0",
+      "_cap": "CAP-AGENT"
+    },
+    {
+      "id": "QR-SH-WO",
+      "name": "工单未完",
+      "alias": "WoOpen",
+      "objectType": "STATISTICAL_QUERY",
+      "description": "工单未完",
+      "behaviorRef": "BHV-SH-QUERY-WO",
+      "sourceObjects": [
+        {
+          "objectRef": "OBJ-SH-WORK-ORDER",
+          "alias": "a",
+          "primary": true
+        }
+      ],
+      "joins": [],
+      "resultColumns": [
+        {
+          "name": "cnt",
+          "label": "数量",
+          "dataType": "Integer",
+          "sourceExpression": "COUNT(a.id)",
+          "aggregateFunction": "COUNT"
+        }
+      ],
+      "version": "1.0",
+      "_cap": "CAP-AGENT"
+    },
+    {
+      "id": "QR-SH-SHIFT",
+      "name": "班次交接时长",
+      "alias": "ShiftDur",
+      "objectType": "STATISTICAL_QUERY",
+      "description": "班次交接时长",
+      "behaviorRef": "BHV-SH-QUERY-SHIFT",
+      "sourceObjects": [
+        {
+          "objectRef": "OBJ-SH-SHIFT",
+          "alias": "a",
+          "primary": true
+        }
+      ],
+      "joins": [],
+      "resultColumns": [
+        {
+          "name": "cnt",
+          "label": "数量",
+          "dataType": "Integer",
+          "sourceExpression": "COUNT(a.id)",
+          "aggregateFunction": "COUNT"
+        }
+      ],
+      "version": "1.0",
+      "_cap": "CAP-AGENT"
+    },
+    {
+      "id": "QR-SH-LEADER",
+      "name": "班长负荷",
+      "alias": "LeaderLoad",
+      "objectType": "STATISTICAL_QUERY",
+      "description": "班长负荷",
+      "behaviorRef": "BHV-SH-QUERY-LEADER",
+      "sourceObjects": [
+        {
+          "objectRef": "OBJ-SH-LEADER",
+          "alias": "a",
+          "primary": true
+        }
+      ],
+      "joins": [],
+      "resultColumns": [
+        {
+          "name": "cnt",
+          "label": "数量",
+          "dataType": "Integer",
+          "sourceExpression": "COUNT(a.id)",
+          "aggregateFunction": "COUNT"
+        }
+      ],
+      "version": "1.0",
+      "_cap": "CAP-AGENT"
+    },
+    {
+      "id": "QR-SH-RISK",
+      "name": "风险条分布",
+      "alias": "RiskDist",
+      "objectType": "STATISTICAL_QUERY",
+      "description": "风险条分布",
+      "behaviorRef": "BHV-SH-QUERY-RISK",
+      "sourceObjects": [
+        {
+          "objectRef": "OBJ-SH-RISK",
+          "alias": "a",
+          "primary": true
+        }
+      ],
+      "joins": [],
+      "resultColumns": [
+        {
+          "name": "cnt",
+          "label": "数量",
+          "dataType": "Integer",
+          "sourceExpression": "COUNT(a.id)",
+          "aggregateFunction": "COUNT"
+        }
+      ],
+      "version": "1.0",
+      "_cap": "CAP-AGENT"
+    }
+  ]
+}

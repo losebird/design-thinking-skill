@@ -1,0 +1,272 @@
+{
+  "note": "节点级旁挂信息（能力归属/文档证据），不进入 YAML",
+  "nodes": {
+    "OBJ-ML-CUSTOMER": {
+      "_cap": "CAP-RESERVE"
+    },
+    "OBJ-ML-MEAL": {
+      "_cap": "CAP-RESERVE"
+    },
+    "OBJ-ML-ORDER": {
+      "_cap": "CAP-RESERVE"
+    },
+    "OBJ-ML-PAYMENT": {
+      "_cap": "CAP-RESERVE"
+    },
+    "OBJ-ML-KITCHEN-TICKET": {
+      "_cap": "CAP-KITCHEN"
+    },
+    "OBJ-ML-CABINET": {
+      "_cap": "CAP-CABINET"
+    },
+    "OBJ-ML-CELL": {
+      "_cap": "CAP-CABINET"
+    },
+    "OBJ-ML-PICKUP-CODE": {
+      "_cap": "CAP-PICKUP"
+    },
+    "OBJ-ML-STOCK": {
+      "_cap": "CAP-KITCHEN"
+    },
+    "OBJ-ML-SITE": {
+      "_cap": "CAP-SITE"
+    },
+    "OBJ-ML-OPERATOR": {
+      "_cap": "CAP-SITE"
+    },
+    "OBJ-ML-NOTIFY": {
+      "_cap": "CAP-PICKUP"
+    },
+    "OBJ-ML-EXCEPTION": {
+      "_cap": "CAP-EXCEPTION"
+    },
+    "OBJ-ML-HOLDING-LOG": {
+      "_cap": "CAP-HOLDING"
+    },
+    "OBJ-ML-REFUND": {
+      "_cap": "CAP-EXCEPTION"
+    },
+    "ASSOC-ML-ORDER-CUSTOMER": {
+      "_cap": "CAP-RESERVE"
+    },
+    "ASSOC-ML-ORDER-MEAL": {
+      "_cap": "CAP-RESERVE"
+    },
+    "ASSOC-ML-ORDER-PAYMENT": {
+      "_cap": "CAP-RESERVE"
+    },
+    "ASSOC-ML-ORDER-CELL": {
+      "_cap": "CAP-CABINET"
+    },
+    "ASSOC-ML-ORDER-CODE": {
+      "_cap": "CAP-PICKUP"
+    },
+    "ASSOC-ML-TICKET-ORDER": {
+      "_cap": "CAP-KITCHEN"
+    },
+    "ASSOC-ML-CELL-CABINET": {
+      "_cap": "CAP-CABINET"
+    },
+    "ASSOC-ML-CABINET-SITE": {
+      "_cap": "CAP-SITE"
+    },
+    "ASSOC-ML-STOCK-MEAL": {
+      "_cap": "CAP-KITCHEN"
+    },
+    "ASSOC-ML-STOCK-SITE": {
+      "_cap": "CAP-SITE"
+    },
+    "ASSOC-ML-NOTIFY-ORDER": {
+      "_cap": "CAP-PICKUP"
+    },
+    "ASSOC-ML-EXCEPTION-ORDER": {
+      "_cap": "CAP-EXCEPTION"
+    },
+    "ASSOC-ML-HOLDING-CELL": {
+      "_cap": "CAP-HOLDING"
+    },
+    "ASSOC-ML-REFUND-ORDER": {
+      "_cap": "CAP-EXCEPTION"
+    },
+    "ASSOC-ML-CODE-CELL": {
+      "_cap": "CAP-PICKUP"
+    },
+    "DICT-ML-ORDER-STATUS": {
+      "_cap": "CAP-RESERVE"
+    },
+    "DICT-ML-CELL-STATUS": {
+      "_cap": "CAP-CABINET"
+    },
+    "BHV-ML-PLACE-ORDER": {
+      "_cap": "CAP-RESERVE"
+    },
+    "BHV-ML-PAY-ORDER": {
+      "_cap": "CAP-RESERVE"
+    },
+    "BHV-ML-DISPATCH-KITCHEN": {
+      "_cap": "CAP-KITCHEN"
+    },
+    "BHV-ML-LOAD-CELL": {
+      "_cap": "CAP-CABINET"
+    },
+    "BHV-ML-ISSUE-CODE": {
+      "_cap": "CAP-PICKUP"
+    },
+    "BHV-ML-NOTIFY-READY": {
+      "_cap": "CAP-PICKUP"
+    },
+    "BHV-ML-SCAN-UNLOCK": {
+      "_cap": "CAP-PICKUP"
+    },
+    "BHV-ML-CONFIRM-PICKUP": {
+      "_cap": "CAP-PICKUP"
+    },
+    "BHV-ML-HANDLE-FULL": {
+      "_cap": "CAP-EXCEPTION"
+    },
+    "BHV-ML-HANDLE-UNLOCK-FAIL": {
+      "_cap": "CAP-EXCEPTION"
+    },
+    "BHV-ML-CANCEL-OVERTIME": {
+      "_cap": "CAP-HOLDING"
+    },
+    "BHV-ML-RECORD-HOLDING": {
+      "_cap": "CAP-HOLDING"
+    },
+    "BHV-ML-STOP-MEAL": {
+      "_cap": "CAP-KITCHEN"
+    },
+    "BHV-ML-ASSIGN-SITE": {
+      "_cap": "CAP-SITE"
+    },
+    "BHV-ML-OPEN-REFUND": {
+      "_cap": "CAP-EXCEPTION"
+    },
+    "BHV-ML-QUERY-CUSTOMER": {
+      "_cap": "CAP-AGENT"
+    },
+    "BHV-ML-QUERY-MEAL": {
+      "_cap": "CAP-AGENT"
+    },
+    "BHV-ML-QUERY-ORDER": {
+      "_cap": "CAP-AGENT"
+    },
+    "BHV-ML-QUERY-CABINET": {
+      "_cap": "CAP-AGENT"
+    },
+    "BHV-ML-QUERY-CELL": {
+      "_cap": "CAP-AGENT"
+    },
+    "BHV-ML-QUERY-STOCK": {
+      "_cap": "CAP-AGENT"
+    },
+    "BHV-ML-QUERY-SITE": {
+      "_cap": "CAP-AGENT"
+    },
+    "BHV-ML-QUERY-OPERATOR": {
+      "_cap": "CAP-AGENT"
+    },
+    "BHV-ML-QUERY-EXCEPTION": {
+      "_cap": "CAP-AGENT"
+    },
+    "BHV-ML-QUERY-HOLDING": {
+      "_cap": "CAP-AGENT"
+    },
+    "RULE-ML-SLOT-AVAILABLE": {
+      "_cap": "CAP-CABINET"
+    },
+    "RULE-ML-CODE-MATCH": {
+      "_cap": "CAP-PICKUP"
+    },
+    "RULE-ML-HOLDING-WINDOW": {
+      "_cap": "CAP-HOLDING"
+    },
+    "RULE-ML-PAY-BEFORE-COOK": {
+      "_cap": "CAP-RESERVE"
+    },
+    "RULE-ML-PEAK-STOP": {
+      "_cap": "CAP-EXCEPTION"
+    },
+    "RULE-ML-UNLOCK-RETRY": {
+      "_cap": "CAP-EXCEPTION"
+    },
+    "RULE-ML-MOCK-PAY": {
+      "_cap": "CAP-RESERVE"
+    },
+    "RULE-ML-AGENT-READ-ONLY": {
+      "_cap": "CAP-AGENT"
+    },
+    "RULE-ML-NO-HEAT": {
+      "_cap": "CAP-HOLDING"
+    },
+    "RULE-ML-TEMP-LOG": {
+      "_cap": "CAP-HOLDING"
+    },
+    "SCN-ML-HAPPY-PATH": {
+      "_cap": "CAP-PICKUP"
+    },
+    "SCN-ML-CELL-FULL": {
+      "_cap": "CAP-EXCEPTION"
+    },
+    "SCN-ML-UNLOCK-FAIL": {
+      "_cap": "CAP-EXCEPTION"
+    },
+    "SCN-ML-OVERTIME": {
+      "_cap": "CAP-HOLDING"
+    },
+    "QR-ML-CUSTOMER-FREQ": {
+      "_cap": "CAP-AGENT"
+    },
+    "QR-ML-MEAL-SALES": {
+      "_cap": "CAP-AGENT"
+    },
+    "QR-ML-ORDER-CONV": {
+      "_cap": "CAP-AGENT"
+    },
+    "QR-ML-CABINET-OCC": {
+      "_cap": "CAP-AGENT"
+    },
+    "QR-ML-CELL-STATUS": {
+      "_cap": "CAP-AGENT"
+    },
+    "QR-ML-STOCK-LEFT": {
+      "_cap": "CAP-AGENT"
+    },
+    "QR-ML-SITE-TIME": {
+      "_cap": "CAP-AGENT"
+    },
+    "QR-ML-OPERATOR-LOAD": {
+      "_cap": "CAP-AGENT"
+    },
+    "QR-ML-EXCEPTION-CNT": {
+      "_cap": "CAP-AGENT"
+    },
+    "QR-ML-HOLDING-RATE": {
+      "_cap": "CAP-AGENT"
+    },
+    "EVT-ML-ORDER-PLACED": {
+      "_cap": "CAP-RESERVE"
+    },
+    "EVT-ML-PAID": {
+      "_cap": "CAP-RESERVE"
+    },
+    "EVT-ML-TICKET-DISPATCHED": {
+      "_cap": "CAP-KITCHEN"
+    },
+    "EVT-ML-MEAL-LOADED": {
+      "_cap": "CAP-CABINET"
+    },
+    "EVT-ML-CODE-ISSUED": {
+      "_cap": "CAP-PICKUP"
+    },
+    "EVT-ML-UNLOCKED": {
+      "_cap": "CAP-PICKUP"
+    },
+    "EVT-ML-PICKED-UP": {
+      "_cap": "CAP-PICKUP"
+    },
+    "EVT-ML-FALLBACK-TRIGGERED": {
+      "_cap": "CAP-EXCEPTION"
+    }
+  }
+}

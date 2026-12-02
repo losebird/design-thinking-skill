@@ -1,0 +1,164 @@
+model_type: RULE
+version: '2.0'
+domain: 保温取餐
+rules:
+- id: RULE-ML-SLOT-AVAILABLE
+  name: 格口可入柜
+  ruleType: VALIDATION
+  description: 格口可入柜
+  inputParams:
+  - name: value
+    type: String
+    sourceField: OBJ-ML-CELL.status
+    required: true
+  outputType: Boolean
+  expression: cell.status == EMPTY
+  reusedBy:
+  - BHV-ML-LOAD-CELL
+  - BHV-ML-HANDLE-FULL
+  version: '1.0'
+  executionMode: SYNC
+- id: RULE-ML-CODE-MATCH
+  name: 取餐码匹配
+  ruleType: VALIDATION
+  description: 取餐码匹配
+  inputParams:
+  - name: value
+    type: String
+    sourceField: OBJ-ML-PICKUP-CODE.cellId
+    required: true
+  outputType: Boolean
+  expression: code.cellId == order.cellId
+  reusedBy:
+  - BHV-ML-ISSUE-CODE
+  - BHV-ML-SCAN-UNLOCK
+  - BHV-ML-CONFIRM-PICKUP
+  version: '1.0'
+  executionMode: SYNC
+- id: RULE-ML-HOLDING-WINDOW
+  name: 保温两小时
+  ruleType: VALIDATION
+  description: 保温两小时
+  inputParams:
+  - name: value
+    type: String
+    sourceField: OBJ-ML-CELL.loadedAt
+    required: true
+  outputType: Boolean
+  expression: now - loadedAt <= 2h
+  reusedBy:
+  - BHV-ML-CANCEL-OVERTIME
+  version: '1.0'
+  executionMode: SYNC
+- id: RULE-ML-PAY-BEFORE-COOK
+  name: 支付后才排产
+  ruleType: VALIDATION
+  description: 支付后才排产
+  inputParams:
+  - name: value
+    type: String
+    sourceField: OBJ-ML-ORDER.status
+    required: true
+  outputType: Boolean
+  expression: order.status == PAID
+  reusedBy:
+  - BHV-ML-PAY-ORDER
+  - BHV-ML-DISPATCH-KITCHEN
+  version: '1.0'
+  executionMode: SYNC
+- id: RULE-ML-PEAK-STOP
+  name: 高峰满柜停单
+  ruleType: RISK
+  description: 高峰满柜停单
+  inputParams:
+  - name: value
+    type: String
+    sourceField: OBJ-ML-CELL.status
+    required: true
+  outputType: Boolean
+  expression: emptyCells == 0
+  reusedBy:
+  - BHV-ML-HANDLE-FULL
+  version: '1.0'
+  executionMode: SYNC
+- id: RULE-ML-UNLOCK-RETRY
+  name: 开锁失败次数
+  ruleType: VALIDATION
+  description: 开锁失败次数
+  inputParams:
+  - name: value
+    type: String
+    sourceField: OBJ-ML-PICKUP-CODE.code
+    required: true
+  outputType: Boolean
+  expression: unlockAttempts < 3
+  reusedBy:
+  - BHV-ML-SCAN-UNLOCK
+  - BHV-ML-HANDLE-UNLOCK-FAIL
+  version: '1.0'
+  executionMode: SYNC
+- id: RULE-ML-MOCK-PAY
+  name: V1 mock 支付
+  ruleType: VALIDATION
+  description: V1 mock 支付
+  inputParams:
+  - name: value
+    type: String
+    sourceField: OBJ-ML-PAYMENT.mocked
+    required: true
+  outputType: Boolean
+  expression: payment.mocked == true
+  reusedBy:
+  - BHV-ML-PLACE-ORDER
+  - BHV-ML-PAY-ORDER
+  - BHV-ML-OPEN-REFUND
+  version: '1.0'
+  executionMode: SYNC
+- id: RULE-ML-AGENT-READ-ONLY
+  name: Agent 只读
+  ruleType: VALIDATION
+  description: Agent 只读
+  inputParams:
+  - name: value
+    type: String
+    sourceField: OBJ-ML-ORDER.id
+    required: true
+  outputType: Boolean
+  expression: writeRequiresConfirm
+  reusedBy:
+  - BHV-ML-NOTIFY-READY
+  - BHV-ML-ASSIGN-SITE
+  version: '1.0'
+  executionMode: SYNC
+- id: RULE-ML-NO-HEAT
+  name: 不做现场加热
+  ruleType: VALIDATION
+  description: 不做现场加热
+  inputParams:
+  - name: value
+    type: String
+    sourceField: OBJ-ML-MEAL.onSale
+    required: true
+  outputType: Boolean
+  expression: heatingEnabled == false
+  reusedBy:
+  - BHV-ML-RECORD-HOLDING
+  - BHV-ML-STOP-MEAL
+  version: '1.0'
+  executionMode: SYNC
+- id: RULE-ML-TEMP-LOG
+  name: 温控记录必填
+  ruleType: VALIDATION
+  description: 温控记录必填
+  inputParams:
+  - name: value
+    type: String
+    sourceField: OBJ-ML-HOLDING-LOG.tempC
+    required: true
+  outputType: Boolean
+  expression: holding.tempC != null
+  reusedBy:
+  - BHV-ML-LOAD-CELL
+  - BHV-ML-RECORD-HOLDING
+  version: '1.0'
+  executionMode: SYNC

@@ -18,7 +18,7 @@ css, js = (src / "_base.css").read_text("utf-8"), (src / "_base.js").read_text("
 REG = json.loads((ROOT / "tools.json").read_text("utf-8"))
 TOOLS, PHASES = REG["tools"], REG["phases"]
 GATES = REG.get("gates") or {}
-reg_js = json.dumps({"phases": PHASES, "tools": [{k: t[k] for k in ("phase", "name", "file", "tpl", "path", "check", "core", "desc", "when", "method")} for t in TOOLS]}, ensure_ascii=False, separators=(",", ":"))
+reg_js = json.dumps({"phases": PHASES, "deliveryStages": REG.get("deliveryStages") or [], "tools": [{k: t[k] for k in ("phase", "name", "file", "tpl", "path", "check", "core", "desc", "when", "method")} for t in TOOLS]}, ensure_ascii=False, separators=(",", ":"))
 assert "/*DT_TOOLS*/null" in js, "_base.js 缺少 /*DT_TOOLS*/null 占位"
 js = js.replace("/*DT_TOOLS*/null", reg_js.replace("</", "<\\/"), 1)
 
@@ -31,7 +31,7 @@ for t in TOOLS:
     if not t.get("check") or not t.get("path"): problems.append(f"{t['file']}: 缺少 check / path")
 dup = {t["file"] for t in TOOLS if [x["file"] for x in TOOLS].count(t["file"]) > 1}
 if dup: problems.append(f"文件名重复：{', '.join(sorted(dup))}")
-orphan = names - {t["tpl"] for t in TOOLS} - {"overview", "dashboard"}
+orphan = names - {t["tpl"] for t in TOOLS} - {"overview", "dashboard", "field-check"}
 if orphan: problems.append(f"模板未登记到 tools.json：{', '.join(sorted(orphan))}")
 problems.extend(registry_problems())
 if problems:
@@ -77,7 +77,8 @@ for f in sorted(src.glob("*.html")):
 N = len(TOOLS)
 PN = {"empathize": "共情", "define": "定义", "ideate": "构思", "prototype": "原型", "test": "测试", "reflect": "反思"}
 rows = ["| 全程 | 项目仪表盘（入口） | dashboard / dashboard.html | 整个项目 | SKILL.md |",
-        "| 全程 | 项目总览 + 工具速查 | overview / overview.html | 整个项目 | 本文件 |"]
+        "| 全程 | 项目总览 + 工具速查 | overview / overview.html | 整个项目 | 本文件 |",
+        "| 全程 | 现场核对 | field-check / field-check.html | 未知 / 待确认 / 未跑 / 阻塞 | SKILL.md |"]
 rows += [f"| {PN[t['phase']]} | {t['name']} | {t['tpl']} / {t['file']} | {'、'.join('`' + p + '`' for p in t['path'])} | {t.get('method', '')} |" for t in TOOLS]
 idx = ROOT / "references" / "tools-index.md"
 s = idx.read_text("utf-8")
@@ -152,7 +153,7 @@ for p in PHASES:
             mds.append(md)
     method_s = "、".join("`delivery.md`" if m == "delivery.md" else "`references/%s`" % m for m in mds)
     core_lines.append("| %s | %s | %s | %s |" % (n, core_s, opt_s, method_s))
-core_lines.append("| 开工（用户确认后） | docs + FastAPI/Vite 空壳（含产品内 Agent） | — | `references/handoff.md` |")
+core_lines.append("| 开工（用户确认后） | docs（含 tasks / eval-contract / runbook）+ FastAPI/Vite 空壳 | — | `references/handoff.md` |")
 replace_block("SKILL.md", "<!-- gates:cores:start -->", "<!-- gates:cores:end -->", "\n".join(core_lines))
 
 file_to_tool = {t["file"]: t for t in TOOLS}
@@ -171,12 +172,21 @@ for spec in GATES.get("enter") or []:
 replace_block("references/delivery.md", "<!-- gates:enter-delivery:start -->", "<!-- gates:enter-delivery:end -->", "\n".join(dx_lines))
 
 warn_brief = "、".join(short_name(t["name"]) for t in delivery_core_tools())
-policy = "开工阻断条件不变（画像、PoV、选中点子、盒子）。下列为空时写入开工包缺口，不阻断：%s。" % warn_brief
+policy = (
+    "开工阻断：画像、PoV、选中点子、盒子。"
+    "`meta.entry=enterprise` 时另阻断空的切片表与现场调查表（行可全是未知）。"
+    "糊需求与未选入口：下列为空只警告、不阻断：%s。" % warn_brief
+)
 replace_block("references/delivery.md", "<!-- gates:handoff-policy:start -->", "<!-- gates:handoff-policy:end -->", policy)
 
 ho_lines = ["阻断缺口（缺任一则不生成）：", ""]
 for spec in GATES.get("handoffBlock") or []:
     ho_lines.append("- " + spec["md"])
+ent = GATES.get("handoffBlockEnterprise") or []
+if ent:
+    ho_lines += ["", "企业入口额外阻断（`meta.entry=enterprise`；行可全是未知，但表不能空）：", ""]
+    for spec in ent:
+        ho_lines.append("- " + spec["md"])
 ho_lines += ["", "降级提醒（仍生成，写入文档）：", ""]
 for spec in handoff_warn_specs():
     ho_lines.append("- " + spec["md"])

@@ -1,0 +1,308 @@
+model_type: BEHAVIOR
+version: '1.0'
+domain: 班组交接
+behaviors:
+- id: BHV-SH-ADD-ITEM
+  name: 新增未完项
+  alias: AddItem
+  ownerEntity: OBJ-SH-OPEN-ITEM
+  behaviorType: COMMAND
+  triggerType: USER_ACTION
+  operationSteps: 班长写入机台、工单、风险三条，生成未完项挂到本班交接单。
+  preconditions:
+  - 前置条件已满足
+  postconditions:
+  - 状态已按规则推进
+  appliedRules:
+  - RULE-SH-THREE-FIELDS
+  - RULE-SH-ONE-SCREEN
+  producedEvents:
+  - EVT-SH-ITEM-ADDED
+- id: BHV-SH-EDIT-ITEM
+  name: 改未完项
+  alias: EditItem
+  ownerEntity: OBJ-SH-OPEN-ITEM
+  behaviorType: COMMAND
+  triggerType: USER_ACTION
+  operationSteps: 班中补全字段，不把清单写成产量长表。
+  preconditions:
+  - 前置条件已满足
+  postconditions:
+  - 状态已按规则推进
+  appliedRules:
+  - RULE-SH-THREE-FIELDS
+  - RULE-SH-ONE-SCREEN
+  producedEvents: []
+- id: BHV-SH-ATTACH-RISK
+  name: 补风险条
+  alias: AttachRisk
+  ownerEntity: OBJ-SH-RISK
+  behaviorType: COMMAND
+  triggerType: USER_ACTION
+  operationSteps: 把刀具位置或安全事项写进风险条，可来自点检异常。
+  preconditions:
+  - 前置条件已满足
+  postconditions:
+  - 状态已按规则推进
+  appliedRules:
+  - RULE-SH-CHECK-IN-RISK
+  producedEvents: []
+- id: BHV-SH-OPEN-HAND
+  name: 打开本班交接
+  alias: OpenHand
+  ownerEntity: OBJ-SH-HANDOVER
+  behaviorType: COMMAND
+  triggerType: USER_ACTION
+  operationSteps: 接班班长打开本班未完列表，当面看三条。
+  preconditions:
+  - 前置条件已满足
+  postconditions:
+  - 状态已按规则推进
+  appliedRules:
+  - RULE-SH-SITE-FACE
+  producedEvents:
+  - EVT-SH-HAND-OPENED
+- id: BHV-SH-ACK-HAND
+  name: 点收到
+  alias: AckHand
+  ownerEntity: OBJ-SH-ACK
+  behaviorType: COMMAND
+  triggerType: USER_ACTION
+  operationSteps: 接班人点收到，交接单标已收到。Agent 不得代点。
+  preconditions:
+  - 前置条件已满足
+  postconditions:
+  - 状态已按规则推进
+  appliedRules:
+  - RULE-SH-ACK-REQUIRED
+  - RULE-SH-AGENT-RO
+  producedEvents:
+  - EVT-SH-ACKED
+- id: BHV-SH-MARK-UNFINISHED
+  name: 记为未交
+  alias: MarkUnfinished
+  ownerEntity: OBJ-SH-HANDOVER
+  behaviorType: COMMAND
+  triggerType: USER_ACTION
+  operationSteps: 离厂前未点收到则记未交，允许电话但不算完成。
+  preconditions:
+  - 前置条件已满足
+  postconditions:
+  - 状态已按规则推进
+  appliedRules:
+  - RULE-SH-ACK-REQUIRED
+  - RULE-SH-CALL-NOT-DONE
+  producedEvents:
+  - EVT-SH-UNFINISHED
+- id: BHV-SH-PROXY-WRITE
+  name: 班长代记
+  alias: ProxyWrite
+  ownerEntity: OBJ-SH-NOTE
+  behaviorType: COMMAND
+  triggerType: USER_ACTION
+  operationSteps: 不打字的人由班长代写未完项，仍算本班记录。
+  preconditions:
+  - 前置条件已满足
+  postconditions:
+  - 状态已按规则推进
+  appliedRules:
+  - RULE-SH-PROXY-OK
+  - RULE-SH-THREE-FIELDS
+  producedEvents:
+  - EVT-SH-PROXY-WRITTEN
+- id: BHV-SH-LOG-CALL
+  name: 记下来电
+  alias: LogCall
+  ownerEntity: OBJ-SH-CALL
+  behaviorType: COMMAND
+  triggerType: USER_ACTION
+  operationSteps: 下班后来电问刀或问单，记到来电，不算交接完成。
+  preconditions:
+  - 前置条件已满足
+  postconditions:
+  - 状态已按规则推进
+  appliedRules:
+  - RULE-SH-CALL-NOT-DONE
+  producedEvents:
+  - EVT-SH-CALLED
+- id: BHV-SH-LOG-DOWN
+  name: 记下停机
+  alias: LogDown
+  ownerEntity: OBJ-SH-DOWNTIME
+  behaviorType: COMMAND
+  triggerType: USER_ACTION
+  operationSteps: 因交接丢失导致停机，记下机台与分钟。
+  preconditions:
+  - 前置条件已满足
+  postconditions:
+  - 状态已按规则推进
+  appliedRules:
+  - RULE-SH-CALL-NOT-DONE
+  producedEvents:
+  - EVT-SH-DOWN
+- id: BHV-SH-MERGE-CHECK
+  name: 点检并入风险
+  alias: MergeCheck
+  ownerEntity: OBJ-SH-CHECKLIST
+  behaviorType: COMMAND
+  triggerType: USER_ACTION
+  operationSteps: 点检异常并进风险条，不另做点检系统。
+  preconditions:
+  - 前置条件已满足
+  postconditions:
+  - 状态已按规则推进
+  appliedRules:
+  - RULE-SH-CHECK-IN-RISK
+  producedEvents: []
+- id: BHV-SH-ASSIGN-LEADER
+  name: 指定班长
+  alias: AssignLeader
+  ownerEntity: OBJ-SH-LEADER
+  behaviorType: COMMAND
+  triggerType: USER_ACTION
+  operationSteps: 把班长登记到班次，交接责任人是两班班长。
+  preconditions:
+  - 前置条件已满足
+  postconditions:
+  - 状态已按规则推进
+  appliedRules:
+  - RULE-SH-SITE-FACE
+  producedEvents: []
+- id: BHV-SH-OPEN-SHIFT
+  name: 开班
+  alias: OpenShift
+  ownerEntity: OBJ-SH-SHIFT
+  behaviorType: COMMAND
+  triggerType: USER_ACTION
+  operationSteps: 白班或夜班开始，生成空交接单。
+  preconditions:
+  - 前置条件已满足
+  postconditions:
+  - 状态已按规则推进
+  appliedRules:
+  - RULE-SH-SITE-FACE
+  producedEvents: []
+- id: BHV-SH-CLOSE-SHIFT
+  name: 关班
+  alias: CloseShift
+  ownerEntity: OBJ-SH-SHIFT
+  behaviorType: COMMAND
+  triggerType: USER_ACTION
+  operationSteps: 已收到才能关班出门。未收到走未交路径。
+  preconditions:
+  - 前置条件已满足
+  postconditions:
+  - 状态已按规则推进
+  appliedRules:
+  - RULE-SH-CLOSE-NEEDS-ACK
+  - RULE-SH-ACK-REQUIRED
+  producedEvents:
+  - EVT-SH-SHIFT-CLOSED
+- id: BHV-SH-REJECT-MES
+  name: 拒绝写 MES
+  alias: RejectMes
+  ownerEntity: OBJ-SH-WORK-ORDER
+  behaviorType: COMMAND
+  triggerType: USER_ACTION
+  operationSteps: V1 工单号手工写，mocked=true，不调用 MES。
+  preconditions:
+  - 前置条件已满足
+  postconditions:
+  - 状态已按规则推进
+  appliedRules:
+  - RULE-SH-NO-MES
+  producedEvents: []
+- id: BHV-SH-ALLOW-CALL
+  name: 允许电话但不算完成
+  alias: AllowCall
+  ownerEntity: OBJ-SH-CALL
+  behaviorType: COMMAND
+  triggerType: USER_ACTION
+  operationSteps: 未交时允许打电话，来电不把交接改成已收到。
+  preconditions:
+  - 前置条件已满足
+  postconditions:
+  - 状态已按规则推进
+  appliedRules:
+  - RULE-SH-CALL-NOT-DONE
+  producedEvents: []
+- id: BHV-SH-QUERY-ITEM
+  name: 看本班未完
+  alias: QueryItem
+  ownerEntity: OBJ-SH-OPEN-ITEM
+  behaviorType: QUERY
+  triggerType: USER_ACTION
+  operationSteps: 读取当前聚合与关联对象，按筛选条件汇总后返回报表行，不改写任何状态。
+  queryReportRef: QR-SH-ITEM
+- id: BHV-SH-QUERY-HAND
+  name: 看交接完成
+  alias: QueryHand
+  ownerEntity: OBJ-SH-HANDOVER
+  behaviorType: QUERY
+  triggerType: USER_ACTION
+  operationSteps: 读取当前聚合与关联对象，按筛选条件汇总后返回报表行，不改写任何状态。
+  queryReportRef: QR-SH-HAND
+- id: BHV-SH-QUERY-ACK
+  name: 看收到比例
+  alias: QueryAck
+  ownerEntity: OBJ-SH-ACK
+  behaviorType: QUERY
+  triggerType: USER_ACTION
+  operationSteps: 读取当前聚合与关联对象，按筛选条件汇总后返回报表行，不改写任何状态。
+  queryReportRef: QR-SH-ACK
+- id: BHV-SH-QUERY-CALL
+  name: 看来电次数
+  alias: QueryCall
+  ownerEntity: OBJ-SH-CALL
+  behaviorType: QUERY
+  triggerType: USER_ACTION
+  operationSteps: 读取当前聚合与关联对象，按筛选条件汇总后返回报表行，不改写任何状态。
+  queryReportRef: QR-SH-CALL
+- id: BHV-SH-QUERY-DOWN
+  name: 看停机次数
+  alias: QueryDown
+  ownerEntity: OBJ-SH-DOWNTIME
+  behaviorType: QUERY
+  triggerType: USER_ACTION
+  operationSteps: 读取当前聚合与关联对象，按筛选条件汇总后返回报表行，不改写任何状态。
+  queryReportRef: QR-SH-DOWN
+- id: BHV-SH-QUERY-MACHINE
+  name: 看机台未完
+  alias: QueryMachine
+  ownerEntity: OBJ-SH-MACHINE
+  behaviorType: QUERY
+  triggerType: USER_ACTION
+  operationSteps: 读取当前聚合与关联对象，按筛选条件汇总后返回报表行，不改写任何状态。
+  queryReportRef: QR-SH-MACHINE
+- id: BHV-SH-QUERY-WO
+  name: 看工单未完
+  alias: QueryWo
+  ownerEntity: OBJ-SH-WORK-ORDER
+  behaviorType: QUERY
+  triggerType: USER_ACTION
+  operationSteps: 读取当前聚合与关联对象，按筛选条件汇总后返回报表行，不改写任何状态。
+  queryReportRef: QR-SH-WO
+- id: BHV-SH-QUERY-SHIFT
+  name: 看班次交接时长
+  alias: QueryShift
+  ownerEntity: OBJ-SH-SHIFT
+  behaviorType: QUERY
+  triggerType: USER_ACTION
+  operationSteps: 读取当前聚合与关联对象，按筛选条件汇总后返回报表行，不改写任何状态。
+  queryReportRef: QR-SH-SHIFT
+- id: BHV-SH-QUERY-LEADER
+  name: 看班长负荷
+  alias: QueryLeader
+  ownerEntity: OBJ-SH-LEADER
+  behaviorType: QUERY
+  triggerType: USER_ACTION
+  operationSteps: 读取当前聚合与关联对象，按筛选条件汇总后返回报表行，不改写任何状态。
+  queryReportRef: QR-SH-LEADER
+- id: BHV-SH-QUERY-RISK
+  name: 看风险条分布
+  alias: QueryRisk
+  ownerEntity: OBJ-SH-RISK
+  behaviorType: QUERY
+  triggerType: USER_ACTION
+  operationSteps: 读取当前聚合与关联对象，按筛选条件汇总后返回报表行，不改写任何状态。
+  queryReportRef: QR-SH-RISK

@@ -45,7 +45,7 @@ def has_data(tool, d):
 
 
 # 专用模板来自 tools.json（有数据才出页）；通用模板（board/table/radial）见 generic_jobs
-PAGES = [("overview.html", "overview", lambda d: True)] + [
+PAGES = [("overview.html", "overview", lambda d: True), ("field-check.html", "field-check", lambda d: True)] + [
     (t["file"], t["tpl"], (lambda t: lambda d: has_data(t, d))(t)) for t in REG["tools"] if t["tpl"] not in GENERIC.values()
 ] + [("dashboard.html", "dashboard", lambda d: True)]
 
@@ -178,8 +178,8 @@ def render_all(data, outdir):
     return [render(tpl, data, outdir / f, target, rev, pages) for tpl, f, target in jobs]
 
 
-def report(data):
-    E, W = check(data)
+def report(data, root=None):
+    E, W = check(data, root=root)
     for x in E: print("❌", x)
     for x in W: print("⚠️ ", x)
     if E or W:
@@ -198,8 +198,8 @@ def selftest():
                 fails.append("missing registered empty page " + f)
         if "persona.html" in names:
             fails.append("dedicated persona.html should stay gated")
-        if "overview.html" not in names or "dashboard.html" not in names:
-            fails.append("overview/dashboard missing")
+        if "overview.html" not in names or "dashboard.html" not in names or "field-check.html" not in names:
+            fails.append("overview/dashboard/field-check missing")
         wf = (out / "table-workflows.html").read_text("utf-8")
         if "不要把方案写成现状" not in wf:
             fails.append("empty workflows page missing preset intro")
@@ -243,8 +243,9 @@ def main(a):
         g, _, k = a[1].partition(".")
         print(json.dumps(load_presets()[g][k], ensure_ascii=False, indent=1)); return
     if a[0] == "--all":
-        data = json.loads(pathlib.Path(a[1]).read_text("utf-8"))
-        report(data)
+        src = pathlib.Path(a[1])
+        data = json.loads(src.read_text("utf-8"))
+        report(data, root=src.parent)
         for p in render_all(data, a[2]):
             print("已生成", p)
         return
@@ -253,8 +254,9 @@ def main(a):
         i = a.index("--target"); target = a[i + 1]; a = a[:i] + a[i + 2:]
     if len(a) != 3:
         sys.exit(__doc__)
-    data = json.loads(pathlib.Path(a[1]).read_text("utf-8"))
-    report(data)
+    src = pathlib.Path(a[1])
+    data = json.loads(src.read_text("utf-8"))
+    report(data, root=src.parent)
     print("已生成", render(a[0], data, a[2], target))
 
 

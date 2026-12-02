@@ -1,0 +1,65 @@
+{
+  "generatedAt": "2026-12-02 02:05:12",
+  "summary": {
+    "score": 92,
+    "errors": 0,
+    "warnings": 4,
+    "counts": {
+      "aggregates": 15,
+      "aggregate_associations": 16,
+      "data_dictionaries": 2,
+      "behaviors": 25,
+      "rules": 10,
+      "events": 8,
+      "event_scenarios": 4,
+      "query_reports": 10
+    },
+    "evidenceNodes": 0,
+    "capabilities": {
+      "total": 8,
+      "covered": 7
+    }
+  },
+  "items": [
+    {
+      "level": "warn",
+      "code": "COV_OBJ_NO_BEHAVIOR",
+      "message": "对象 OBJ-SH-WORKER（Worker）没有任何行为",
+      "where": "",
+      "ptr": "",
+      "refs": []
+    },
+    {
+      "level": "warn",
+      "code": "COV_OBJ_NO_BEHAVIOR",
+      "message": "对象 OBJ-SH-SITE（Site）没有任何行为",
+      "where": "",
+      "ptr": "",
+      "refs": []
+    },
+    {
+      "level": "warn",
+      "code": "COV_OBJ_NO_BEHAVIOR",
+      "message": "对象 OBJ-SH-SUPERVISOR（Supervisor）没有任何行为",
+      "where": "",
+      "ptr": "",
+      "refs": []
+    },
+    {
+      "level": "warn",
+      "code": "COV_CAP",
+      "message": "能力 CAP-QUERY（查询本班）没有绑定任何模型节点",
+      "where": "",
+      "ptr": "",
+      "refs": []
+    },
+    {
+      "level": "info",
+      "code": "EVIDENCE",
+      "message": "0/90 个节点带文档证据锚点",
+      "where": "",
+      "ptr": "",
+      "refs": []
+    }
+  ]
+}

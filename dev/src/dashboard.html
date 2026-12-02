@@ -8,6 +8,31 @@
 
 /* 进度条 */
 .db-progress{margin:12px 0 0;display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
+.db-dlabel{font-size:11.5px;color:var(--muted);margin:10px 0 4px}
+.db-dprog{display:grid;grid-template-columns:repeat(8,1fr);gap:4px;align-items:start}
+.db-ds{position:relative;display:flex;flex-direction:column;border-radius:8px;padding:6px 8px 7px;border:2px solid transparent;cursor:pointer;background:var(--soft);text-align:left;min-height:0;height:auto}
+.db-ds.cur{border-color:var(--c);background:var(--bg);box-shadow:inset 3px 0 0 var(--c),0 0 0 1px var(--c)}
+.db-ds-name{font-size:11.5px;font-weight:650;color:var(--c)}
+.db-ds-bar{display:block;height:3px;width:100%;border-radius:2px;background:var(--border);margin:4px 0 2px;overflow:hidden;flex:none}
+.db-ds-bar .fill{display:block;height:3px;border-radius:2px;background:var(--c)}
+.db-ds-cnt{font-size:10.5px;color:var(--muted)}
+.dstage{margin:10px 0 0;padding:10px 12px;border:1px solid var(--c,var(--border));border-radius:10px;background:var(--soft)}
+.dstage .ds-hd{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:baseline;margin-bottom:4px}
+.dstage .ds-hd b{font-size:13.5px;color:var(--c)}
+.dstage .ds-ask{font-size:12.5px;color:var(--muted);margin:0 0 8px}
+.dstage .ds-files{display:flex;flex-wrap:wrap;gap:6px}
+.dstage .ds-files a{font-size:12.5px;color:var(--c);border:1px solid var(--c);border-radius:8px;padding:3px 10px;text-decoration:none}
+.dstage .ds-files a:hover{background:var(--bg)}
+.dstage .ds-all{margin-left:auto;font-size:12.5px;color:var(--muted);border:0;background:transparent;min-height:26px;padding:0 4px}
+.dstage .ds-gaps{font-size:12.5px;color:var(--muted);margin:8px 0 0}
+.dstage .ds-gaps a{color:var(--c)}
+.db-chip{font-size:12px;padding:2px 8px;border-radius:999px;border:1px solid var(--border);background:var(--bg);cursor:pointer;min-height:26px}
+a.db-chip{text-decoration:none;color:inherit;display:inline-flex;align-items:center}
+a.db-chip.ont{background:var(--teal);border-color:var(--teal);color:#fff;font-weight:650}
+a.db-chip.ont:hover{filter:brightness(1.08)}
+.db-field{border:1px solid var(--orange);border-radius:12px;padding:12px 14px;margin-bottom:16px;background:var(--orange-s)}
+.db-field h3{margin:0 0 6px;font-size:14px;color:var(--orange)}
+.db-field p{margin:0 0 8px;font-size:13px;line-height:1.5}
 .db-handoff{border:2px solid var(--green);border-radius:12px;padding:14px 16px;margin-bottom:16px;background:var(--green-s)}
 .db-handoff h3{margin:0 0 8px;font-size:15px;color:var(--green)}
 .db-handoff p{margin:0 0 8px;font-size:13.5px;line-height:1.55}
@@ -81,6 +106,7 @@
 @media(max-width:720px){
   .db-hero{grid-template-columns:1fr}.db-hero-actions{align-items:flex-start}
   .db-stats{grid-template-columns:1fr 1fr}.db-progress{grid-template-columns:repeat(3,1fr)}
+  .db-dprog{grid-template-columns:repeat(4,1fr)}
   .db-next-item{grid-template-columns:28px 1fr;gap:6px}.db-next-actions{grid-column:1/-1}
 }
 </style>
@@ -201,6 +227,8 @@ const PV={
   s=>{const r=rowsOf(s.tables&&s.tables.handover);if(!r.length)return '未填写';const pass=r.filter(x=>x.status==='通过').length;return `${r.length} 条移交${pass?` · 通过 ${pass}`:''}`},
  'board-improvement.html':
   s=>{const b=s.boards&&s.boards.improvement;if(!b)return '未填写';const n=Object.values(b.cards||{}).flat().length;return n?`${n} 张卡片`:'未填写'},
+ 'table-confirmations.html':
+  s=>{const r=rowsOf(s.tables&&s.tables.confirmations);return r.length?`${r.length} 条确认`:'未填写'},
 };
 // [阶段, 中文名, 文件, 有数据?, 重要(1核心/2补充), 预览函数, 数据路径, method]
 const TOOLS=DT.TOOLS.map(t=>[t.phase,t.name,t.file,s=>DT.hasData(t,s),t.core,PV[t.file]||(s=>DT.hasData(t,s)?'已填写':'未填写'),t.path.join(', '),t.method]);
@@ -228,7 +256,7 @@ function genPrompt(tool){
   return `请用设计思维 Skill 为当前项目生成「${tool[1]}」。\n项目：${pname}\n输出文件：${tool[2]}\n\n请根据项目背景生成完整数据，并输出 project.json 更新片段。`;
 }
 
-let aiOpen=false;
+let aiOpen=false,dFocus=null;
 
 function render(){
   const app=document.getElementById('app');app.innerHTML='';
@@ -239,16 +267,38 @@ function render(){
   const hl=h('div');
   const pname=s.meta&&(s.meta.name||s.meta.project)||'未命名项目';
   hl.appendChild(h('div',{class:'db-hero-title'},esc(pname)+'<small>'+esc(s.meta&&s.meta.challenge||'点击「编辑」填写设计挑战')+'</small>'));
-  // 进度条
+  const chips=h('div',{style:'display:flex;flex-wrap:wrap;gap:6px;margin-top:8px'});
+  const entryBtn=h('button',{class:'db-chip',title:'点击切换：糊需求 / 企业梳理'},DT.entryLabel(s));
+  entryBtn.onclick=()=>{DT.cycleEntry(s);render()};
+  chips.appendChild(entryBtn);
+  const curD=DT.currentDeliveryStage(s);
+  chips.appendChild(h('span',{class:'db-chip',style:'cursor:default'},'交付第 '+(curD.i||'?')+' 阶段 · '+(curD.n||'')));
+  const ontHref=DT.ontologyHref(s);
+  chips.appendChild(ontHref
+    ? h('a',{class:'db-chip ont',href:ontHref,title:'打开本体图谱（可选，不是第九阶段）'},'本体 · '+DT.ontologyLabel(s)+' →')
+    : h('span',{class:'db-chip',style:'cursor:default',title:'本技能内置，可选；不是第九阶段'},'本体 · '+DT.ontologyLabel(s)));
+  hl.appendChild(chips);
   const prog=h('div',{class:'db-progress'});
   PH.forEach(p=>{
     const ts=DT.coreTools().filter(t=>t.phase===p.k);
     const done=ts.filter(t=>DT.hasData(t,s)).length;
-    const pd=h('div',{class:'db-ph'+(s.meta.phase===p.k?' cur':''),style:'--c:'+p.c,title:'本阶段核心工具'});
+    const pd=h('div',{class:'db-ph'+(s.meta.phase===p.k?' cur':''),style:'--c:'+p.c,title:'设计思维阶段核心工具'});
     pd.innerHTML=`<div class="db-ph-name">${p.n}</div><div class="db-ph-bar"><i style="width:${ts.length?done/ts.length*100:0}%"></i></div><div class="db-ph-cnt">${done}/${ts.length} 核心</div>`;
     prog.appendChild(pd);
   });
   hl.appendChild(prog);
+  hl.appendChild(h('div',{class:'db-dlabel'},'FDE 八阶段（单击：设为当前，并只看该阶段画布）'));
+  const dprog=h('div',{class:'db-dprog'});
+  DT.deliveryStageStats(s).forEach(st0=>{
+    const cur=DT.inferDeliveryStage(s)===st0.k;
+    const pct=st0.total?st0.done/st0.total*100:0;
+    const pd=h('button',{class:'db-ds'+(cur?' cur':''),style:'--c:'+st0.c,'aria-pressed':cur?'true':'false',title:st0.ask||st0.n});
+    pd.innerHTML=`<div class="db-ds-name">${st0.i} ${esc(st0.n)}</div><div class="db-ds-bar"><div class="fill" style="width:${pct}%"></div></div><div class="db-ds-cnt">${cur?'当前 · ':''}${st0.done}/${st0.total}</div>`;
+    pd.onclick=()=>{s.meta.deliveryStage=st0.k;dFocus=st0.k;save();render();DT.toast('第 '+st0.i+' 阶段 · '+st0.n+'：只看本阶段画布')};
+    dprog.appendChild(pd);
+  });
+  hl.appendChild(dprog);
+  hl.appendChild(DT.deliveryStagePanel(s, dFocus||DT.inferDeliveryStage(s), dFocus?()=>{dFocus=null;render()}:null));
   hero.appendChild(hl);
   const hr=h('div',{class:'db-hero-actions'});
   const editBtn=h('button',{},'编辑项目信息');
@@ -257,6 +307,9 @@ function render(){
   const impBtn=h('button',{},'导入 JSON');
   impBtn.onclick=()=>DT.openImport();
   hr.appendChild(impBtn);
+  const fcBtn=h('button',{class:'primary'},'现场核对');
+  fcBtn.onclick=()=>window.open('field-check.html','_self');
+  hr.appendChild(fcBtn);
   hero.appendChild(hr);
   app.appendChild(hero);
 
@@ -270,7 +323,8 @@ function render(){
   const checked=vcLoad();
   const pendV=vl.filter(x=>!checked.includes(x.t)).length;
   const stat=h('div',{class:'db-stats'});
-  [[doneT+' / '+totalT,'工具已填写','var(--blue)'],[cs.coreDone+' / '+cs.cores,'核心 · 设计 '+cs.designDone+'/'+cs.design+' · 交付 '+cs.deliveryDone+'/'+cs.delivery,'var(--green)'],[pendV,'待验证项','var(--orange)'],[(PH.find(p=>p.k===s.meta.phase)||PH[0]).n,'当前阶段','var(--purple)']].forEach(([v,l,c])=>{
+  const fcN=DT.fieldCheckItems(s).filter(x=>x.sev!=='info').length;
+  [[doneT+' / '+totalT,'工具已填写','var(--blue)'],[cs.coreDone+' / '+cs.cores,'核心 · 设计 '+cs.designDone+'/'+cs.design+' · 交付 '+cs.deliveryDone+'/'+cs.delivery,'var(--green)'],[fcN,'现场缺口','var(--orange)'],['第 '+(curD.i||'?')+' 段 · '+(curD.n||''),'当前交付阶段','var(--purple)']].forEach(([v,l,c])=>{
     const cell=h('div',{class:'db-stat'});
     cell.appendChild(h('div',{class:'v',style:'color:'+c},String(v)));
     cell.appendChild(h('div',{class:'l'},l));
@@ -315,6 +369,16 @@ function render(){
   nb.appendChild(ni);
   app.appendChild(nb);
 
+  const gaps=DT.fieldCheckItems(s);
+  const gapN=gaps.filter(x=>x.sev!=='info').length;
+  const gf=h('div',{class:'db-field'});
+  gf.appendChild(h('h3',{},'📋 现场核对 · '+(gapN?gapN+' 条要问/要补':'暂无硬缺口')));
+  gf.appendChild(h('p',{},gapN?'未知、待确认、未跑、阻塞收在这一页，带去问客户。':'交付表已填且没有未知/待确认/未跑。确认日志和候选工作流仍可能需要人点头。'));
+  const ga=h('div',{class:'db-handoff-actions'});
+  ga.appendChild(h('a',{href:'field-check.html',style:'font-size:13px;color:var(--blue);border:1px solid var(--blue);border-radius:8px;padding:4px 10px;text-decoration:none'},'打开现场核对 →'));
+  gf.appendChild(ga);
+  app.appendChild(gf);
+
   // ── 开工包 ──
   const ho=s.handoff||{};
   const hb=h('div',{class:'db-handoff'});
@@ -339,13 +403,17 @@ function render(){
   app.appendChild(hb);
 
   // ── 各阶段工具卡片 ──
-  app.appendChild(h('h3',{class:'sec'},'所有工具'));
+  const foc=DT.deliveryFocus(s, dFocus||DT.inferDeliveryStage(s));
+  app.appendChild(h('h3',{class:'sec'},dFocus?'第 '+foc.i+' 阶段 · '+foc.n+' 的画布':'所有工具'));
   PH.forEach(p=>{
-    const ts=TOOLS.filter(t=>t[0]===p.k).slice().sort((a,b)=>{
+    let ts=TOOLS.filter(t=>t[0]===p.k);
+    if(dFocus) ts=ts.filter(t=>(foc.files||[]).indexOf(t[2])>=0);
+    ts=ts.slice().sort((a,b)=>{
       const ca=a[4]===1?0:1,cb=b[4]===1?0:1;if(ca!==cb)return ca-cb;
       const da=DT.isDelivery({method:a[7]})?1:0,db=DT.isDelivery({method:b[7]})?1:0;if(da!==db)return da-db;
       return 0;
     });
+    if(!ts.length) return;
     const done=ts.filter(t=>t[3](s)).length;
     const sec=h('div',{class:'db-phase-sec'});
     const hd=h('div',{class:'db-phase-hd',style:'--c:'+p.c});

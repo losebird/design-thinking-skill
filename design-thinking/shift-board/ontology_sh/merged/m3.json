@@ -1,0 +1,238 @@
+{
+  "model_type": "RULE",
+  "version": "2.0",
+  "domain": "班组交接",
+  "rules": [
+    {
+      "id": "RULE-SH-THREE-FIELDS",
+      "name": "必须三条",
+      "ruleType": "VALIDATION",
+      "description": "必须三条",
+      "inputParams": [
+        {
+          "name": "value",
+          "type": "String",
+          "sourceField": "OBJ-SH-OPEN-ITEM.machineId",
+          "required": true
+        }
+      ],
+      "outputType": "Boolean",
+      "expression": "machineId && workOrderId && riskId",
+      "reusedBy": [
+        "BHV-SH-ADD-ITEM",
+        "BHV-SH-EDIT-ITEM",
+        "BHV-SH-PROXY-WRITE"
+      ],
+      "version": "1.0",
+      "executionMode": "SYNC",
+      "_cap": "CAP-WRITE"
+    },
+    {
+      "id": "RULE-SH-ACK-REQUIRED",
+      "name": "点收到才算交过",
+      "ruleType": "VALIDATION",
+      "description": "点收到才算交过",
+      "inputParams": [
+        {
+          "name": "value",
+          "type": "String",
+          "sourceField": "OBJ-SH-HANDOVER.status",
+          "required": true
+        }
+      ],
+      "outputType": "Boolean",
+      "expression": "handover.status == ACKED",
+      "reusedBy": [
+        "BHV-SH-ACK-HAND",
+        "BHV-SH-MARK-UNFINISHED",
+        "BHV-SH-CLOSE-SHIFT"
+      ],
+      "version": "1.0",
+      "executionMode": "SYNC",
+      "_cap": "CAP-ACK"
+    },
+    {
+      "id": "RULE-SH-NO-MES",
+      "name": "V1 不写 MES",
+      "ruleType": "VALIDATION",
+      "description": "V1 不写 MES",
+      "inputParams": [
+        {
+          "name": "value",
+          "type": "String",
+          "sourceField": "OBJ-SH-WORK-ORDER.mocked",
+          "required": true
+        }
+      ],
+      "outputType": "Boolean",
+      "expression": "workOrder.mocked == true",
+      "reusedBy": [
+        "BHV-SH-REJECT-MES"
+      ],
+      "version": "1.0",
+      "executionMode": "SYNC",
+      "_cap": "CAP-ORG"
+    },
+    {
+      "id": "RULE-SH-AGENT-RO",
+      "name": "Agent 只读",
+      "ruleType": "VALIDATION",
+      "description": "Agent 只读",
+      "inputParams": [
+        {
+          "name": "value",
+          "type": "String",
+          "sourceField": "OBJ-SH-ACK.id",
+          "required": true
+        }
+      ],
+      "outputType": "Boolean",
+      "expression": "writeRequiresConfirm",
+      "reusedBy": [
+        "BHV-SH-ACK-HAND"
+      ],
+      "version": "1.0",
+      "executionMode": "SYNC",
+      "_cap": "CAP-AGENT"
+    },
+    {
+      "id": "RULE-SH-PROXY-OK",
+      "name": "允许代记",
+      "ruleType": "VALIDATION",
+      "description": "允许代记",
+      "inputParams": [
+        {
+          "name": "value",
+          "type": "String",
+          "sourceField": "OBJ-SH-NOTE.leaderId",
+          "required": true
+        }
+      ],
+      "outputType": "Boolean",
+      "expression": "proxyAllowed == true",
+      "reusedBy": [
+        "BHV-SH-PROXY-WRITE"
+      ],
+      "version": "1.0",
+      "executionMode": "SYNC",
+      "_cap": "CAP-NOTE"
+    },
+    {
+      "id": "RULE-SH-CALL-NOT-DONE",
+      "name": "来电不算完成",
+      "ruleType": "VALIDATION",
+      "description": "来电不算完成",
+      "inputParams": [
+        {
+          "name": "value",
+          "type": "String",
+          "sourceField": "OBJ-SH-CALL.handoverId",
+          "required": true
+        }
+      ],
+      "outputType": "Boolean",
+      "expression": "callDoesNotAck",
+      "reusedBy": [
+        "BHV-SH-MARK-UNFINISHED",
+        "BHV-SH-LOG-CALL",
+        "BHV-SH-LOG-DOWN",
+        "BHV-SH-ALLOW-CALL"
+      ],
+      "version": "1.0",
+      "executionMode": "SYNC",
+      "_cap": "CAP-CALL"
+    },
+    {
+      "id": "RULE-SH-CHECK-IN-RISK",
+      "name": "点检进风险条",
+      "ruleType": "VALIDATION",
+      "description": "点检进风险条",
+      "inputParams": [
+        {
+          "name": "value",
+          "type": "String",
+          "sourceField": "OBJ-SH-CHECKLIST.abnormal",
+          "required": true
+        }
+      ],
+      "outputType": "Boolean",
+      "expression": "checkAbnormal -> risk",
+      "reusedBy": [
+        "BHV-SH-ATTACH-RISK",
+        "BHV-SH-MERGE-CHECK"
+      ],
+      "version": "1.0",
+      "executionMode": "SYNC",
+      "_cap": "CAP-CHECK"
+    },
+    {
+      "id": "RULE-SH-CLOSE-NEEDS-ACK",
+      "name": "未收到不能关班",
+      "ruleType": "VALIDATION",
+      "description": "未收到不能关班",
+      "inputParams": [
+        {
+          "name": "value",
+          "type": "String",
+          "sourceField": "OBJ-SH-HANDOVER.status",
+          "required": true
+        }
+      ],
+      "outputType": "Boolean",
+      "expression": "handover.status == ACKED",
+      "reusedBy": [
+        "BHV-SH-CLOSE-SHIFT"
+      ],
+      "version": "1.0",
+      "executionMode": "SYNC",
+      "_cap": "CAP-ACK"
+    },
+    {
+      "id": "RULE-SH-ONE-SCREEN",
+      "name": "一屏显示",
+      "ruleType": "VALIDATION",
+      "description": "一屏显示",
+      "inputParams": [
+        {
+          "name": "value",
+          "type": "String",
+          "sourceField": "OBJ-SH-OPEN-ITEM.id",
+          "required": true
+        }
+      ],
+      "outputType": "Boolean",
+      "expression": "itemCount <= 5",
+      "reusedBy": [
+        "BHV-SH-ADD-ITEM",
+        "BHV-SH-EDIT-ITEM"
+      ],
+      "version": "1.0",
+      "executionMode": "SYNC",
+      "_cap": "CAP-WRITE"
+    },
+    {
+      "id": "RULE-SH-SITE-FACE",
+      "name": "当面交接",
+      "ruleType": "VALIDATION",
+      "description": "当面交接",
+      "inputParams": [
+        {
+          "name": "value",
+          "type": "String",
+          "sourceField": "OBJ-SH-HANDOVER.id",
+          "required": true
+        }
+      ],
+      "outputType": "Boolean",
+      "expression": "faceToFace == true",
+      "reusedBy": [
+        "BHV-SH-OPEN-HAND",
+        "BHV-SH-ASSIGN-LEADER",
+        "BHV-SH-OPEN-SHIFT"
+      ],
+      "version": "1.0",
+      "executionMode": "SYNC",
+      "_cap": "CAP-ORG"
+    }
+  ]
+}

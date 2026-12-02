@@ -1,0 +1,55 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 0 0% 98%;
+    --foreground: 0 0% 4%;
+    --card: 0 0% 100%;
+    --card-foreground: 0 0% 4%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 0 0% 4%;
+    --primary: 239 84% 67%;
+    --primary-hover: 243 75% 59%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 240 12% 96%;
+    --secondary-foreground: 0 0% 4%;
+    --muted: 240 12% 96%;
+    --muted-foreground: 0 0% 42%;
+    --accent: 239 84% 96%;
+    --accent-foreground: 239 84% 40%;
+    --destructive: 0 84% 60%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 240 12% 92%;
+    --input: 240 12% 92%;
+    --ring: 239 84% 67%;
+    --success: 160 84% 39%;
+    --warning: 38 92% 50%;
+    --error: 0 84% 60%;
+  }
+
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-background text-foreground antialiased;
+    font-family: "DM Sans", ui-sans-serif, system-ui, sans-serif;
+  }
+
+  h1, h2, h3, h4 {
+    font-family: "General Sans", "DM Sans", ui-sans-serif, sans-serif;
+    letter-spacing: -0.035em;
+  }
+}
+
+@layer components {
+  .page-shell {
+    @apply mx-auto w-full max-w-[1280px] px-6;
+  }
+  .dot-grid {
+    background-image: radial-gradient(circle at 1px 1px, rgba(10, 10, 10, 0.13) 1px, transparent 0);
+    background-size: 18px 18px;
+  }
+}

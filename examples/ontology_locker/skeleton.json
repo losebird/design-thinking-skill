@@ -1,0 +1,790 @@
+{
+  "domain": "保温取餐",
+  "industry": "餐饮零售",
+  "capabilities": [
+    {
+      "id": "CAP-RESERVE",
+      "name": "预订与支付",
+      "desc": "预订与支付",
+      "system": "到站饭 V1"
+    },
+    {
+      "id": "CAP-KITCHEN",
+      "name": "厨房排产",
+      "desc": "厨房排产",
+      "system": "到站饭 V1"
+    },
+    {
+      "id": "CAP-CABINET",
+      "name": "入柜与开锁",
+      "desc": "入柜与开锁",
+      "system": "到站饭 V1"
+    },
+    {
+      "id": "CAP-PICKUP",
+      "name": "取餐",
+      "desc": "取餐",
+      "system": "到站饭 V1"
+    },
+    {
+      "id": "CAP-EXCEPTION",
+      "name": "失败改外卖",
+      "desc": "失败改外卖",
+      "system": "到站饭 V1"
+    },
+    {
+      "id": "CAP-HOLDING",
+      "name": "保温与合规",
+      "desc": "保温与合规",
+      "system": "到站饭 V1"
+    },
+    {
+      "id": "CAP-SITE",
+      "name": "点位运营",
+      "desc": "点位运营",
+      "system": "到站饭 V1"
+    },
+    {
+      "id": "CAP-AGENT",
+      "name": "查询与推荐",
+      "desc": "查询与推荐",
+      "system": "到站饭 V1"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "OBJ-ML-CUSTOMER",
+      "kind": "OBJECT",
+      "name": "顾客",
+      "alias": "",
+      "duty": "下班晚的上班族",
+      "cap": "CAP-RESERVE"
+    },
+    {
+      "id": "OBJ-ML-MEAL",
+      "kind": "OBJECT",
+      "name": "套餐",
+      "alias": "",
+      "duty": "当日可预订的饭",
+      "cap": "CAP-RESERVE"
+    },
+    {
+      "id": "OBJ-ML-ORDER",
+      "kind": "OBJECT",
+      "name": "预订订单",
+      "alias": "",
+      "duty": "一次预订履约",
+      "cap": "CAP-RESERVE"
+    },
+    {
+      "id": "OBJ-ML-PAYMENT",
+      "kind": "OBJECT",
+      "name": "支付单",
+      "alias": "",
+      "duty": "mock 支付凭证",
+      "cap": "CAP-RESERVE"
+    },
+    {
+      "id": "OBJ-ML-KITCHEN-TICKET",
+      "kind": "OBJECT",
+      "name": "厨房工单",
+      "alias": "",
+      "duty": "排产入柜指令",
+      "cap": "CAP-KITCHEN"
+    },
+    {
+      "id": "OBJ-ML-CABINET",
+      "kind": "OBJECT",
+      "name": "保温柜",
+      "alias": "",
+      "duty": "站点柜机",
+      "cap": "CAP-CABINET"
+    },
+    {
+      "id": "OBJ-ML-CELL",
+      "kind": "OBJECT",
+      "name": "格口",
+      "alias": "",
+      "duty": "一个可开锁格",
+      "cap": "CAP-CABINET"
+    },
+    {
+      "id": "OBJ-ML-PICKUP-CODE",
+      "kind": "OBJECT",
+      "name": "取餐码",
+      "alias": "",
+      "duty": "扫码开柜凭证",
+      "cap": "CAP-PICKUP"
+    },
+    {
+      "id": "OBJ-ML-STOCK",
+      "kind": "OBJECT",
+      "name": "当日库存",
+      "alias": "",
+      "duty": "点位套餐余量",
+      "cap": "CAP-KITCHEN"
+    },
+    {
+      "id": "OBJ-ML-SITE",
+      "kind": "OBJECT",
+      "name": "点位",
+      "alias": "",
+      "duty": "地铁站或写字楼点",
+      "cap": "CAP-SITE"
+    },
+    {
+      "id": "OBJ-ML-OPERATOR",
+      "kind": "OBJECT",
+      "name": "运营人员",
+      "alias": "",
+      "duty": "补货与客服",
+      "cap": "CAP-SITE"
+    },
+    {
+      "id": "OBJ-ML-NOTIFY",
+      "kind": "OBJECT",
+      "name": "通知",
+      "alias": "",
+      "duty": "入柜/失败短信",
+      "cap": "CAP-PICKUP"
+    },
+    {
+      "id": "OBJ-ML-EXCEPTION",
+      "kind": "OBJECT",
+      "name": "异常单",
+      "alias": "",
+      "duty": "满柜或开锁失败",
+      "cap": "CAP-EXCEPTION"
+    },
+    {
+      "id": "OBJ-ML-HOLDING-LOG",
+      "kind": "OBJECT",
+      "name": "保温记录",
+      "alias": "",
+      "duty": "温控留样",
+      "cap": "CAP-HOLDING"
+    },
+    {
+      "id": "OBJ-ML-REFUND",
+      "kind": "OBJECT",
+      "name": "退款单",
+      "alias": "",
+      "duty": "改外卖后退款",
+      "cap": "CAP-EXCEPTION"
+    },
+    {
+      "id": "DICT-ML-ORDER-STATUS",
+      "kind": "OBJECT",
+      "name": "订单状态字典",
+      "alias": "",
+      "duty": "订单状态",
+      "cap": "CAP-RESERVE"
+    },
+    {
+      "id": "DICT-ML-CELL-STATUS",
+      "kind": "OBJECT",
+      "name": "格口状态字典",
+      "alias": "",
+      "duty": "格口状态",
+      "cap": "CAP-CABINET"
+    },
+    {
+      "id": "ASSOC-ML-ORDER-CUSTOMER",
+      "kind": "OBJECT",
+      "name": "订单-顾客",
+      "alias": "",
+      "duty": "归属",
+      "cap": "CAP-RESERVE"
+    },
+    {
+      "id": "ASSOC-ML-ORDER-MEAL",
+      "kind": "OBJECT",
+      "name": "订单-套餐",
+      "alias": "",
+      "duty": "点了哪款",
+      "cap": "CAP-RESERVE"
+    },
+    {
+      "id": "ASSOC-ML-ORDER-PAYMENT",
+      "kind": "OBJECT",
+      "name": "订单-支付",
+      "alias": "",
+      "duty": "支付凭证",
+      "cap": "CAP-RESERVE"
+    },
+    {
+      "id": "ASSOC-ML-ORDER-CELL",
+      "kind": "OBJECT",
+      "name": "订单-格口",
+      "alias": "",
+      "duty": "入了哪格",
+      "cap": "CAP-CABINET"
+    },
+    {
+      "id": "ASSOC-ML-ORDER-CODE",
+      "kind": "OBJECT",
+      "name": "订单-取餐码",
+      "alias": "",
+      "duty": "开柜凭证",
+      "cap": "CAP-PICKUP"
+    },
+    {
+      "id": "ASSOC-ML-TICKET-ORDER",
+      "kind": "OBJECT",
+      "name": "工单-订单",
+      "alias": "",
+      "duty": "为哪单做",
+      "cap": "CAP-KITCHEN"
+    },
+    {
+      "id": "ASSOC-ML-CELL-CABINET",
+      "kind": "OBJECT",
+      "name": "格口-柜机",
+      "alias": "",
+      "duty": "属于哪柜",
+      "cap": "CAP-CABINET"
+    },
+    {
+      "id": "ASSOC-ML-CABINET-SITE",
+      "kind": "OBJECT",
+      "name": "柜机-点位",
+      "alias": "",
+      "duty": "放在哪",
+      "cap": "CAP-SITE"
+    },
+    {
+      "id": "ASSOC-ML-STOCK-MEAL",
+      "kind": "OBJECT",
+      "name": "库存-套餐",
+      "alias": "",
+      "duty": "哪款余量",
+      "cap": "CAP-KITCHEN"
+    },
+    {
+      "id": "ASSOC-ML-STOCK-SITE",
+      "kind": "OBJECT",
+      "name": "库存-点位",
+      "alias": "",
+      "duty": "哪点余量",
+      "cap": "CAP-SITE"
+    },
+    {
+      "id": "ASSOC-ML-NOTIFY-ORDER",
+      "kind": "OBJECT",
+      "name": "通知-订单",
+      "alias": "",
+      "duty": "通知哪单",
+      "cap": "CAP-PICKUP"
+    },
+    {
+      "id": "ASSOC-ML-EXCEPTION-ORDER",
+      "kind": "OBJECT",
+      "name": "异常-订单",
+      "alias": "",
+      "duty": "哪单失败",
+      "cap": "CAP-EXCEPTION"
+    },
+    {
+      "id": "ASSOC-ML-HOLDING-CELL",
+      "kind": "OBJECT",
+      "name": "保温-格口",
+      "alias": "",
+      "duty": "记哪格温",
+      "cap": "CAP-HOLDING"
+    },
+    {
+      "id": "ASSOC-ML-REFUND-ORDER",
+      "kind": "OBJECT",
+      "name": "退款-订单",
+      "alias": "",
+      "duty": "退哪单",
+      "cap": "CAP-EXCEPTION"
+    },
+    {
+      "id": "ASSOC-ML-CODE-CELL",
+      "kind": "OBJECT",
+      "name": "取餐码-格口",
+      "alias": "",
+      "duty": "开哪格",
+      "cap": "CAP-PICKUP"
+    },
+    {
+      "id": "BHV-ML-PLACE-ORDER",
+      "kind": "BEHAVIOR",
+      "name": "提交预订",
+      "alias": "",
+      "duty": "选套餐下单",
+      "cap": "CAP-RESERVE"
+    },
+    {
+      "id": "BHV-ML-PAY-ORDER",
+      "kind": "BEHAVIOR",
+      "name": "确认支付",
+      "alias": "",
+      "duty": "mock 扣款",
+      "cap": "CAP-RESERVE"
+    },
+    {
+      "id": "BHV-ML-DISPATCH-KITCHEN",
+      "kind": "BEHAVIOR",
+      "name": "下发厨房",
+      "alias": "",
+      "duty": "支付后排产",
+      "cap": "CAP-KITCHEN"
+    },
+    {
+      "id": "BHV-ML-LOAD-CELL",
+      "kind": "BEHAVIOR",
+      "name": "餐品入柜",
+      "alias": "",
+      "duty": "放入空格",
+      "cap": "CAP-CABINET"
+    },
+    {
+      "id": "BHV-ML-ISSUE-CODE",
+      "kind": "BEHAVIOR",
+      "name": "发放取餐码",
+      "alias": "",
+      "duty": "生成开柜码",
+      "cap": "CAP-PICKUP"
+    },
+    {
+      "id": "BHV-ML-NOTIFY-READY",
+      "kind": "BEHAVIOR",
+      "name": "发送入柜通知",
+      "alias": "",
+      "duty": "告诉用户可取",
+      "cap": "CAP-PICKUP"
+    },
+    {
+      "id": "BHV-ML-SCAN-UNLOCK",
+      "kind": "BEHAVIOR",
+      "name": "扫码开柜",
+      "alias": "",
+      "duty": "校验后开锁",
+      "cap": "CAP-PICKUP"
+    },
+    {
+      "id": "BHV-ML-CONFIRM-PICKUP",
+      "kind": "BEHAVIOR",
+      "name": "确认取走",
+      "alias": "",
+      "duty": "关单放格",
+      "cap": "CAP-PICKUP"
+    },
+    {
+      "id": "BHV-ML-HANDLE-FULL",
+      "kind": "BEHAVIOR",
+      "name": "格口已满改外卖",
+      "alias": "",
+      "duty": "满柜失败路径",
+      "cap": "CAP-EXCEPTION"
+    },
+    {
+      "id": "BHV-ML-HANDLE-UNLOCK-FAIL",
+      "kind": "BEHAVIOR",
+      "name": "开锁失败改外卖",
+      "alias": "",
+      "duty": "开锁失败路径",
+      "cap": "CAP-EXCEPTION"
+    },
+    {
+      "id": "BHV-ML-CANCEL-OVERTIME",
+      "kind": "BEHAVIOR",
+      "name": "超时关格",
+      "alias": "",
+      "duty": "超 2 小时",
+      "cap": "CAP-HOLDING"
+    },
+    {
+      "id": "BHV-ML-RECORD-HOLDING",
+      "kind": "BEHAVIOR",
+      "name": "记录保温",
+      "alias": "",
+      "duty": "写下温度",
+      "cap": "CAP-HOLDING"
+    },
+    {
+      "id": "BHV-ML-STOP-MEAL",
+      "kind": "BEHAVIOR",
+      "name": "停售套餐",
+      "alias": "",
+      "duty": "口感差停售",
+      "cap": "CAP-KITCHEN"
+    },
+    {
+      "id": "BHV-ML-ASSIGN-SITE",
+      "kind": "BEHAVIOR",
+      "name": "分配点位",
+      "alias": "",
+      "duty": "柜机落到点",
+      "cap": "CAP-SITE"
+    },
+    {
+      "id": "BHV-ML-OPEN-REFUND",
+      "kind": "BEHAVIOR",
+      "name": "开退款单",
+      "alias": "",
+      "duty": "改外卖后退",
+      "cap": "CAP-EXCEPTION"
+    },
+    {
+      "id": "BHV-ML-QUERY-CUSTOMER",
+      "kind": "BEHAVIOR",
+      "name": "看顾客取餐频次",
+      "alias": "",
+      "duty": "查询",
+      "cap": "CAP-AGENT"
+    },
+    {
+      "id": "BHV-ML-QUERY-MEAL",
+      "kind": "BEHAVIOR",
+      "name": "看套餐销量",
+      "alias": "",
+      "duty": "查询",
+      "cap": "CAP-AGENT"
+    },
+    {
+      "id": "BHV-ML-QUERY-ORDER",
+      "kind": "BEHAVIOR",
+      "name": "看预订转化",
+      "alias": "",
+      "duty": "查询",
+      "cap": "CAP-AGENT"
+    },
+    {
+      "id": "BHV-ML-QUERY-CABINET",
+      "kind": "BEHAVIOR",
+      "name": "看柜机占用",
+      "alias": "",
+      "duty": "查询",
+      "cap": "CAP-AGENT"
+    },
+    {
+      "id": "BHV-ML-QUERY-CELL",
+      "kind": "BEHAVIOR",
+      "name": "看格口状态",
+      "alias": "",
+      "duty": "查询",
+      "cap": "CAP-AGENT"
+    },
+    {
+      "id": "BHV-ML-QUERY-STOCK",
+      "kind": "BEHAVIOR",
+      "name": "看当日余量",
+      "alias": "",
+      "duty": "查询",
+      "cap": "CAP-AGENT"
+    },
+    {
+      "id": "BHV-ML-QUERY-SITE",
+      "kind": "BEHAVIOR",
+      "name": "看点位取餐时长",
+      "alias": "",
+      "duty": "查询",
+      "cap": "CAP-AGENT"
+    },
+    {
+      "id": "BHV-ML-QUERY-OPERATOR",
+      "kind": "BEHAVIOR",
+      "name": "看补货工作量",
+      "alias": "",
+      "duty": "查询",
+      "cap": "CAP-AGENT"
+    },
+    {
+      "id": "BHV-ML-QUERY-EXCEPTION",
+      "kind": "BEHAVIOR",
+      "name": "看改外卖次数",
+      "alias": "",
+      "duty": "查询",
+      "cap": "CAP-AGENT"
+    },
+    {
+      "id": "BHV-ML-QUERY-HOLDING",
+      "kind": "BEHAVIOR",
+      "name": "看保温超时率",
+      "alias": "",
+      "duty": "查询",
+      "cap": "CAP-AGENT"
+    },
+    {
+      "id": "RULE-ML-SLOT-AVAILABLE",
+      "kind": "RULE",
+      "name": "格口可入柜",
+      "alias": "",
+      "duty": "有空格才入",
+      "cap": "CAP-CABINET"
+    },
+    {
+      "id": "RULE-ML-CODE-MATCH",
+      "kind": "RULE",
+      "name": "取餐码匹配",
+      "alias": "",
+      "duty": "码与格一致",
+      "cap": "CAP-PICKUP"
+    },
+    {
+      "id": "RULE-ML-HOLDING-WINDOW",
+      "kind": "RULE",
+      "name": "保温两小时",
+      "alias": "",
+      "duty": "超时关格",
+      "cap": "CAP-HOLDING"
+    },
+    {
+      "id": "RULE-ML-PAY-BEFORE-COOK",
+      "kind": "RULE",
+      "name": "支付后才排产",
+      "alias": "",
+      "duty": "未支付不下厨",
+      "cap": "CAP-RESERVE"
+    },
+    {
+      "id": "RULE-ML-PEAK-STOP",
+      "kind": "RULE",
+      "name": "高峰满柜停单",
+      "alias": "",
+      "duty": "无空格停接",
+      "cap": "CAP-EXCEPTION"
+    },
+    {
+      "id": "RULE-ML-UNLOCK-RETRY",
+      "kind": "RULE",
+      "name": "开锁失败次数",
+      "alias": "",
+      "duty": "超次改外卖",
+      "cap": "CAP-EXCEPTION"
+    },
+    {
+      "id": "RULE-ML-MOCK-PAY",
+      "kind": "RULE",
+      "name": "V1 mock 支付",
+      "alias": "",
+      "duty": "不真实扣款",
+      "cap": "CAP-RESERVE"
+    },
+    {
+      "id": "RULE-ML-AGENT-READ-ONLY",
+      "kind": "RULE",
+      "name": "Agent 只读",
+      "alias": "",
+      "duty": "写操作须确认",
+      "cap": "CAP-AGENT"
+    },
+    {
+      "id": "RULE-ML-NO-HEAT",
+      "kind": "RULE",
+      "name": "不做现场加热",
+      "alias": "",
+      "duty": "非目标闸门",
+      "cap": "CAP-HOLDING"
+    },
+    {
+      "id": "RULE-ML-TEMP-LOG",
+      "kind": "RULE",
+      "name": "温控记录必填",
+      "alias": "",
+      "duty": "入柜必记温",
+      "cap": "CAP-HOLDING"
+    },
+    {
+      "id": "EVT-ML-ORDER-PLACED",
+      "kind": "EVENT",
+      "name": "预订已提交",
+      "alias": "",
+      "duty": "下单完成",
+      "cap": "CAP-RESERVE"
+    },
+    {
+      "id": "EVT-ML-PAID",
+      "kind": "EVENT",
+      "name": "已支付",
+      "alias": "",
+      "duty": "mock 支付完成",
+      "cap": "CAP-RESERVE"
+    },
+    {
+      "id": "EVT-ML-TICKET-DISPATCHED",
+      "kind": "EVENT",
+      "name": "工单已下发",
+      "alias": "",
+      "duty": "厨房接到",
+      "cap": "CAP-KITCHEN"
+    },
+    {
+      "id": "EVT-ML-MEAL-LOADED",
+      "kind": "EVENT",
+      "name": "餐已入柜",
+      "alias": "",
+      "duty": "可取",
+      "cap": "CAP-CABINET"
+    },
+    {
+      "id": "EVT-ML-CODE-ISSUED",
+      "kind": "EVENT",
+      "name": "取餐码已发放",
+      "alias": "",
+      "duty": "用户可扫",
+      "cap": "CAP-PICKUP"
+    },
+    {
+      "id": "EVT-ML-UNLOCKED",
+      "kind": "EVENT",
+      "name": "已开锁",
+      "alias": "",
+      "duty": "门开了",
+      "cap": "CAP-PICKUP"
+    },
+    {
+      "id": "EVT-ML-PICKED-UP",
+      "kind": "EVENT",
+      "name": "已取走",
+      "alias": "",
+      "duty": "履约结束",
+      "cap": "CAP-PICKUP"
+    },
+    {
+      "id": "EVT-ML-FALLBACK-TRIGGERED",
+      "kind": "EVENT",
+      "name": "已改外卖",
+      "alias": "",
+      "duty": "失败路径",
+      "cap": "CAP-EXCEPTION"
+    },
+    {
+      "id": "SCN-ML-HAPPY-PATH",
+      "kind": "SCENARIO",
+      "name": "预订到取走",
+      "alias": "",
+      "duty": "主路径",
+      "cap": "CAP-PICKUP"
+    },
+    {
+      "id": "SCN-ML-CELL-FULL",
+      "kind": "SCENARIO",
+      "name": "格口满改外卖",
+      "alias": "",
+      "duty": "满柜失败",
+      "cap": "CAP-EXCEPTION"
+    },
+    {
+      "id": "SCN-ML-UNLOCK-FAIL",
+      "kind": "SCENARIO",
+      "name": "开锁失败改外卖",
+      "alias": "",
+      "duty": "开锁失败",
+      "cap": "CAP-EXCEPTION"
+    },
+    {
+      "id": "SCN-ML-OVERTIME",
+      "kind": "SCENARIO",
+      "name": "超时关格",
+      "alias": "",
+      "duty": "超两小时",
+      "cap": "CAP-HOLDING"
+    },
+    {
+      "id": "QR-ML-CUSTOMER-FREQ",
+      "kind": "REPORT",
+      "name": "顾客取餐频次",
+      "alias": "",
+      "duty": "查询",
+      "cap": "CAP-AGENT"
+    },
+    {
+      "id": "QR-ML-MEAL-SALES",
+      "kind": "REPORT",
+      "name": "套餐销量",
+      "alias": "",
+      "duty": "查询",
+      "cap": "CAP-AGENT"
+    },
+    {
+      "id": "QR-ML-ORDER-CONV",
+      "kind": "REPORT",
+      "name": "预订转化",
+      "alias": "",
+      "duty": "查询",
+      "cap": "CAP-AGENT"
+    },
+    {
+      "id": "QR-ML-CABINET-OCC",
+      "kind": "REPORT",
+      "name": "柜机占用",
+      "alias": "",
+      "duty": "查询",
+      "cap": "CAP-AGENT"
+    },
+    {
+      "id": "QR-ML-CELL-STATUS",
+      "kind": "REPORT",
+      "name": "格口状态汇总",
+      "alias": "",
+      "duty": "查询",
+      "cap": "CAP-AGENT"
+    },
+    {
+      "id": "QR-ML-STOCK-LEFT",
+      "kind": "REPORT",
+      "name": "当日余量",
+      "alias": "",
+      "duty": "查询",
+      "cap": "CAP-AGENT"
+    },
+    {
+      "id": "QR-ML-SITE-TIME",
+      "kind": "REPORT",
+      "name": "点位取餐时长",
+      "alias": "",
+      "duty": "查询",
+      "cap": "CAP-AGENT"
+    },
+    {
+      "id": "QR-ML-OPERATOR-LOAD",
+      "kind": "REPORT",
+      "name": "补货工作量",
+      "alias": "",
+      "duty": "查询",
+      "cap": "CAP-AGENT"
+    },
+    {
+      "id": "QR-ML-EXCEPTION-CNT",
+      "kind": "REPORT",
+      "name": "改外卖次数",
+      "alias": "",
+      "duty": "查询",
+      "cap": "CAP-AGENT"
+    },
+    {
+      "id": "QR-ML-HOLDING-RATE",
+      "kind": "REPORT",
+      "name": "保温超时率",
+      "alias": "",
+      "duty": "查询",
+      "cap": "CAP-AGENT"
+    }
+  ],
+  "edges": [
+    {
+      "from": "OBJ-ML-ORDER",
+      "to": "BHV-ML-PLACE-ORDER",
+      "type": "OWNS"
+    },
+    {
+      "from": "BHV-ML-PLACE-ORDER",
+      "to": "RULE-ML-MOCK-PAY",
+      "type": "APPLIES"
+    },
+    {
+      "from": "BHV-ML-PLACE-ORDER",
+      "to": "EVT-ML-ORDER-PLACED",
+      "type": "PRODUCES"
+    },
+    {
+      "from": "QR-ML-ORDER-CONV",
+      "to": "BHV-ML-QUERY-ORDER",
+      "type": "QUERIES"
+    }
+  ]
+}

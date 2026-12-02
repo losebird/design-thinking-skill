@@ -5,7 +5,8 @@
 - core:1 = 仪表盘下一步 / SKILL 核心画布（设计 5 + 交付 7）
 - gates.enter = 进入下一阶段的 ⚠️（含可跳过的 3 张交付表）
 - gates.handoffBlock = 开工 ❌（画像 / PoV / 选中点子 / 盒子）
-- handoff ⚠️ = gates.handoffWarnExtra + 7 张交付核心（空表不阻断）
+- gates.handoffBlockEnterprise = 企业入口额外 ❌（切片表、现场调查表；行可全是未知）
+- handoff ⚠️ = gates.handoffWarnExtra + 7 张交付核心（空表不阻断；企业入口已阻断的不再警告）
 """
 import json, pathlib, re
 
@@ -22,6 +23,10 @@ def registry():
 
 def phases():
     return registry()["phases"]
+
+
+def delivery_stages():
+    return registry().get("deliveryStages") or []
 
 
 def tools():
@@ -223,11 +228,20 @@ def check_enter(d):
 def handoff_gaps(d):
     """返回 (阻断缺口, 降级提醒)。阻断缺口在未加 --continue 时使脚本退出且不写文件。"""
     block, warn = [], []
+    blocked_paths = set()
     for spec in gates().get("handoffBlock") or []:
         if not filled(d, spec):
             block.append(spec["label"])
+            blocked_paths.add(spec.get("path"))
+    if (d.get("meta") or {}).get("entry") == "enterprise":
+        for spec in gates().get("handoffBlockEnterprise") or []:
+            if not filled(d, spec):
+                block.append(spec["label"])
+                blocked_paths.add(spec.get("path"))
     for spec in handoff_warn_specs():
         if not filled(d, spec):
+            if spec.get("path") in blocked_paths:
+                continue
             warn.append(spec["label"])
     return block, warn
 
@@ -253,7 +267,13 @@ def registry_problems():
     block = g.get("handoffBlock") or []
     if len(block) != 4:
         problems.append("handoffBlock 应为 4 条，当前 %d" % len(block))
-    for spec in (g.get("enter") or []) + block + (g.get("handoffWarnExtra") or []):
+    ent = g.get("handoffBlockEnterprise") or []
+    if len(ent) != 2:
+        problems.append("handoffBlockEnterprise 应为 2 条，当前 %d" % len(ent))
+    ent_paths = {s.get("path") for s in ent}
+    if ent and ent_paths != {"slice", "environment"}:
+        problems.append("handoffBlockEnterprise 路径应为 slice 与 environment，当前 %s" % sorted(ent_paths))
+    for spec in (g.get("enter") or []) + block + (g.get("handoffWarnExtra") or []) + list(ent):
         into = spec.get("into")
         if into and into not in order:
             problems.append("gates 未知 into %s" % into)
@@ -272,4 +292,13 @@ def registry_problems():
     noted = {x.get("file") for x in g.get("delivery") or []}
     if noted != delivery_files:
         problems.append("gates.delivery 与 delivery.md 工具不一致")
+    keys = [s.get("k") for s in delivery_stages()]
+    if len(keys) != 8 or len(set(keys)) != 8:
+        problems.append("deliveryStages 应为 8 个互异 k，当前 %s" % keys)
+    for st in delivery_stages():
+        for f in st.get("files") or []:
+            if f not in files:
+                problems.append("deliveryStages.%s 未知文件 %s" % (st.get("k"), f))
+        if not st.get("ask"):
+            problems.append("deliveryStages.%s 缺少 ask" % st.get("k"))
     return problems

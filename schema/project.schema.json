@@ -25,6 +25,26 @@
             "reflect"
           ]
         },
+        "entry": {
+          "enum": [
+            "enterprise",
+            "oneshot"
+          ],
+          "description": "enterprise=企业梳理（按八阶段停、引用原件）；oneshot=糊需求（12 张核心按假设梳到可开工）"
+        },
+        "deliveryStage": {
+          "enum": [
+            "discovery",
+            "definition",
+            "investigation",
+            "design",
+            "evaluation",
+            "pilot",
+            "production",
+            "improvement"
+          ],
+          "description": "FDE 八阶段当前停在哪一段。缺省时仪表盘按核心画布推断。不替代 meta.phase。"
+        },
         "macro": {
           "enum": [
             "diverge",
@@ -53,6 +73,24 @@
         "example": {
           "enum": ["design-only", "full"],
           "description": "示例项目标记。design-only = 只演示设计画布，交付表故意留空"
+        },
+        "ontology": {
+          "type": "object",
+          "description": "可选内置本体流水线的状态。不是第九阶段。缺省=未跑。",
+          "properties": {
+            "status": {
+              "enum": ["none", "skipped", "generated"],
+              "description": "none=未跑；skipped=用户说先不要；generated=已出 yaml/图谱"
+            },
+            "workdir": {
+              "type": "string",
+              "description": "本体工作区，相对 project.json，如 ontology_repair"
+            },
+            "copiedTo": {
+              "type": "string",
+              "description": "拷进开工包的目录，通常 docs/ontology/"
+            }
+          }
         }
       }
     },

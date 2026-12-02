@@ -32,6 +32,80 @@
       "en": "Reflect"
     }
   ],
+  "deliveryStages": [
+    {
+      "k": "discovery",
+      "n": "发现",
+      "en": "Discovery",
+      "i": 1,
+      "ask": "画像、移情、现在真实怎么干活",
+      "files": ["persona.html", "empathy-map.html", "table-workflows.html"],
+      "c": "var(--blue)"
+    },
+    {
+      "k": "definition",
+      "n": "定义结果",
+      "en": "Definition",
+      "i": 2,
+      "ask": "PoV、做到哪、谁拍板、何时停",
+      "files": ["pov.html", "table-outcome.html"],
+      "c": "var(--purple)"
+    },
+    {
+      "k": "investigation",
+      "n": "现场调查",
+      "en": "Investigation",
+      "i": 3,
+      "ask": "数据/系统/接口/安全/组织；未知就写未知",
+      "files": ["table-environment.html"],
+      "c": "var(--teal)"
+    },
+    {
+      "k": "design",
+      "n": "切片",
+      "en": "Design",
+      "i": 4,
+      "ask": "选定机制 + 最小可运行链路",
+      "files": ["matrix.html", "box.html", "table-slice.html"],
+      "c": "var(--green)"
+    },
+    {
+      "k": "evaluation",
+      "n": "Eval",
+      "en": "Evaluation",
+      "i": 5,
+      "ask": "指标与验收条件；未跑保持未跑",
+      "files": ["table-evalMetrics.html"],
+      "c": "var(--orange)"
+    },
+    {
+      "k": "pilot",
+      "n": "试点",
+      "en": "Pilot",
+      "i": 6,
+      "ask": "授权、范围、回滚（开工后现场日志）",
+      "files": ["table-pilot.html"],
+      "c": "var(--pink)"
+    },
+    {
+      "k": "production",
+      "n": "移交",
+      "en": "Production",
+      "i": 7,
+      "ask": "发布、验收、责任人（开工后现场日志）",
+      "files": ["table-handover.html"],
+      "c": "var(--blue)"
+    },
+    {
+      "k": "improvement",
+      "n": "改进",
+      "en": "Improvement",
+      "i": 8,
+      "ask": "现场信号 → 改动 → 怎么验证",
+      "files": ["board-improvement.html"],
+      "c": "var(--purple)"
+    }
+  ],
   "gates": {
     "_说明": "入场 / 开工 / 交付必备列 的唯一清单。validate.py、handoff.py、dev/build.py 都读这里。核心画布仍看 tools[].core:1。不要把四者合成一张表：入场 ≠ 核心 ≠ 开工阻断。",
     "enter": [
@@ -192,6 +266,22 @@
         "file": "box.html",
         "label": "盒子原则 prototype.box（名称或标语）",
         "md": "盒子原则 `prototype.box`（名称、标语或已填内容）"
+      }
+    ],
+    "handoffBlockEnterprise": [
+      {
+        "kind": "table",
+        "path": "slice",
+        "file": "table-slice.html",
+        "label": "纵向切片 tables.slice（企业入口；行可全是未知）",
+        "md": "纵向切片 `tables.slice`（企业入口；行可全是未知）"
+      },
+      {
+        "kind": "table",
+        "path": "environment",
+        "file": "table-environment.html",
+        "label": "现场条件调查 tables.environment（企业入口；行可全是未知）",
+        "md": "现场条件调查 `tables.environment`（企业入口；行可全是未知）"
       }
     ],
     "handoffWarnExtra": [
@@ -998,6 +1088,22 @@
       "desc": "指标、阈值、必测项、结果与证据",
       "when": "测试计划有场景之后",
       "method": "delivery.md §5"
+    },
+    {
+      "phase": "reflect",
+      "name": "确认日志",
+      "file": "table-confirmations.html",
+      "tpl": "table",
+      "path": [
+        "tables.confirmations"
+      ],
+      "check": [
+        "tables.confirmations.rows"
+      ],
+      "core": 2,
+      "desc": "谁、哪天、确认了哪一条（范围 / 非目标 / 切片 / 接口）。无记录不要把待确认改成已确认",
+      "when": "客户或负责人点头之后立刻记一笔",
+      "method": "reflect.md §确认"
     },
     {
       "phase": "reflect",

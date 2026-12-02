@@ -1,0 +1,566 @@
+model_type: OBJECT
+version: '2.1'
+domain: 保温取餐
+aggregates:
+- id: OBJ-ML-CUSTOMER
+  name: 顾客
+  alias: Customer
+  description: 下班晚、出站取餐的上班族主数据
+  aggregateType: AGGREGATE_ROOT
+  tags:
+  - 主数据
+  - 预订
+  attributes:
+  - name: id
+    label: 顾客ID
+    type: String
+    required: true
+    unique: true
+  - name: name
+    label: 称呼
+    type: String
+    required: true
+  - name: commuteSite
+    label: 常出站点
+    type: String
+- id: OBJ-ML-MEAL
+  name: 套餐
+  alias: Meal
+  description: 当日可预订的六款套餐之一
+  aggregateType: AGGREGATE_ROOT
+  lifecycle: 在售 → 停售
+  tags:
+  - 主数据
+  - 预订
+  attributes:
+  - name: id
+    label: 套餐ID
+    type: String
+    required: true
+    unique: true
+  - name: name
+    label: 名称
+    type: String
+    required: true
+  - name: price
+    label: 价格
+    type: Money
+    required: true
+  - name: onSale
+    label: 在售
+    type: Boolean
+    required: true
+- id: OBJ-ML-ORDER
+  name: 预订订单
+  alias: Order
+  description: 一次从预订到取走或改外卖的履约
+  aggregateType: AGGREGATE_ROOT
+  lifecycle: 已下单 → 已支付 → 已入柜 → 已取走 / 已改外卖 / 已超时
+  tags:
+  - 履约
+  attributes:
+  - name: id
+    label: 订单ID
+    type: String
+    required: true
+    unique: true
+  - name: customerId
+    label: 顾客
+    type: AggregateRootRef
+    required: true
+    targetAggregate: OBJ-ML-CUSTOMER
+  - name: mealId
+    label: 套餐
+    type: AggregateRootRef
+    required: true
+    targetAggregate: OBJ-ML-MEAL
+  - name: paymentId
+    label: 支付单
+    type: AggregateRootRef
+    targetAggregate: OBJ-ML-PAYMENT
+  - name: cellId
+    label: 格口
+    type: AggregateRootRef
+    targetAggregate: OBJ-ML-CELL
+  - name: pickupCodeId
+    label: 取餐码
+    type: AggregateRootRef
+    targetAggregate: OBJ-ML-PICKUP-CODE
+  - name: status
+    label: 状态
+    type: DictionaryRef
+    required: true
+    dictionaryRef: DICT-ML-ORDER-STATUS
+  - name: placedAt
+    label: 下单时间
+    type: DateTime
+    required: true
+- id: OBJ-ML-PAYMENT
+  name: 支付单
+  alias: Payment
+  description: V1 mock 支付，不产生真实扣款
+  aggregateType: AGGREGATE_ROOT
+  tags:
+  - 预订
+  attributes:
+  - name: id
+    label: 支付ID
+    type: String
+    required: true
+    unique: true
+  - name: orderId
+    label: 订单
+    type: AggregateRootRef
+    required: true
+    targetAggregate: OBJ-ML-ORDER
+  - name: amount
+    label: 金额
+    type: Money
+    required: true
+  - name: mocked
+    label: 是否 mock
+    type: Boolean
+    required: true
+    defaultValue: 'true'
+- id: OBJ-ML-KITCHEN-TICKET
+  name: 厨房工单
+  alias: KitchenTicket
+  description: 支付后给厨房的排产入柜指令
+  aggregateType: AGGREGATE_ROOT
+  lifecycle: 待做 → 制作中 → 已入柜
+  tags:
+  - 履约
+  attributes:
+  - name: id
+    label: 工单ID
+    type: String
+    required: true
+    unique: true
+  - name: orderId
+    label: 订单
+    type: AggregateRootRef
+    required: true
+    targetAggregate: OBJ-ML-ORDER
+  - name: status
+    label: 状态
+    type: Enum
+    required: true
+    enumValues:
+    - 待做
+    - 制作中
+    - 已入柜
+- id: OBJ-ML-CABINET
+  name: 保温柜
+  alias: Cabinet
+  description: 站点保温柜机，协议未知故 V1 mock
+  aggregateType: AGGREGATE_ROOT
+  tags:
+  - 柜机
+  attributes:
+  - name: id
+    label: 柜机ID
+    type: String
+    required: true
+    unique: true
+  - name: siteId
+    label: 点位
+    type: AggregateRootRef
+    required: true
+    targetAggregate: OBJ-ML-SITE
+  - name: online
+    label: 在线
+    type: Boolean
+- id: OBJ-ML-CELL
+  name: 格口
+  alias: Cell
+  description: 一个可开锁、可保温的格
+  aggregateType: AGGREGATE_ROOT
+  lifecycle: 空闲 → 占用 → 开锁中 → 空闲 / 故障
+  tags:
+  - 柜机
+  attributes:
+  - name: id
+    label: 格口ID
+    type: String
+    required: true
+    unique: true
+  - name: cabinetId
+    label: 柜机
+    type: AggregateRootRef
+    required: true
+    targetAggregate: OBJ-ML-CABINET
+  - name: status
+    label: 状态
+    type: DictionaryRef
+    required: true
+    dictionaryRef: DICT-ML-CELL-STATUS
+  - name: loadedAt
+    label: 入柜时间
+    type: DateTime
+- id: OBJ-ML-PICKUP-CODE
+  name: 取餐码
+  alias: PickupCode
+  description: 出站扫码开柜的凭证
+  aggregateType: AGGREGATE_ROOT
+  tags:
+  - 履约
+  attributes:
+  - name: id
+    label: 码ID
+    type: String
+    required: true
+    unique: true
+  - name: orderId
+    label: 订单
+    type: AggregateRootRef
+    required: true
+    targetAggregate: OBJ-ML-ORDER
+  - name: cellId
+    label: 格口
+    type: AggregateRootRef
+    required: true
+    targetAggregate: OBJ-ML-CELL
+  - name: code
+    label: 取餐码
+    type: String
+    required: true
+    unique: true
+- id: OBJ-ML-STOCK
+  name: 当日库存
+  alias: DailyStock
+  description: 某点位某套餐当天剩余份数
+  aggregateType: AGGREGATE_ROOT
+  tags:
+  - 履约
+  attributes:
+  - name: id
+    label: 库存ID
+    type: String
+    required: true
+    unique: true
+  - name: mealId
+    label: 套餐
+    type: AggregateRootRef
+    required: true
+    targetAggregate: OBJ-ML-MEAL
+  - name: siteId
+    label: 点位
+    type: AggregateRootRef
+    required: true
+    targetAggregate: OBJ-ML-SITE
+  - name: left
+    label: 剩余
+    type: Integer
+    required: true
+- id: OBJ-ML-SITE
+  name: 点位
+  alias: Site
+  description: 地铁站或写字楼的一个柜位点
+  aggregateType: AGGREGATE_ROOT
+  tags:
+  - 主数据
+  - 运营
+  attributes:
+  - name: id
+    label: 点位ID
+    type: String
+    required: true
+    unique: true
+  - name: name
+    label: 名称
+    type: String
+    required: true
+  - name: kind
+    label: 类型
+    type: Enum
+    required: true
+    enumValues:
+    - 地铁站
+    - 写字楼
+- id: OBJ-ML-OPERATOR
+  name: 运营人员
+  alias: Operator
+  description: 补货、客服、开柜失败改外卖的人
+  aggregateType: AGGREGATE_ROOT
+  tags:
+  - 运营
+  attributes:
+  - name: id
+    label: 人员ID
+    type: String
+    required: true
+    unique: true
+  - name: name
+    label: 姓名
+    type: String
+    required: true
+  - name: siteId
+    label: 负责点位
+    type: AggregateRootRef
+    targetAggregate: OBJ-ML-SITE
+- id: OBJ-ML-NOTIFY
+  name: 通知
+  alias: Notify
+  description: 入柜可取或失败改外卖的触达
+  aggregateType: AGGREGATE_ROOT
+  tags:
+  - 履约
+  attributes:
+  - name: id
+    label: 通知ID
+    type: String
+    required: true
+    unique: true
+  - name: orderId
+    label: 订单
+    type: AggregateRootRef
+    required: true
+    targetAggregate: OBJ-ML-ORDER
+  - name: channel
+    label: 渠道
+    type: Enum
+    required: true
+    enumValues:
+    - 短信
+    - App
+  - name: sentAt
+    label: 发送时间
+    type: DateTime
+- id: OBJ-ML-EXCEPTION
+  name: 异常单
+  alias: ExceptionCase
+  description: 格口满或开锁失败后的改外卖记录
+  aggregateType: AGGREGATE_ROOT
+  tags:
+  - 履约
+  attributes:
+  - name: id
+    label: 异常ID
+    type: String
+    required: true
+    unique: true
+  - name: orderId
+    label: 订单
+    type: AggregateRootRef
+    required: true
+    targetAggregate: OBJ-ML-ORDER
+  - name: reason
+    label: 原因
+    type: Enum
+    required: true
+    enumValues:
+    - 格口满
+    - 开锁失败
+    - 找不到柜
+- id: OBJ-ML-HOLDING-LOG
+  name: 保温记录
+  alias: HoldingLog
+  description: 入柜后的温度与时长，合规留样
+  aggregateType: AGGREGATE_ROOT
+  tags:
+  - 合规
+  attributes:
+  - name: id
+    label: 记录ID
+    type: String
+    required: true
+    unique: true
+  - name: cellId
+    label: 格口
+    type: AggregateRootRef
+    required: true
+    targetAggregate: OBJ-ML-CELL
+  - name: tempC
+    label: 温度
+    type: Decimal
+    required: true
+  - name: hours
+    label: 已保温小时
+    type: Decimal
+- id: OBJ-ML-REFUND
+  name: 退款单
+  alias: Refund
+  description: 改外卖后的退款（mock 不真退）
+  aggregateType: AGGREGATE_ROOT
+  tags:
+  - 履约
+  attributes:
+  - name: id
+    label: 退款ID
+    type: String
+    required: true
+    unique: true
+  - name: orderId
+    label: 订单
+    type: AggregateRootRef
+    required: true
+    targetAggregate: OBJ-ML-ORDER
+  - name: amount
+    label: 金额
+    type: Money
+    required: true
+aggregate_associations:
+- id: ASSOC-ML-ORDER-CUSTOMER
+  sourceAggregate: OBJ-ML-ORDER
+  targetAggregate: OBJ-ML-CUSTOMER
+  associationType: REFERENCE
+  sourceRole: 下单人
+  targetRole: 订单
+  cardinality: MANY_TO_ONE
+  referenceField: customerId
+  description: 下单人 → 订单
+- id: ASSOC-ML-ORDER-MEAL
+  sourceAggregate: OBJ-ML-ORDER
+  targetAggregate: OBJ-ML-MEAL
+  associationType: REFERENCE
+  sourceRole: 所点套餐
+  targetRole: 被点
+  cardinality: MANY_TO_ONE
+  referenceField: mealId
+  description: 所点套餐 → 被点
+- id: ASSOC-ML-ORDER-PAYMENT
+  sourceAggregate: OBJ-ML-ORDER
+  targetAggregate: OBJ-ML-PAYMENT
+  associationType: REFERENCE
+  sourceRole: 支付凭证
+  targetRole: 对应订单
+  cardinality: ONE_TO_ONE
+  referenceField: paymentId
+  description: 支付凭证 → 对应订单
+- id: ASSOC-ML-ORDER-CELL
+  sourceAggregate: OBJ-ML-ORDER
+  targetAggregate: OBJ-ML-CELL
+  associationType: REFERENCE
+  sourceRole: 入了哪格
+  targetRole: 装着哪单
+  cardinality: MANY_TO_ONE
+  referenceField: cellId
+  description: 入了哪格 → 装着哪单
+- id: ASSOC-ML-ORDER-CODE
+  sourceAggregate: OBJ-ML-ORDER
+  targetAggregate: OBJ-ML-PICKUP-CODE
+  associationType: REFERENCE
+  sourceRole: 取餐码
+  targetRole: 对应订单
+  cardinality: ONE_TO_ONE
+  referenceField: pickupCodeId
+  description: 取餐码 → 对应订单
+- id: ASSOC-ML-TICKET-ORDER
+  sourceAggregate: OBJ-ML-KITCHEN-TICKET
+  targetAggregate: OBJ-ML-ORDER
+  associationType: REFERENCE
+  sourceRole: 为哪单做
+  targetRole: 工单
+  cardinality: MANY_TO_ONE
+  referenceField: orderId
+  description: 为哪单做 → 工单
+- id: ASSOC-ML-CELL-CABINET
+  sourceAggregate: OBJ-ML-CELL
+  targetAggregate: OBJ-ML-CABINET
+  associationType: REFERENCE
+  sourceRole: 属于哪柜
+  targetRole: 格口
+  cardinality: MANY_TO_ONE
+  referenceField: cabinetId
+  description: 属于哪柜 → 格口
+- id: ASSOC-ML-CABINET-SITE
+  sourceAggregate: OBJ-ML-CABINET
+  targetAggregate: OBJ-ML-SITE
+  associationType: REFERENCE
+  sourceRole: 放在哪
+  targetRole: 柜机
+  cardinality: MANY_TO_ONE
+  referenceField: siteId
+  description: 放在哪 → 柜机
+- id: ASSOC-ML-STOCK-MEAL
+  sourceAggregate: OBJ-ML-STOCK
+  targetAggregate: OBJ-ML-MEAL
+  associationType: REFERENCE
+  sourceRole: 哪款余量
+  targetRole: 库存
+  cardinality: MANY_TO_ONE
+  referenceField: mealId
+  description: 哪款余量 → 库存
+- id: ASSOC-ML-STOCK-SITE
+  sourceAggregate: OBJ-ML-STOCK
+  targetAggregate: OBJ-ML-SITE
+  associationType: REFERENCE
+  sourceRole: 哪点余量
+  targetRole: 库存
+  cardinality: MANY_TO_ONE
+  referenceField: siteId
+  description: 哪点余量 → 库存
+- id: ASSOC-ML-NOTIFY-ORDER
+  sourceAggregate: OBJ-ML-NOTIFY
+  targetAggregate: OBJ-ML-ORDER
+  associationType: REFERENCE
+  sourceRole: 通知哪单
+  targetRole: 通知
+  cardinality: MANY_TO_ONE
+  referenceField: orderId
+  description: 通知哪单 → 通知
+- id: ASSOC-ML-EXCEPTION-ORDER
+  sourceAggregate: OBJ-ML-EXCEPTION
+  targetAggregate: OBJ-ML-ORDER
+  associationType: REFERENCE
+  sourceRole: 哪单失败
+  targetRole: 异常
+  cardinality: MANY_TO_ONE
+  referenceField: orderId
+  description: 哪单失败 → 异常
+- id: ASSOC-ML-HOLDING-CELL
+  sourceAggregate: OBJ-ML-HOLDING-LOG
+  targetAggregate: OBJ-ML-CELL
+  associationType: REFERENCE
+  sourceRole: 记哪格温
+  targetRole: 保温记录
+  cardinality: MANY_TO_ONE
+  referenceField: cellId
+  description: 记哪格温 → 保温记录
+- id: ASSOC-ML-REFUND-ORDER
+  sourceAggregate: OBJ-ML-REFUND
+  targetAggregate: OBJ-ML-ORDER
+  associationType: REFERENCE
+  sourceRole: 退哪单
+  targetRole: 退款
+  cardinality: MANY_TO_ONE
+  referenceField: orderId
+  description: 退哪单 → 退款
+- id: ASSOC-ML-CODE-CELL
+  sourceAggregate: OBJ-ML-PICKUP-CODE
+  targetAggregate: OBJ-ML-CELL
+  associationType: REFERENCE
+  sourceRole: 开哪格
+  targetRole: 取餐码
+  cardinality: MANY_TO_ONE
+  referenceField: cellId
+  description: 开哪格 → 取餐码
+data_dictionaries:
+- id: DICT-ML-ORDER-STATUS
+  name: 订单状态字典
+  description: 预订履约状态
+  types:
+  - code: PLACED
+    name: 已下单
+  - code: PAID
+    name: 已支付
+  - code: LOADED
+    name: 已入柜
+  - code: PICKED
+    name: 已取走
+  - code: FALLBACK
+    name: 已改外卖
+  - code: EXPIRED
+    name: 已超时
+- id: DICT-ML-CELL-STATUS
+  name: 格口状态字典
+  description: 格口占用
+  types:
+  - code: EMPTY
+    name: 空闲
+  - code: OCCUPIED
+    name: 占用
+  - code: UNLOCKING
+    name: 开锁中
+  - code: FAULT
+    name: 故障

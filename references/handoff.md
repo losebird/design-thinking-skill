@@ -1,8 +1,8 @@
 # 开工：PRD + Spec + 项目目录
 
-用户**明确确认设计没问题**之后才进入本流程。本步把设计思维结果翻译成 coding agent 能直接动手的开工包，**不把产品写完**。
+用户**明确确认设计没问题**之后才进入本流程。本步把设计思维结果翻译成 coding agent 能直接动手的开工包，**不把产品写完**。糊需求一次填完 12 张核心假设之后仍要等这一句，**不要自动跑**本脚本。
 
-触发说法（同义）：没问题了 / 可以开工 / 出 spec / 出 PRD / 开始做应用 / 交给 coding agent。
+触发说法（同义）：没问题了 / 可以开工 / 出 spec / 出 PRD / 开始做应用 / 交给 coding agent。填完 12 张核心、仪表盘变绿、或用户说「直接做」都还不是开工。
 
 ## 你来执行（不要让用户跑命令）
 
@@ -16,28 +16,36 @@ python3 <skill>/scripts/handoff.py <project.json> [输出目录] [--force] [--co
 docs/idea.md           初始创意（从挑战 / 画像抽出）
 docs/prd.md            产品需求：为什么做、做什么、不做、成功标准
 docs/draft-edited.md   详细设计：页面、API、数据、产品内 Agent
+docs/tasks.md          主路径勾选清单（从切片步骤按 → 拆开）
+docs/eval-contract.md  评测合同：必测指标、评测集、如何算通过
+docs/runbook.md        启动空壳；未知/阻塞/拒绝的系统只 mock
 docs/test-cases.md     从页面 / Agent / 指标抽出的测试
+docs/ontology/         可选：本技能内置本体 yaml + 图谱（没有则不建）
 AGENTS.md              给 coding agent 的开工指令
-README.md              怎么跑空壳
+README.md              怎么跑空壳（空壳不是产品）
 DESIGN.md              视觉与组件规范（Genesis）
 frontend/              Vite + React + TypeScript + Tailwind + shadcn/ui（:5173，/api → :8000）
 backend/               FastAPI + uv + SQLite + 产品内 Agent（:8000，密钥在服务端）
 ```
 
-空壳只有 `/` 与 `/agent`。推断出的业务页面写在 `docs/draft-edited.md`，由 coding agent 补进 `frontend/`。
+空壳只有 `/` 与 `/agent`，空壳不是产品。推断出的业务页面写在 `docs/draft-edited.md`，由 coding agent 补进 `frontend/`。
+
+企业原件在项目目录 `sources/`（与 `project.json` 同级）。开工包不搬运原件、不做 PDF 预览。入选 / 已确认已由 `validate.py` 要求引用文件名+摘录；糊需求没有 `sources/` 仍可开工，包里写清全是假设（工作流候选、结果待确认、指标未跑）。指标 `通过` 的 proof 须是仓库内已有文件。试点/生产通过须有用户授权原话。
+
+可选本体：若项目旁已有 `ontology_*/yaml/` 或 `docs/ontology/`，脚本拷进开工包 `docs/ontology/`，并在 `AGENTS.md` 写明 V1 只实现切片里的对象/行为、不得铺满全部聚合。没有本体产物则不要建空目录，也不要把缺本体写成缺口。方法见 `ontology.md`。
 
 然后：
 
 1. 打开生成的 `docs/prd.md`、`docs/draft-edited.md`，补全所有 `【待补】`。
-2. 页面 / API / Agent 工具优先从 `tables.slice`（选定机制、切片步骤）和 `tables.environment` 收口，盒子原则与选中点子作补充，必须标「假设」。故事板分格是用户流程，不是产品页面；失败格做成对应页的错误态，不要按格拆路由。切片规定 Agent 只读时，Spec 不要求写工具。现场条件里硬件/协议为未知时，开锁与柜机只 mock。
-3. 必测指标 `status=未跑` 或证据为示例/模拟的，写入「仍是假设」，不进 PRD 成功标准。不编造用户原话、数字、来源 URL。缺证据就写「未填写」或「假设」。
+2. 页面 / API / 对象 / Agent 工具只从 `tables.slice`（选定机制、切片步骤）和 `tables.environment` 收口。对象名、字段、`/api/…` 路径从切片步骤原文拆（例如「写入一条未完（机台+工单+风险）」→ 未完项 / 机台、工单、风险）。无切片则 Spec 标【待补】，**不要**按「下单 / 预约 / 开柜」等关键词发明预约页、取件页或 Appointment。盒子原则与选中点子作补充，必须标「假设」。故事板分格是用户流程，不是产品页面；失败格做成对应页的错误态。切片规定 Agent 只读时，Spec 不要求写工具。未知 / 阻塞 / 拒绝访问的系统或接口只 mock，禁止对接未确认的真实系统。
+3. 必测指标 `status=未跑` 或证据为示例/模拟的，写入「仍是假设」和 `docs/eval-contract.md`，不进 PRD 成功标准。不编造用户原话、数字、来源 URL。缺证据就写「未填写」或「假设」。
 4. 把下面片段合并进 `project.json`，再 `--all` 渲染仪表盘。
 
 ```json
 "handoff": {
   "generatedAt": "<脚本打印的时间>",
   "confirmedBy": "user",
-  "files": ["docs/idea.md", "docs/prd.md", "docs/draft-edited.md", "docs/test-cases.md", "AGENTS.md", "README.md", "DESIGN.md", "frontend/", "backend/"]
+  "files": ["docs/idea.md", "docs/prd.md", "docs/draft-edited.md", "docs/tasks.md", "docs/eval-contract.md", "docs/runbook.md", "docs/test-cases.md", "AGENTS.md", "README.md", "DESIGN.md", "frontend/", "backend/"]
 }
 ```
 
@@ -51,7 +59,7 @@ backend/               FastAPI + uv + SQLite + 产品内 Agent（:8000，密钥�
 
 ## 入场条件
 
-清单由 `dev/build.py` 根据 `tools.json` → `gates.handoffBlock` / 交付 `core:1` 生成。交付表为空只警告，不阻断。
+清单由 `dev/build.py` 根据 `tools.json` → `gates.handoffBlock` / `handoffBlockEnterprise` / 交付 `core:1` 生成。糊需求与未选入口：交付表为空只警告，不阻断。企业入口缺切片表或现场调查表则阻断（行可全是未知）。
 
 <!-- gates:handoff:start -->
 阻断缺口（缺任一则不生成）：
@@ -60,6 +68,11 @@ backend/               FastAPI + uv + SQLite + 产品内 Agent（:8000，密钥�
 - PoV `define.pov`
 - 丘吉尔矩阵至少 1 条 `selected: true`
 - 盒子原则 `prototype.box`（名称、标语或已填内容）
+
+企业入口额外阻断（`meta.entry=enterprise`；行可全是未知，但表不能空）：
+
+- 纵向切片 `tables.slice`（企业入口；行可全是未知）
+- 现场条件调查 `tables.environment`（企业入口；行可全是未知）
 
 降级提醒（仍生成，写入文档）：
 
@@ -74,7 +87,7 @@ backend/               FastAPI + uv + SQLite + 产品内 Agent（:8000，密钥�
 - 验收与移交 `tables.handover`
 <!-- gates:handoff:end -->
 
-交付表写入 PRD 第 11–13 节（工作流 / 结果约定 / 现场条件）、Spec 第 11–12 节（切片 / 指标）。Spec 第 13 节是试点 / 移交 / 改进，属于**开工后现场日志**，不进入本包 V1 验收。这些表同时约束第 4–8 节的页面 / API / Agent / 验收。方法见 `delivery.md`。空表不阻断开工。
+交付表写入 PRD 第 11–13 节（工作流 / 结果约定 / 现场条件）、Spec 第 11–12 节（切片 / 指标）。Spec 第 13 节是试点 / 移交 / 改进，属于**开工后现场日志**，不进入本包 V1 验收。这些表同时约束第 4–8 节的页面 / API / Agent / 验收。方法见 `delivery.md`。糊需求空表不阻断开工；企业入口切片与现场调查不能空。
 
 未关闭的 `toVerify` 不阻断开工，必须原样写入 PRD / Spec 的「仍是假设」。
 

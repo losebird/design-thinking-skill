@@ -1,0 +1,532 @@
+{
+  "meta": {
+    "project": "来料快检",
+    "name": "来料快检",
+    "challenge": "质检员拍一张照片就能知道这块料有没有划痕。",
+    "phase": "reflect",
+    "macro": "converge",
+    "generatedBy": "ai",
+    "entry": "oneshot",
+    "deliveryStage": "evaluation",
+    "domainTerms": [
+      "工单",
+      "来料",
+      "质检",
+      "划痕",
+      "批次"
+    ],
+    "ontology": {
+      "status": "skipped"
+    }
+  },
+  "personas": [
+    {
+      "id": "p1",
+      "name": "质检员 老陈",
+      "avatar": "🔍",
+      "snapshot": "46 岁 · 机加车间来料口 · 上白班 · 每班过 80–120 件",
+      "tags": [
+        "来料口",
+        "灯光差",
+        "要留痕"
+      ],
+      "jobs": {
+        "functional": "在来料口把有划痕的料拦下来，并留下可追溯记录",
+        "emotional": "别再被下道工序骂漏检",
+        "social": "班长问起来能拿出照片和判定"
+      },
+      "pains": [
+        {
+          "id": "pp1",
+          "text": "灯光差，肉眼看划痕要凑很近，一班下来眼睛疼"
+        },
+        {
+          "id": "pp2",
+          "text": "判定写在纸上，对不上批次号，出了问题说不清"
+        }
+      ],
+      "behaviors": [
+        {
+          "time": "07:40",
+          "action": "开灯、擦台面、拿卡尺和手电筒"
+        },
+        {
+          "time": "10:15",
+          "action": "对一件有争议的料喊班长过来看，口头说「好像有道印」"
+        },
+        {
+          "time": "16:20",
+          "action": "把纸质判定单塞进文件夹，批次号有时漏写"
+        }
+      ],
+      "motivation": "过得快、判得清、出事能拿出证据",
+      "quote": "「你让我拍张照，总比我口头说有道印强。」",
+      "imagePrompt": "46 岁中国工厂质检员在来料台前拿手电筒看金属件，写实插画",
+      "toVerify": [
+        "跟一班来料口，统计争议件有多少是灯光问题",
+        "问班长：现在漏检追责靠什么记录"
+      ]
+    }
+  ],
+  "empathyMap": {
+    "personaId": "p1",
+    "view": "simple",
+    "sees": [
+      {
+        "id": "e1",
+        "text": "来料台一侧灯光被货架挡住",
+        "evidence": "assumed"
+      },
+      {
+        "id": "e2",
+        "text": "纸质判定单油污、批次号涂改",
+        "evidence": "assumed"
+      }
+    ],
+    "hears": [
+      {
+        "id": "h1",
+        "text": "下道工序喊「这批又有划痕」",
+        "evidence": "inferred"
+      },
+      {
+        "id": "h2",
+        "text": "班长说「你写清楚点」",
+        "evidence": "inferred"
+      }
+    ],
+    "says": [
+      {
+        "id": "s1",
+        "text": "「这道印算不算划痕，我不敢定」",
+        "evidence": "inferred"
+      },
+      {
+        "id": "s2",
+        "text": "「我看过了，没问题」",
+        "evidence": "inferred"
+      }
+    ],
+    "does": [
+      {
+        "id": "d1",
+        "text": "拿手电筒斜照，凑近看 10 秒",
+        "evidence": "assumed"
+      },
+      {
+        "id": "d2",
+        "text": "争议件先放旁边，等班长空了再看",
+        "evidence": "assumed"
+      }
+    ],
+    "thinks": [
+      {
+        "id": "t1",
+        "text": "判严了卡住产线，判松了自己背锅",
+        "evidence": "inferred"
+      },
+      {
+        "id": "t2",
+        "text": "照片留下至少对得上这件料",
+        "evidence": "inferred"
+      }
+    ],
+    "feels": [
+      {
+        "id": "f1",
+        "text": "怕漏检被点名",
+        "evidence": "inferred"
+      },
+      {
+        "id": "f2",
+        "text": "眼睛酸、班末不想再凑近看",
+        "evidence": "assumed"
+      }
+    ],
+    "pains": [
+      {
+        "id": "p1",
+        "text": "判定留不下可对上批次的证据",
+        "evidence": "inferred"
+      },
+      {
+        "id": "p2",
+        "text": "灯光和疲劳让细划痕看不准",
+        "evidence": "inferred"
+      }
+    ],
+    "gains": [
+      {
+        "id": "g1",
+        "text": "一张图对应一件料、一个批次",
+        "evidence": "assumed"
+      },
+      {
+        "id": "g2",
+        "text": "模型给建议，人点确认才算数",
+        "evidence": "assumed"
+      }
+    ],
+    "contradictions": [
+      {
+        "a": "s2",
+        "b": "t1",
+        "insight": "口头说没问题，心里在赌会不会被下道退回"
+      },
+      {
+        "a": "s1",
+        "b": "d2",
+        "insight": "不敢自己定的件，实际是在等班长，不是在等更好的灯"
+      }
+    ],
+    "coreInsight": "老陈缺的不是再一只手电筒，而是一张能对上批次的判定留痕，且争议件不必口头堵在台边。",
+    "toVerify": [
+      "观察一班争议件有多少在等班长",
+      "问下道工序退回时有没有照片",
+      "测：只看一张图，班长能否做出与现场一致的判定"
+    ]
+  },
+  "define": {
+    "jtbd": {
+      "situation": "当来料口灯光差、一班要过上百件、后面工序在催时",
+      "motivation": "我想把有没有划痕一次说清并留下对得上批次的记录",
+      "outcome": "这样我不用口头赌，也不用等班长空了才过件",
+      "functional": "拍照判定并留下批次证据",
+      "emotional": "不被漏检追责",
+      "social": "班长问起拿得出图"
+    },
+    "pov": {
+      "format": "standard",
+      "user": "来料口要在班内过完一批金属件的质检员",
+      "need": "用一张现场照片把划痕判定留下来，并让人确认后才算数",
+      "insight": "他们已经在拿手电筒斜照，卡点是判定写在纸上对不上批次、争议件只能口头等班长"
+    },
+    "hmw": [
+      {
+        "id": "h1",
+        "text": "我们可以如何让一张来料照片变成可确认的判定草稿？",
+        "star": true
+      },
+      {
+        "id": "h2",
+        "text": "我们可以如何让争议件不必把班长喊到台边？",
+        "star": true
+      }
+    ],
+    "toVerify": [
+      "核对质检员是否已经在用手机拍争议件",
+      "问工艺：划痕判定最少要哪些字段才能入账"
+    ]
+  },
+  "ideate": {
+    "matrix": {
+      "mode": "value",
+      "items": [
+        {
+          "id": "x1",
+          "text": "拍照生成划痕判定草稿，质检员确认后入账",
+          "x": 4,
+          "y": 5,
+          "note": "糊需求假设方向：沿用已有拍照习惯，V1 只做这一条链路",
+          "selected": true
+        },
+        {
+          "id": "x2",
+          "text": "对接未知 MES 自动锁批次",
+          "x": 2,
+          "y": 4,
+          "note": "现场系统未知，不能当 V1"
+        }
+      ]
+    }
+  },
+  "prototype": {
+    "box": {
+      "type": "解决方案盒子",
+      "logo": "📷",
+      "name": "来料快检",
+      "slogan": "拍一张，留下判定",
+      "benefits": [
+        {
+          "id": "b1",
+          "text": "一张图对一件料、一个批次"
+        },
+        {
+          "id": "b2",
+          "text": "模型只给建议，人点确认才入账"
+        }
+      ],
+      "features": [
+        {
+          "id": "f1",
+          "text": "拍照或选图生成判定草稿"
+        },
+        {
+          "id": "f2",
+          "text": "质检员确认后才写入记录（V1 mock）"
+        }
+      ],
+      "who": "来料口质检员老陈",
+      "why": "判定写在纸上对不上批次，争议件只能口头等班长",
+      "toVerify": [
+        "盒子名是否被质检听懂",
+        "「确认后才入账」是否符合工艺习惯"
+      ]
+    },
+    "plan": {
+      "kind": "service",
+      "fidelity": 1,
+      "learn": "质检员是否愿意先拍照再确认，而不是先口头过件？",
+      "core": "拍照 → 草稿 → 确认"
+    }
+  },
+  "tables": {
+    "workflows": {
+      "toVerify": [
+        "跟一班来料口",
+        "看纸质单怎么对批次"
+      ],
+      "rows": [
+        {
+          "id": "wf1",
+          "name": "肉眼过件写纸单",
+          "trigger": "货到齐，班长喊过料",
+          "steps": "拿手电筒斜照 → 口头判定 → 写纸单 → 有时漏批次号",
+          "fallback": "争议件放旁边等班长",
+          "evidence": "假设",
+          "source": "一句话需求（AI 假设，未做现场）",
+          "disposition": "候选",
+          "freq": "每日",
+          "cost": "中",
+          "stopCost": "高",
+          "worth": "高频痛点假设；入选须原话/观察，本包 generatedBy=ai 故保持候选"
+        },
+        {
+          "id": "wf2",
+          "name": "争议件喊班长",
+          "trigger": "不敢自己定",
+          "steps": "把件放到台边 → 喊班长 → 班长空了才看",
+          "fallback": "先放行再被下道退回",
+          "evidence": "推断",
+          "source": "画像「等班长空了再看」（AI 假设）",
+          "disposition": "候选",
+          "freq": "每日",
+          "cost": "高",
+          "stopCost": "中",
+          "worth": "说明争议件在堵台面；不是 V1 自动判定"
+        }
+      ]
+    },
+    "outcome": {
+      "toVerify": [
+        "问工艺谁拍板 V1 范围",
+        "非目标是否漏了自动锁批次"
+      ],
+      "rows": [
+        {
+          "id": "oc1",
+          "kind": "结果",
+          "statement": "质检员用一张照片提交后，能看到判定草稿并确认入账或驳回",
+          "evidence": "假设",
+          "owner": "待确认",
+          "check": "主路径演示：拍照→草稿→确认→记录可见",
+          "status": "待确认"
+        },
+        {
+          "id": "oc2",
+          "kind": "范围",
+          "statement": "V1：拍照/选图 → 抽出批次与划痕建议 → 人确认 → 写入 mock 记录",
+          "evidence": "假设",
+          "owner": "待确认",
+          "check": "对照切片步骤",
+          "status": "待确认"
+        },
+        {
+          "id": "oc3",
+          "kind": "非目标",
+          "statement": "不对接未知 MES 自动锁批次；不做尺寸全检、硬度、成分；产品内 Agent 不替人质检员确认",
+          "evidence": "假设",
+          "owner": "待确认",
+          "check": "矩阵未选项 + 现场调查未知系统",
+          "status": "待确认"
+        },
+        {
+          "id": "oc4",
+          "kind": "基线",
+          "statement": "当前：手电筒+纸单，批次常对不上（未测）",
+          "evidence": "假设",
+          "owner": "待确认",
+          "check": "对照未跑指标",
+          "status": "待确认"
+        }
+      ]
+    },
+    "environment": {
+      "toVerify": [
+        "问现在用哪套 MES",
+        "有没有允许写入的账号"
+      ],
+      "rows": [
+        {
+          "id": "en1",
+          "area": "系统",
+          "class": "内部",
+          "finding": "来料 MES / 质检后台未确认",
+          "evidence": "假设",
+          "access": "未知",
+          "gap": "缺系统名与接口文档；V1 只 mock",
+          "owner": "未知",
+          "status": "未知"
+        },
+        {
+          "id": "en2",
+          "area": "接口",
+          "class": "内部",
+          "finding": "写入质检记录未授权",
+          "evidence": "假设",
+          "access": "不适用",
+          "nAReason": "V1 不对接真实 MES，页面内确认写入 mock；真实写入须另授权",
+          "gap": "无授权原话",
+          "owner": "未知",
+          "status": "不适用"
+        },
+        {
+          "id": "en3",
+          "area": "组织",
+          "class": "内部",
+          "finding": "谁有权确认入账尚未指定",
+          "evidence": "假设",
+          "access": "未知",
+          "gap": "缺确认人",
+          "owner": "未知",
+          "status": "未知"
+        }
+      ]
+    },
+    "slice": {
+      "toVerify": [
+        "跟工艺走一遍最小判定字段",
+        "确认 Agent 只读是否可接受"
+      ],
+      "rows": [
+        {
+          "id": "sl1",
+          "kind": "选定机制",
+          "detail": "主路径用规则+质检软件。产品内 Agent 只读：查判定记录。不向 MES 自动锁批次。现场系统未知，V1 全部 mock。",
+          "evidence": "假设",
+          "status": "待确认"
+        },
+        {
+          "id": "sl2",
+          "kind": "切片步骤",
+          "detail": "质检员拍照或选图 → 抽出批次与划痕建议 → 生成判定草稿 → 人确认入账或驳回 → 查记录",
+          "evidence": "假设",
+          "status": "待确认",
+          "rollback": "识别失败则改手工填字段；未确认不得入账"
+        },
+        {
+          "id": "sl3",
+          "kind": "风险",
+          "detail": "照片看不出批次；模型误判划痕",
+          "evidence": "假设",
+          "status": "候选",
+          "rollback": "草稿停留待确认；误判由人驳回"
+        }
+      ]
+    },
+    "evalMetrics": {
+      "toVerify": [
+        "评测集从哪来",
+        "不要把演示标通过"
+      ],
+      "rows": [
+        {
+          "id": "em1",
+          "metric": "一张图抽出批次与划痕建议",
+          "kind": "AI",
+          "criterion": "20 张真实来料图中 ≥70% 字段可被质检直接用",
+          "evalSet": "未收集",
+          "required": true,
+          "source": "切片步骤",
+          "status": "未跑",
+          "proof": ""
+        },
+        {
+          "id": "em2",
+          "metric": "确认后记录可见",
+          "kind": "界面",
+          "criterion": "确认后 3 秒内状态从草稿变为已入账或已驳回",
+          "required": true,
+          "source": "结果约定",
+          "status": "未跑",
+          "proof": ""
+        }
+      ]
+    },
+    "pilot": {
+      "rows": [
+        {
+          "id": "pi1",
+          "category": "授权",
+          "summary": "哪条产线、哪个质检账号、可否写入 MES 均未知",
+          "scope": "试点",
+          "status": "未知",
+          "proof": "现场调查组织/接口为未知，不要标通过",
+          "owner": "待确认"
+        },
+        {
+          "id": "pi2",
+          "category": "技术",
+          "summary": "本地用 mock 记录演示拍照→草稿→确认",
+          "scope": "本地",
+          "status": "待处理",
+          "proof": "",
+          "owner": "产品"
+        }
+      ]
+    },
+    "handover": {
+      "rows": [
+        {
+          "id": "ho1",
+          "category": "验收",
+          "summary": "主路径可演示；抽字段指标未跑，不得写成通过",
+          "status": "待处理",
+          "proof": "指标仍为未跑",
+          "owner": "待确认"
+        },
+        {
+          "id": "ho2",
+          "category": "移交",
+          "summary": "工艺侧确认人未指定",
+          "status": "阻塞",
+          "proof": "",
+          "owner": "待定"
+        }
+      ]
+    }
+  },
+  "handoff": {
+    "generatedAt": "2026-12-02T11:38:00",
+    "confirmedBy": "user",
+    "product": "来料快检",
+    "slug": "app-6696efe4",
+    "files": [
+      "docs/idea.md",
+      "docs/prd.md",
+      "docs/draft-edited.md",
+      "docs/tasks.md",
+      "docs/eval-contract.md",
+      "docs/runbook.md",
+      "docs/test-cases.md",
+      "AGENTS.md",
+      "README.md",
+      "DESIGN.md",
+      "frontend/",
+      "backend/"
+    ],
+    "gaps": [
+      "故事板 storyboard（Spec 主路径会变弱）"
+    ]
+  }
+}

@@ -5,9 +5,11 @@
       python3 validate.py --selftest
 输出 ❌ 错误（会导致页面异常，必须修正）与 ⚠️ 提醒（质量问题，建议修正）。
 有错误时退出码为 1。render.py 渲染前也会自动运行本检查。
-交付表：入选无原话/观察、通过无真实证据、未知无原因、本地冒充试点 → ❌。
+交付表：入选无原话/观察、通过无真实证据、未知无原因、本地冒充试点、
+入选/已确认无确认日志、企业入口无原件引用、指标通过的 proof 不是已有文件、
+试点/生产通过无授权原话 → ❌。
 """
-import json, re, sys, pathlib
+import json, re, sys, pathlib, tempfile
 from gates import (
     registry,
     check_enter,
@@ -34,6 +36,14 @@ EV_FIRSTHAND = {"原话", "观察", "quote", "observed"}
 EM_ZONES = ["sees", "hears", "says", "does", "thinks", "feels", "pains", "gains"]
 DEMO_PROOF_RE = re.compile(r"示例|模拟|mock|假数据|fixture|演示数据", re.I)
 LOCAL_PROOF_RE = re.compile(r"本地|角色扮演|纸板|演示")
+FILE_TOKEN_RE = re.compile(
+    r"(?:sources[/\\])?[^\s,;，；()（）\[\]「」\"']+?\.(?:md|txt|pdf|png|jpe?g|webp|json|csv|log|html|docx|xlsx)",
+    re.I,
+)
+AUTH_RE = re.compile(r"授权|准许|同意(?:试点|上线|生产|部署)|允许写入|可以写入")
+SITE_RE = re.compile(r"店|门店|站点|柜点|场地|账号|账户")
+WRITE_RE = re.compile(r"写入|只读|不可写|不能写|允许写|禁止写")
+CONF_KINDS = {"范围", "非目标", "切片", "接口", "责任人", "工作流", "试点", "其他"}
 
 
 def _txt(v):
@@ -54,7 +64,102 @@ def _row_label(r, *keys):
     return _txt(r.get("id")) or "?"
 
 
-def check(d):
+def _looks_like_path(text):
+    t = _txt(text).split()[0] if _txt(text) else ""
+    t = t.strip("()（）[]「」\"'")
+    if not t:
+        return False
+    if "/" in t or "\\" in t:
+        return True
+    return bool(re.search(r"\.(md|txt|pdf|png|jpe?g|webp|json|csv|log|html|docx|xlsx)$", t, re.I))
+
+
+def _path_tokens(text):
+    t = _txt(text)
+    if not t:
+        return []
+    out = []
+    first = t.split()[0].strip("()（）[]「」\"'")
+    if _looks_like_path(first):
+        out.append(first)
+    for m in FILE_TOKEN_RE.finditer(t):
+        tok = m.group(0).strip("()（）[]「」\"'")
+        if tok and tok not in out:
+            out.append(tok)
+    return out
+
+
+def resolve_existing(root, text):
+    """在 project.json 所在目录内解析 proof/source 路径；找不到返回 None。"""
+    if not root:
+        return None
+    root = pathlib.Path(root)
+    try:
+        root = root.resolve()
+    except OSError:
+        return None
+    for token in _path_tokens(text):
+        p = pathlib.Path(token)
+        cands = []
+        if p.is_absolute():
+            cands.append(p)
+        else:
+            cands.append(root / token)
+            name = pathlib.Path(token).name
+            cands.append(root / "sources" / name)
+            norm = str(token).replace("\\", "/")
+            if not norm.startswith("sources/"):
+                cands.append(root / "sources" / token)
+        for c in cands:
+            try:
+                rp = c.resolve()
+                rp.relative_to(root)
+                if rp.is_file():
+                    return rp
+            except (OSError, ValueError):
+                continue
+    return None
+
+
+def _valid_conf(r):
+    return bool(_txt(r.get("who")) and _txt(r.get("what")) and _txt(r.get("when")))
+
+
+def _covers(conf, row, *keys):
+    """确认日志覆盖某行：who/what/when 齐全，且 what/note/source 能对上 id 或正文。"""
+    if not _valid_conf(conf):
+        return False
+    blob = " ".join(_txt(conf.get(k)) for k in ("what", "note", "source"))
+    rid = _txt(row.get("id"))
+    if rid and rid in blob:
+        return True
+    for k in keys:
+        t = _txt(row.get(k))
+        if not t:
+            continue
+        if t in blob:
+            return True
+        n = 6 if len(t) >= 6 else min(4, len(t))
+        if n and t[:n] in blob:
+            return True
+    ck, rk = _txt(conf.get("kind")), _txt(row.get("kind"))
+    if ck and rk and ck == rk:
+        stmt = _txt(row.get("statement")) or _txt(row.get("name")) or _txt(row.get("finding"))
+        if stmt:
+            n = 6 if len(stmt) >= 6 else min(4, len(stmt))
+            if n and stmt[:n] in blob:
+                return True
+    return False
+
+
+def _find_cover(confs, row, *keys):
+    for c in confs:
+        if _covers(c, row, *keys):
+            return c
+    return None
+
+
+def check(d, root=None):
     E, W = [], []
     err, warn = E.append, W.append
     if not isinstance(d, dict):
@@ -81,6 +186,33 @@ def check(d):
     gb = meta.get("generatedBy", "ai")
     if gb not in ("ai", "mixed", "human"):
         err(f"meta.generatedBy 只能是 ai / mixed / human，当前为 {gb!r}")
+    entry = meta.get("entry")
+    if entry not in (None, "", "enterprise", "oneshot"):
+        err(f"meta.entry 只能是 enterprise / oneshot，当前为 {entry!r}")
+    dstages = {s["k"] for s in (reg.get("deliveryStages") or [])}
+    ds = meta.get("deliveryStage")
+    if ds and dstages and ds not in dstages:
+        err(f"meta.deliveryStage 不合法：{ds!r}，应为 {sorted(dstages)}")
+    ont = meta.get("ontology")
+    if ont not in (None, ""):
+        if not isinstance(ont, dict):
+            err("meta.ontology 应为对象（status / workdir / copiedTo）")
+        else:
+            ost = ont.get("status")
+            if ost not in (None, "", "none", "skipped", "generated"):
+                err(f"meta.ontology.status 只能是 none / skipped / generated，当前为 {ost!r}")
+            if ost == "generated":
+                hit = False
+                for key in ("copiedTo", "workdir"):
+                    p = _txt(ont.get(key))
+                    if p and resolve_existing(root, p):
+                        hit = True
+                if root is not None:
+                    r = pathlib.Path(root)
+                    if (r / "docs" / "ontology").is_dir() or any(r.glob("ontology_*/yaml")):
+                        hit = True
+                if not hit:
+                    warn("meta.ontology.status=generated 但未找到 docs/ontology/ 或 ontology_*/yaml：图谱还没拷进项目")
 
     # 阶段入场条件：清单在 tools.json → gates.enter（⚠️，可「我知道，先继续」）
     for w in check_enter(d):
@@ -376,9 +508,9 @@ def check(d):
 
     # 通用看板 / 表格 / 环形图
     pre = {}
-    root = pathlib.Path(__file__).resolve().parent.parent / "presets"
+    preset_dir = pathlib.Path(__file__).resolve().parent.parent / "presets"
     for g in ("boards", "tables", "radials"):
-        f = root / f"{g}.json"
+        f = preset_dir / f"{g}.json"
         pre[g] = json.loads(f.read_text("utf-8")) if f.exists() else {}
     for key, b in (d.get("boards") or {}).items():
         cols = b.get("columns") or (pre["boards"].get(key) or {}).get("columns")
@@ -423,13 +555,18 @@ def check(d):
         ids(f"radials.{key}.items", r.get("items") or [])
         if len(r.get("items") or []) > 8:
             warn(f"radials.{key} 超过 8 项，建议保持聚焦")
-    check_delivery_tables(d, err, warn, gb)
+    check_delivery_tables(d, err, warn, gb, root=root)
     return E, W
 
 
-def check_delivery_tables(d, err, warn, gb):
-    """交付画布硬规则：入选须有原话/观察、通过须有真实证据、未知须写原因、本地不能冒充试点。"""
+def check_delivery_tables(d, err, warn, gb, root=None):
+    """交付画布硬规则：入选须有原话/观察、通过须有真实证据、未知须写原因、本地不能冒充试点。
+    另：入选/已确认须有确认日志；企业入口须引用 sources/ 原件；指标通过的 proof 须是已有文件；
+    试点/生产通过须有授权原话。design-only 示例不跑这些证据门禁。"""
     tables = d.get("tables") if isinstance(d.get("tables"), dict) else {}
+    meta = d.get("meta") if isinstance(d.get("meta"), dict) else {}
+    design_only = meta.get("example") == "design-only"
+    enterprise = meta.get("entry") == "enterprise"
 
     def rows(key):
         return _table_rows(tables, key)
@@ -439,6 +576,28 @@ def check_delivery_tables(d, err, warn, gb):
             err(f"{path}（{nm}）{field} 只能是 {' / '.join(allowed)}，当前为 {val!r}")
             return False
         return True
+
+    confs = rows("confirmations")
+    for r in confs:
+        nm = _row_label(r, "what", "kind")
+        enum_ok(_txt(r.get("kind")), CONF_KINDS, "tables.confirmations", nm, "kind")
+
+    def require_log(row, path, nm, verb, *keys):
+        if design_only:
+            return None
+        cover = _find_cover(confs, row, *keys)
+        if not cover:
+            err(f"{path}（{nm}）标为{verb}但确认日志没有对应行：没有记录不能改成{verb}。技能不能替客户点头")
+            return None
+        if enterprise:
+            excerpt = _txt(cover.get("note"))
+            blob = " ".join(_txt(cover.get(k)) for k in ("source", "note", "what")) + " " + _txt(row.get("source"))
+            hit = resolve_existing(root, blob)
+            if not excerpt:
+                err(f"{path}（{nm}）企业入口{verb}须在确认日志摘录原件片段（filename + excerpt）")
+            elif not hit:
+                err(f"{path}（{nm}）企业入口{verb}须引用 sources/ 下已有原件（文件名+摘录），当前出处对不上文件")
+        return cover
 
     for r in rows("workflows"):
         nm = _row_label(r, "name")
@@ -455,6 +614,7 @@ def check_delivery_tables(d, err, warn, gb):
                 err(f"tables.workflows（{nm}）入选但 source 为空：须写出来源（访谈/观察记录）")
             elif gb == "ai":
                 err(f"tables.workflows（{nm}）入选标了{ev}，但 generatedBy=ai：AI 不能编造原话/观察来入选。改成候选，或把 generatedBy 改为 mixed/human 并补上真实来源")
+            require_log(r, "tables.workflows", nm, "入选", "name")
         elif ev in EV_FIRSTHAND and gb == "ai":
             warn(f"tables.workflows（{nm}）标为{ev}，但 generatedBy=ai：AI 不能编造原话/观察，请改为推断/假设，或把 generatedBy 改为 mixed/human")
 
@@ -462,11 +622,16 @@ def check_delivery_tables(d, err, warn, gb):
         nm = _row_label(r, "metric")
         st, proof = _txt(r.get("status")), _txt(r.get("proof"))
         enum_ok(st, {"未跑", "进行中", "通过", "警告", "失败"}, "tables.evalMetrics", nm, "status")
-        if st == "通过":
+        if st == "通过" and not design_only:
             if not proof:
                 err(f"tables.evalMetrics（{nm}）status=通过 但 proof 为空：无证据不得写通过")
             elif DEMO_PROOF_RE.search(proof):
                 err(f"tables.evalMetrics（{nm}）status=通过 但证据是示例/模拟：示例数据不得写通过，改为警告或未跑")
+            elif not resolve_existing(root, proof):
+                if not _path_tokens(proof):
+                    err(f"tables.evalMetrics（{nm}）status=通过 但 proof 不是文件路径：通过的证据须是仓库内已有文件")
+                else:
+                    err(f"tables.evalMetrics（{nm}）status=通过 但 proof 指向的文件不存在：须是 project.json 旁已有路径")
         elif st in ("警告", "失败") and not proof:
             warn(f"tables.evalMetrics（{nm}）status={st} 但 proof 为空：人工接受警告/失败时须在证据列写理由")
 
@@ -486,17 +651,32 @@ def check_delivery_tables(d, err, warn, gb):
             err(f"tables.environment（{nm}）access=不适用 须写 nAReason")
         if acc == "拒绝" and st == "未知":
             err(f"tables.environment（{nm}）access=拒绝 不是未知，请改为阻塞或已确认，不要改写成未知")
+        if st == "已确认":
+            require_log(r, "tables.environment", nm, "已确认", "finding", "area")
+
+    slice_has_rollback = any(_txt(s.get("rollback")) for s in rows("slice"))
 
     for r in rows("pilot"):
         nm = _row_label(r, "summary", "category")
         scope, st, proof = _txt(r.get("scope")), _txt(r.get("status")), _txt(r.get("proof"))
         enum_ok(scope, {"本地", "沙箱", "试点", "生产"}, "tables.pilot", nm, "scope")
         enum_ok(st, {"未知", "待处理", "进行中", "通过", "失败", "阻塞", "不适用"}, "tables.pilot", nm, "status")
-        if scope in ("试点", "生产") and st == "通过":
+        if scope in ("试点", "生产") and st == "通过" and not design_only:
             if not proof:
                 err(f"tables.pilot（{nm}）scope={scope} 且 status=通过 但 proof 为空：试点/生产通过须有授权与现场证据")
             elif LOCAL_PROOF_RE.search(proof) or DEMO_PROOF_RE.search(proof):
                 err(f"tables.pilot（{nm}）scope={scope} 标为通过，但证据是本地/示例：本地测试不能冒充试点或生产")
+            else:
+                blob = proof + " " + _txt(r.get("summary"))
+                for c in confs:
+                    kind = _txt(c.get("kind"))
+                    what = _txt(c.get("what"))
+                    if _valid_conf(c) and (kind == "试点" or "试点" in what or "生产" in what or _covers(c, r, "summary")):
+                        blob += " " + " ".join(_txt(c.get(k)) for k in ("what", "note", "source"))
+                if not (AUTH_RE.search(blob) and SITE_RE.search(blob) and WRITE_RE.search(blob)):
+                    err(f"tables.pilot（{nm}）scope={scope} 标为通过，但缺少授权原话（哪家店或哪个账号、可否写入）")
+                if slice_has_rollback and "回滚" not in (proof + _txt(r.get("summary"))):
+                    err(f"tables.pilot（{nm}）切片写了回滚，试点/生产通过行也须写回滚")
 
     for r in rows("handover"):
         nm = _row_label(r, "summary", "category")
@@ -517,6 +697,8 @@ def check_delivery_tables(d, err, warn, gb):
         kind, st = _txt(r.get("kind")), _txt(r.get("status"))
         enum_ok(kind, {"结果", "范围", "非目标", "责任人", "停止条件", "基线"}, "tables.outcome", nm, "kind")
         enum_ok(st, {"待确认", "已确认", "阻塞"}, "tables.outcome", nm, "status")
+        if st == "已确认":
+            require_log(r, "tables.outcome", nm, "已确认", "statement", "kind")
 
 
 def check_desk(dr, err, warn, domain_terms=()):
@@ -689,22 +871,29 @@ def selftest():
     """交付证据规则的最小用例（不读示例文件）。"""
     fails = []
 
-    def run(d):
-        return check(d)
+    def run(d, root=None):
+        return check(d, root=root)
 
-    def expect(d, needle, kind="err"):
-        E, W = run(d)
+    def expect(d, needle, kind="err", root=None):
+        E, W = run(d, root=root)
         pool = E if kind == "err" else W
         if not any(needle in x for x in pool):
             fails.append("missing %s %r in %s" % (kind, needle, pool[:8]))
 
-    def expect_clean_err(d, *needles):
-        E, _ = run(d)
+    def expect_clean_err(d, *needles, root=None):
+        E, _ = run(d, root=root)
         for n in needles:
             if any(n in x for x in E):
                 fails.append("unexpected err %r in %s" % (n, E[:8]))
 
     base = {"meta": {"project": "t", "generatedBy": "ai", "phase": "empathize"}}
+    expect({"meta": {"project": "t", "generatedBy": "ai", "entry": "foo"}}, "meta.entry")
+    expect({"meta": {"project": "t", "generatedBy": "ai", "deliveryStage": "foo"}}, "meta.deliveryStage")
+    expect_clean_err(
+        {"meta": {"project": "t", "generatedBy": "ai", "entry": "oneshot", "deliveryStage": "discovery"}},
+        "meta.entry",
+        "meta.deliveryStage",
+    )
 
     def with_table(key, rows, **meta):
         d = {"meta": dict(base["meta"], **meta), "tables": {key: {"rows": rows}}}
@@ -726,9 +915,67 @@ def selftest():
     expect(shell, "tables.environment 为空", kind="warn")
 
     mixed = with_table("workflows", [{"id": "w1", "name": "加班点外卖", "disposition": "入选", "evidence": "原话", "source": "访谈 T3"}], generatedBy="mixed")
+    expect(mixed, "确认日志")
     expect_clean_err(mixed, "入选须有原话", "generatedBy=ai")
     cand = with_table("workflows", [{"id": "w1", "name": "加班点外卖", "disposition": "候选", "evidence": "推断", "source": "竞品"}])
-    expect_clean_err(cand, "入选")
+    expect_clean_err(cand, "入选", "确认日志", "原件")
+
+    def with_conf(key, rows, confs, **meta):
+        d = with_table(key, rows, **meta)
+        d["tables"]["confirmations"] = {"rows": confs}
+        return d
+
+    conf_wf = [{"id": "c1", "kind": "工作流", "what": "确认加班点外卖入选", "who": "张三", "when": "2026-11-01", "source": "访谈 T3", "note": "每天加班后点外卖"}]
+    mixed_ok = with_conf("workflows", [{"id": "w1", "name": "加班点外卖", "disposition": "入选", "evidence": "原话", "source": "访谈 T3"}], conf_wf, generatedBy="mixed", entry="oneshot")
+    expect_clean_err(mixed_ok, "入选须有原话", "generatedBy=ai", "确认日志", "原件")
+
+    expect(with_table("outcome", [{"id": "oc1", "kind": "范围", "statement": "V1 只做地铁站柜", "status": "已确认"}]), "确认日志")
+    design_only = with_table("outcome", [{"id": "oc1", "kind": "范围", "statement": "V1 只做地铁站柜", "status": "已确认"}], example="design-only")
+    expect_clean_err(design_only, "确认日志")
+
+    expect(with_table("evalMetrics", [{"id": "e1", "metric": "取餐时长", "status": "通过", "proof": "现场跑了 20 人"}]), "已有文件")
+    expect(with_table("pilot", [{"id": "p1", "category": "授权", "scope": "试点", "status": "通过", "proof": "现场日志已归档"}]), "授权原话")
+
+    with tempfile.TemporaryDirectory() as tmp:
+        root = pathlib.Path(tmp)
+        (root / "sources").mkdir()
+        (root / "sources" / "纪要.md").write_text("张三确认加班点外卖入选", "utf-8")
+        (root / "docs").mkdir()
+        (root / "docs" / "eval-ab.md").write_text("n=20 取餐 < 1 分钟", "utf-8")
+        ent_no_file = with_conf(
+            "workflows",
+            [{"id": "w1", "name": "加班点外卖", "disposition": "入选", "evidence": "原话", "source": "访谈 T3"}],
+            [{"id": "c1", "kind": "工作流", "what": "确认加班点外卖入选", "who": "张三", "when": "2026-11-01", "source": "sources/没有这份.md", "note": "每天加班后点外卖"}],
+            generatedBy="mixed", entry="enterprise",
+        )
+        expect(ent_no_file, "原件", root=root)
+        ent_ok = with_conf(
+            "workflows",
+            [{"id": "w1", "name": "加班点外卖", "disposition": "入选", "evidence": "原话", "source": "sources/纪要.md"}],
+            [{"id": "c1", "kind": "工作流", "what": "确认加班点外卖入选", "who": "张三", "when": "2026-11-01", "source": "sources/纪要.md", "note": "每天加班后点外卖"}],
+            generatedBy="mixed", entry="enterprise",
+        )
+        expect_clean_err(ent_ok, "确认日志", "原件", "generatedBy=ai", root=root)
+        oneshot_no_src = with_conf(
+            "workflows",
+            [{"id": "w1", "name": "加班点外卖", "disposition": "入选", "evidence": "原话", "source": "访谈 T3"}],
+            conf_wf, generatedBy="mixed", entry="oneshot",
+        )
+        expect_clean_err(oneshot_no_src, "原件", "确认日志", root=root)
+        metric_ok = with_table("evalMetrics", [{"id": "e1", "metric": "取餐时长", "status": "通过", "proof": "docs/eval-ab.md"}])
+        expect_clean_err(metric_ok, "不得写通过", "示例", "已有文件", root=root)
+        missing_proof = with_table("evalMetrics", [{"id": "e1", "metric": "取餐时长", "status": "通过", "proof": "docs/missing.md"}])
+        expect(missing_proof, "文件不存在", root=root)
+        auth_ok = with_table("pilot", [{"id": "p1", "category": "授权", "summary": "朝阳路店试点", "scope": "试点", "status": "通过", "proof": "授权：朝阳路店用账号 ops-pilot，允许写入订单状态。回滚：停接单。"}])
+        expect_clean_err(auth_ok, "授权原话", "本地测试不能冒充", root=root)
+        slice_rb = {
+            "meta": dict(base["meta"]),
+            "tables": {
+                "slice": {"rows": [{"id": "s1", "kind": "风险", "detail": "满柜", "rollback": "停接单"}]},
+                "pilot": {"rows": [{"id": "p1", "category": "授权", "summary": "朝阳路店试点", "scope": "试点", "status": "通过", "proof": "授权：朝阳路店用账号 ops-pilot，允许写入订单状态。"}]},
+            },
+        }
+        expect(slice_rb, "回滚", root=root)
 
     for p in registry_problems():
         fails.append("registry: " + p)
@@ -768,6 +1015,65 @@ def selftest():
     if not any("tables.pilot" in x for x in w2):
         fails.append("missing pilot should still warn, got %s" % w2)
 
+    seed_path = pathlib.Path(__file__).resolve().parent.parent / "examples" / "oneshot-seed.json"
+    if seed_path.exists():
+        seed = json.loads(seed_path.read_text("utf-8"))
+        E, _W = run(seed, root=seed_path.parent)
+        if E:
+            fails.append("oneshot-seed should have 0 errors, got %s" % E[:8])
+        if (seed.get("meta") or {}).get("entry") != "oneshot":
+            fails.append("oneshot-seed meta.entry should be oneshot")
+        if (seed.get("meta") or {}).get("generatedBy") != "ai":
+            fails.append("oneshot-seed generatedBy should be ai")
+        wf = ((seed.get("tables") or {}).get("workflows") or {}).get("rows") or []
+        if not wf or any(r.get("disposition") == "入选" for r in wf):
+            fails.append("oneshot-seed workflows must stay 候选")
+        oc = ((seed.get("tables") or {}).get("outcome") or {}).get("rows") or []
+        if any(r.get("status") == "已确认" for r in oc):
+            fails.append("oneshot-seed outcome must stay 待确认")
+        em = ((seed.get("tables") or {}).get("evalMetrics") or {}).get("rows") or []
+        if not em or any(r.get("status") == "通过" for r in em):
+            fails.append("oneshot-seed metrics must stay 未跑")
+        pi = ((seed.get("tables") or {}).get("pilot") or {}).get("rows") or []
+        if any(r.get("status") == "通过" for r in pi):
+            fails.append("oneshot-seed pilot must not 通过")
+        sl = ((seed.get("tables") or {}).get("slice") or {}).get("rows") or []
+        if not any(r.get("kind") == "选定机制" for r in sl) or not any(r.get("kind") == "切片步骤" for r in sl):
+            fails.append("oneshot-seed slice must close 选定机制 + 切片步骤")
+        if seed.get("handoff"):
+            fails.append("oneshot-seed must not auto-handoff")
+        fake = json.loads(json.dumps(seed))
+        fake["tables"]["workflows"]["rows"][0]["disposition"] = "入选"
+        fake["tables"]["workflows"]["rows"][0]["evidence"] = "原话"
+        expect(fake, "generatedBy=ai", root=seed_path.parent)
+        fake2 = json.loads(json.dumps(seed))
+        fake2["tables"]["evalMetrics"]["rows"][0]["status"] = "通过"
+        fake2["tables"]["evalMetrics"]["rows"][0]["proof"] = "示例 A/B（示例数据）"
+        expect(fake2, "示例数据不得写通过", root=seed_path.parent)
+
+    skill = (pathlib.Path(__file__).resolve().parent.parent / "SKILL.md").read_text("utf-8")
+    for needle in ("一次填 12", "不要自动跑", "先做出来再改", "中途切换", "建本体", "ontology.md", "不必另装"):
+        if needle not in skill:
+            fails.append("SKILL.md missing %r" % needle)
+    ont_ref = pathlib.Path(__file__).resolve().parent.parent / "references" / "ontology.md"
+    if not ont_ref.exists():
+        fails.append("missing references/ontology.md")
+    else:
+        otxt = ont_ref.read_text("utf-8")
+        for needle in ("ontology-business-map", "docs/ontology", "不得铺满", "糊需求", "vendor/ontology-business-map", "不必另装"):
+            if needle not in otxt:
+                fails.append("references/ontology.md missing %r" % needle)
+    obm = pathlib.Path(__file__).resolve().parent.parent / "vendor" / "ontology-business-map"
+    for rel in ("SKILL.md", "scripts/obm.py", "schema/closed-fields.json", "prompts/00-画像.md"):
+        if not (obm / rel).is_file():
+            fails.append("missing bundled ontology pack %s" % rel)
+
+    expect({"meta": {"project": "t", "generatedBy": "ai", "ontology": {"status": "full"}}}, "meta.ontology.status")
+    expect_clean_err({"meta": {"project": "t", "generatedBy": "ai", "ontology": {"status": "skipped"}}}, "meta.ontology")
+    if seed_path.exists():
+        if ((seed.get("meta") or {}).get("ontology") or {}).get("status") == "generated":
+            fails.append("oneshot-seed must not auto-run ontology")
+
     if fails:
         print("selftest 失败：")
         for f in fails:
@@ -781,11 +1087,12 @@ def main(a):
         selftest(); return
     if len(a) != 1:
         sys.exit(__doc__)
+    src = pathlib.Path(a[0])
     try:
-        d = json.loads(pathlib.Path(a[0]).read_text("utf-8"))
+        d = json.loads(src.read_text("utf-8"))
     except json.JSONDecodeError as e:
         print(f"❌ JSON 格式错误：第 {e.lineno} 行第 {e.colno} 列：{e.msg}"); sys.exit(1)
-    E, W = check(d)
+    E, W = check(d, root=src.parent)
     for x in E: print("❌", x)
     for x in W: print("⚠️ ", x)
     print(f"检查完成：{len(E)} 个错误，{len(W)} 个提醒" if E or W else "✓ 检查通过")

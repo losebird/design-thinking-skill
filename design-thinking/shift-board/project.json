@@ -1,0 +1,2236 @@
+{
+  "meta": {
+    "project": "班组交接板",
+    "name": "班组交接板",
+    "challenge": "一线班组长换班时口头交接，信息丢了导致停机。",
+    "phase": "reflect",
+    "macro": "converge",
+    "generatedBy": "mixed",
+    "entry": "enterprise",
+    "deliveryStage": "design",
+    "domainTerms": [
+      "交接",
+      "班组",
+      "停机",
+      "工单",
+      "产线",
+      "点检"
+    ],
+    "ontology": {
+      "status": "generated",
+      "workdir": "ontology_sh",
+      "copiedTo": "docs/ontology"
+    }
+  },
+  "personas": [
+    {
+      "id": "p1",
+      "name": "班组长 马姐",
+      "avatar": "👷",
+      "snapshot": "38 岁 · 离散机加车间 · 上白班带 12 人 · 交接只有 15 分钟",
+      "tags": [
+        "白班",
+        "口头交接",
+        "怕停机"
+      ],
+      "jobs": {
+        "functional": "把本班未完、设备和待料情况一次交给夜班",
+        "emotional": "别在自己下班后被电话叫回来",
+        "social": "夜班班长不会说白班没交代"
+      },
+      "pains": [
+        {
+          "id": "pp1",
+          "text": "15 分钟口头说不完，夜班只记住一半"
+        },
+        {
+          "id": "pp2",
+          "text": "未完工单写在手套或微信里，对不上机台"
+        }
+      ],
+      "behaviors": [
+        {
+          "time": "15:50",
+          "action": "边关设备边跟夜班班长喊「3 号机还差最后一道」"
+        },
+        {
+          "time": "16:05",
+          "action": "已经出厂门，夜班来电话问刀具在哪"
+        },
+        {
+          "time": "07:35",
+          "action": "上班先问夜班「昨晚停过没有」，答案对不上点检表"
+        }
+      ],
+      "motivation": "交接一次说清，下班后不被叫回来",
+      "quote": "「我嘴上说了，他没记住，停机还是算我的班。」",
+      "imagePrompt": "38 岁中国女班组长在机加车间门口对夜班同事说话，背景是机台，写实插画",
+      "toVerify": [
+        "跟一次 15:50–16:10 的交接，记下说了几条、夜班复述几条",
+        "抽 3 次夜班来电，看是哪类信息丢了"
+      ]
+    },
+    {
+      "id": "p2",
+      "name": "夜班班长 老周",
+      "avatar": "🌙",
+      "snapshot": "51 岁 · 同车间夜班 · 带 9 人 · 不爱打字",
+      "tags": [
+        "夜班",
+        "不打字",
+        "先开机"
+      ],
+      "jobs": {
+        "functional": "接班后 10 分钟内知道哪台机能开、哪张工单未完",
+        "emotional": "别一上来就踩白班留下的坑",
+        "social": "能对主任说清夜班责任边界"
+      },
+      "pains": [
+        {
+          "id": "qp1",
+          "text": "白班交代靠喊，自己记在烟盒上"
+        },
+        {
+          "id": "qp2",
+          "text": "点检表和口头说的对不上"
+        }
+      ],
+      "behaviors": [
+        {
+          "time": "15:55",
+          "action": "听马姐喊两句，先去开 1 号机"
+        },
+        {
+          "time": "23:10",
+          "action": "3 号机缺刀停机，打电话给马姐"
+        }
+      ],
+      "motivation": "接班就能开该开的机，不要猜",
+      "quote": "「你微信发一长串我看不完，我要的是哪台机还能不能开。」",
+      "imagePrompt": "51 岁中国男班长在夜班机台前看一张皱了的纸条，写实插画",
+      "toVerify": [
+        "问老周接班后先看什么",
+        "统计夜班因信息不全停机次数"
+      ]
+    }
+  ],
+  "personaSteps": [
+    {
+      "done": true
+    },
+    {
+      "done": true
+    },
+    {
+      "done": true
+    },
+    {
+      "done": true
+    },
+    {
+      "done": true
+    },
+    {
+      "done": true
+    },
+    {
+      "done": false
+    },
+    {
+      "done": false
+    },
+    {
+      "done": false
+    },
+    {
+      "done": false
+    }
+  ],
+  "empathyMap": {
+    "personaId": "p1",
+    "view": "full",
+    "sees": [
+      {
+        "id": "e1",
+        "text": "白板只写产量，没有未完工单",
+        "evidence": "observed"
+      },
+      {
+        "id": "e2",
+        "text": "3 号机旁地上有未收的刀具盒",
+        "evidence": "observed"
+      }
+    ],
+    "hears": [
+      {
+        "id": "h1",
+        "text": "夜班来电「刀呢」",
+        "evidence": "quote"
+      },
+      {
+        "id": "h2",
+        "text": "主任在晨会上问「昨晚为什么停」",
+        "evidence": "observed"
+      }
+    ],
+    "says": [
+      {
+        "id": "s1",
+        "text": "「我都跟他说了」",
+        "evidence": "quote"
+      },
+      {
+        "id": "s2",
+        "text": "「就差一道，很快」",
+        "evidence": "quote"
+      }
+    ],
+    "does": [
+      {
+        "id": "d1",
+        "text": "交接时边关设备边喊，不超过 15 分钟",
+        "evidence": "observed"
+      },
+      {
+        "id": "d2",
+        "text": "未完事项发一条微信语音",
+        "evidence": "observed"
+      }
+    ],
+    "thinks": [
+      {
+        "id": "t1",
+        "text": "我说了就算交过了",
+        "evidence": "inferred"
+      },
+      {
+        "id": "t2",
+        "text": "再写表要加班，没人看",
+        "evidence": "inferred"
+      }
+    ],
+    "feels": [
+      {
+        "id": "f1",
+        "text": "被夜班电话叫回来很窝火",
+        "evidence": "quote"
+      },
+      {
+        "id": "f2",
+        "text": "怕停机算到白班头上",
+        "evidence": "inferred"
+      }
+    ],
+    "pains": [
+      {
+        "id": "p1",
+        "text": "口头交接留不下机台级未完项",
+        "evidence": "observed"
+      },
+      {
+        "id": "p2",
+        "text": "语音消息夜班来不及听",
+        "evidence": "observed"
+      }
+    ],
+    "gains": [
+      {
+        "id": "g1",
+        "text": "接班看到 3 条未完：机台、工单、风险",
+        "evidence": "inferred"
+      },
+      {
+        "id": "g2",
+        "text": "下班后不再为刀具位置接电话",
+        "evidence": "inferred"
+      }
+    ],
+    "contradictions": [
+      {
+        "a": "s1",
+        "b": "h1",
+        "insight": "白班认为说了就算交过，夜班用来电证明没接到可执行信息"
+      },
+      {
+        "a": "s2",
+        "b": "d1",
+        "insight": "嘴上说很快，行为上把未完项压缩进 15 分钟的喊话"
+      }
+    ],
+    "coreInsight": "马姐缺的不是再开一次会，而是接班人能看见「哪台机、哪张单、什么风险」三条，而不是一段语音。",
+    "toVerify": [
+      "下一次交接录音，统计夜班能复述几条",
+      "把未完项写成机台-工单-风险三条，看夜班是否还来电"
+    ]
+  },
+  "journey": {
+    "personaId": "p1",
+    "scenario": "工作日 15:50 白班交夜班",
+    "stages": [
+      {
+        "id": "j1",
+        "name": "收尾",
+        "actions": "关设备、催未完工",
+        "touchpoints": "机台、工单纸",
+        "thoughts": "再拖就交不完",
+        "emotion": -1,
+        "pains": "产量和交接抢时间",
+        "opportunities": "未完项在班中就记到板上"
+      },
+      {
+        "id": "j2",
+        "name": "口头交接",
+        "actions": "门口喊三句",
+        "touchpoints": "车间门口",
+        "thoughts": "他说听到了",
+        "emotion": 0,
+        "pains": "没有共同看见的清单",
+        "opportunities": "共同看三条未完"
+      },
+      {
+        "id": "j3",
+        "name": "离厂",
+        "actions": "出厂门",
+        "touchpoints": "门禁",
+        "thoughts": "终于走了",
+        "emotion": 1,
+        "pains": "信息还在半空",
+        "opportunities": "离厂前强制三条都有接收人"
+      },
+      {
+        "id": "j4",
+        "name": "夜班来电",
+        "actions": "接电话找刀",
+        "touchpoints": "手机",
+        "thoughts": "我不是说了吗",
+        "emotion": -2,
+        "pains": "被叫回来、停机算白班",
+        "opportunities": "刀具位置写在机台未完项里"
+      },
+      {
+        "id": "j5",
+        "name": "次日晨会",
+        "actions": "被问停机原因",
+        "touchpoints": "会议室",
+        "thoughts": "说不清是谁没记住",
+        "emotion": -2,
+        "pains": "无记录",
+        "opportunities": "交接记录可回放"
+      }
+    ],
+    "toVerify": [
+      "观察一次完整交接是否都在门口完成",
+      "统计夜班来电里有多少是刀具/未完工单"
+    ]
+  },
+  "hook": {
+    "product": "班组交接板",
+    "trigger": {
+      "external": "15:45 交接倒计时",
+      "internal": "怕下班后被叫回来"
+    },
+    "action": {
+      "behavior": "把本班未完写成机台-工单-风险三条",
+      "ability": "班中就能补一条，不必班末才写"
+    },
+    "reward": {
+      "tribe": "夜班回一条「收到」",
+      "hunt": "看本班未完有没有漏",
+      "self": "连续一周无来电"
+    },
+    "investment": {
+      "what": "常用机台、默认风险类型",
+      "next": "下次只改未完项，不用重写"
+    },
+    "bmat": {
+      "m": 4,
+      "a": 3,
+      "t": 3
+    },
+    "ethics": {
+      "improves": "yes",
+      "selfUse": "yes"
+    }
+  },
+  "define": {
+    "insights": [
+      {
+        "id": "i1",
+        "text": "白班认为「说了」等于交过，夜班要的是能开机的三条",
+        "votes": 5,
+        "selected": true
+      },
+      {
+        "id": "i2",
+        "text": "15 分钟门口喊话装不下未完工单和刀具位置",
+        "votes": 4,
+        "selected": true
+      },
+      {
+        "id": "i3",
+        "text": "微信语音对夜班不可检索",
+        "votes": 3,
+        "selected": true
+      },
+      {
+        "id": "i4",
+        "text": "点检表和口头交接是两套账",
+        "votes": 2,
+        "selected": false
+      }
+    ],
+    "jtbd": {
+      "situation": "当白班只剩 15 分钟、夜班已经到齐、还有未完工单时",
+      "motivation": "我想把机台、工单、风险一次交给接班人并看见他收到",
+      "outcome": "这样我出门后不会因为一把刀被叫回来",
+      "functional": "留下可执行的交接三条",
+      "emotional": "下班后不被追责电话打断",
+      "social": "晨会上说得清责任边界"
+    },
+    "pov": {
+      "format": "standard",
+      "user": "只有 15 分钟口头交接的机加班组长",
+      "need": "把未完事项写成接班人能直接开机的三条，并看到对方收到",
+      "insight": "他们不是不想写，而是写长了没人看；夜班要的不是语音，是哪台机能开"
+    },
+    "hmw": [
+      {
+        "id": "h1",
+        "text": "我们可以如何让交接只留下机台、工单、风险三条？",
+        "star": true
+      },
+      {
+        "id": "h2",
+        "text": "我们可以如何让接班人在 10 分钟内确认收到，而不听完一段语音？",
+        "star": true
+      },
+      {
+        "id": "h3",
+        "text": "我们可以如何让晨会用同一份记录，而不是两套账？",
+        "star": false
+      }
+    ],
+    "toVerify": [
+      "核对夜班是否真的只看三条",
+      "问主任晨会要哪些字段"
+    ]
+  },
+  "ideate": {
+    "matrix": {
+      "mode": "value",
+      "items": [
+        {
+          "id": "x1",
+          "text": "班中可写的三条交接板，接班点收到",
+          "x": 5,
+          "y": 5,
+          "note": "实现只靠规则+软件；价值对应来电和停机",
+          "selected": true
+        },
+        {
+          "id": "x2",
+          "text": "语音转写长纪要",
+          "x": 4,
+          "y": 2,
+          "note": "夜班明确看不完长文，价值低"
+        },
+        {
+          "id": "x3",
+          "text": "对接未知 MES 自动拉工单",
+          "x": 2,
+          "y": 4,
+          "note": "现场 MES 未知，不能当 V1"
+        },
+        {
+          "id": "x4",
+          "text": "给每台机装传感器报未完",
+          "x": 1,
+          "y": 3,
+          "note": "硬件未知且超范围"
+        },
+        {
+          "id": "x5",
+          "text": "班末多开 30 分钟会",
+          "x": 5,
+          "y": 1,
+          "note": "容易做，但马姐明确没有这 30 分钟"
+        }
+      ]
+    },
+    "scamper": {
+      "S": [
+        {
+          "id": "s1",
+          "text": "用三条卡片替代门口喊话",
+          "star": true
+        }
+      ],
+      "C": [
+        {
+          "id": "c1",
+          "text": "把点检异常并进风险这一条",
+          "star": false
+        }
+      ],
+      "A": [
+        {
+          "id": "a1",
+          "text": "借鉴护士交接班的 SBAR，收成机台-工单-风险",
+          "star": true
+        }
+      ],
+      "M": [
+        {
+          "id": "m1",
+          "text": "把 15 分钟改成班中随时补一条",
+          "star": true
+        }
+      ],
+      "P": [
+        {
+          "id": "p1",
+          "text": "晨会直接投交接板，不再另做 PPT",
+          "star": false
+        }
+      ],
+      "E": [
+        {
+          "id": "e1",
+          "text": "去掉长语音和产量复述",
+          "star": true
+        }
+      ],
+      "R": [
+        {
+          "id": "r1",
+          "text": "先写未完再关设备，顺序对调",
+          "star": false
+        }
+      ]
+    }
+  },
+  "prototype": {
+    "box": {
+      "type": "解决方案盒子",
+      "logo": "📋",
+      "name": "班组交接板",
+      "slogan": "三条就够，看见才算交过",
+      "color": "teal",
+      "benefits": [
+        {
+          "id": "b1",
+          "text": "接班看见机台、工单、风险"
+        },
+        {
+          "id": "b2",
+          "text": "点「收到」才算出门"
+        },
+        {
+          "id": "b3",
+          "text": "晨会同一份记录"
+        }
+      ],
+      "features": [
+        {
+          "id": "f1",
+          "text": "班中新增一条未完（机台+工单+风险）"
+        },
+        {
+          "id": "f2",
+          "text": "接班人点收到"
+        },
+        {
+          "id": "f3",
+          "text": "Agent 只读：查本班未完和昨夜来电类问题"
+        }
+      ],
+      "who": "白班班组长马姐和夜班班长老周",
+      "which": "把口头交接收成可执行三条",
+      "when": "每个工作日换班前后 20 分钟",
+      "where": "机加车间，手机或车间平板",
+      "why": "说了不算交过，夜班来电导致停机",
+      "price": "软件 V1，不卖硬件",
+      "company": "模拟客户：宁江机加一车间",
+      "toVerify": [
+        "三条字段是否够夜班开机",
+        "点收到会不会流于形式"
+      ]
+    },
+    "plan": {
+      "kind": "service",
+      "fidelity": 1,
+      "learn": "接班人是否用三条就能开机，而不再打电话？",
+      "core": "写三条 + 点收到",
+      "rules": [
+        true,
+        true,
+        false
+      ]
+    }
+  },
+  "test": {
+    "ab": {
+      "name": "交接完成按钮文案（模拟数据，未跑现场）",
+      "hypothesis": "如果把按钮从「提交」改成「夜班已收到」，完成率会提高，因为它说出了交接的完成定义。",
+      "variable": "完成按钮文案",
+      "metric": "白班离厂前点收到的比例",
+      "a": {
+        "label": "A · 提交",
+        "desc": "现有后台口吻",
+        "n": 0,
+        "conv": 0
+      },
+      "b": {
+        "label": "B · 夜班已收到",
+        "desc": "完成定义",
+        "n": 0,
+        "conv": 0
+      },
+      "alpha": 0.05,
+      "power": 0.8,
+      "baseline": 40,
+      "mde": 20
+    }
+  },
+  "boards": {
+    "aeiou": {
+      "cards": {
+        "A": [
+          {
+            "id": "A1",
+            "text": "15:50 门口喊话不超过两分钟"
+          },
+          {
+            "id": "A2",
+            "text": "夜班先开 1 号机再听完"
+          }
+        ],
+        "E": [
+          {
+            "id": "E1",
+            "text": "门口噪音大，听不清机台号"
+          },
+          {
+            "id": "E2",
+            "text": "白板在另一侧，交接时没人走过去"
+          }
+        ],
+        "I": [
+          {
+            "id": "I1",
+            "text": "马姐喊、老周点头，没有复述"
+          },
+          {
+            "id": "I2",
+            "text": "夜班来电打断马姐晚饭"
+          }
+        ],
+        "O": [
+          {
+            "id": "O1",
+            "text": "工单纸、手套上的笔迹、微信语音"
+          },
+          {
+            "id": "O2",
+            "text": "点检表在班长办公室"
+          }
+        ],
+        "U": [
+          {
+            "id": "U1",
+            "text": "白班 12 人、夜班 9 人，交接只有两个班长"
+          },
+          {
+            "id": "U2",
+            "text": "主任早会要口头解释停机"
+          }
+        ]
+      }
+    },
+    "insights": {
+      "cards": {
+        "raw": [
+          {
+            "id": "r1",
+            "text": "「我都跟他说了」"
+          },
+          {
+            "id": "r2",
+            "text": "夜班来电问刀"
+          }
+        ],
+        "t1": [
+          {
+            "id": "t11",
+            "text": "说了不等于收到"
+          }
+        ],
+        "t2": [
+          {
+            "id": "t21",
+            "text": "未完项必须绑机台"
+          }
+        ],
+        "t3": [
+          {
+            "id": "t31",
+            "text": "长语音不可用"
+          }
+        ]
+      },
+      "voting": {
+        "enabled": true,
+        "perPerson": 3
+      }
+    },
+    "crazy8": {
+      "cards": {
+        "s1": [
+          {
+            "id": "c81",
+            "text": "门口平板只显示三条"
+          }
+        ],
+        "s2": [
+          {
+            "id": "c82",
+            "text": "每台机一张未完卡"
+          }
+        ],
+        "s3": [
+          {
+            "id": "c83",
+            "text": "接班扫码点收到"
+          }
+        ],
+        "s4": [
+          {
+            "id": "c84",
+            "text": "班中随时补一条"
+          }
+        ],
+        "s5": [
+          {
+            "id": "c85",
+            "text": "来电原因回写到板上"
+          }
+        ],
+        "s6": [
+          {
+            "id": "c86",
+            "text": "晨会投影同一板"
+          }
+        ],
+        "s7": [
+          {
+            "id": "c87",
+            "text": "语音禁止，只许三条"
+          }
+        ],
+        "s8": [
+          {
+            "id": "c88",
+            "text": "超时未收到就钉一下"
+          }
+        ]
+      }
+    },
+    "brainstorm": {
+      "cards": {
+        "wild": [
+          {
+            "id": "w1",
+            "text": "每台机自己开口报未完"
+          }
+        ],
+        "doable": [
+          {
+            "id": "d1",
+            "text": "车间平板三条清单"
+          }
+        ],
+        "build": [
+          {
+            "id": "b1",
+            "text": "先做写三条+点收到"
+          }
+        ]
+      }
+    },
+    "ninegrid": {
+      "cards": {
+        "sp": [
+          {
+            "id": "n1",
+            "text": "MES 自动带出未完工单"
+          }
+        ],
+        "sn": [
+          {
+            "id": "n2",
+            "text": "班长仍口头为主"
+          }
+        ],
+        "sf": [
+          {
+            "id": "n3",
+            "text": "夜班不看任何系统"
+          }
+        ],
+        "p": [
+          {
+            "id": "n4",
+            "text": "离散机加、换班 15 分钟"
+          }
+        ],
+        "n": [
+          {
+            "id": "n5",
+            "text": "交接板 V1"
+          }
+        ],
+        "f": [
+          {
+            "id": "n6",
+            "text": "传感器报机台状态"
+          }
+        ],
+        "bp": [
+          {
+            "id": "n7",
+            "text": "护士 SBAR 交接"
+          }
+        ],
+        "bn": [
+          {
+            "id": "n8",
+            "text": "微信群接龙"
+          }
+        ],
+        "bf": [
+          {
+            "id": "n9",
+            "text": "完全不停机的产线"
+          }
+        ]
+      }
+    },
+    "shelf": {
+      "cards": {
+        "product": [
+          {
+            "id": "sh1",
+            "text": "交接板（软件）"
+          }
+        ],
+        "service": [
+          {
+            "id": "sh2",
+            "text": "班组长 20 分钟用法辅导"
+          }
+        ],
+        "solution": [
+          {
+            "id": "sh3",
+            "text": "三条+收到+晨会同一记录"
+          }
+        ],
+        "gap": [
+          {
+            "id": "sh4",
+            "text": "MES 工单还接不上"
+          }
+        ],
+        "synergy": [
+          {
+            "id": "sh5",
+            "text": "点检异常并进风险条"
+          }
+        ]
+      }
+    },
+    "workshop": {
+      "cards": {
+        "feature": [
+          {
+            "id": "ws1",
+            "text": "写三条"
+          },
+          {
+            "id": "ws2",
+            "text": "点收到"
+          }
+        ],
+        "variant": [
+          {
+            "id": "ws3",
+            "text": "平板 vs 手机"
+          }
+        ],
+        "green": [
+          {
+            "id": "ws4",
+            "text": "夜班说三条够开 1 号机"
+          }
+        ],
+        "red": [
+          {
+            "id": "ws5",
+            "text": "白班嫌班末还要点"
+          }
+        ]
+      },
+      "step": 4
+    },
+    "mvp": {
+      "cards": {
+        "vision": [
+          {
+            "id": "m1",
+            "text": "换班不再靠喊"
+          }
+        ],
+        "users": [
+          {
+            "id": "m2",
+            "text": "白班/夜班班长"
+          }
+        ],
+        "hypo": [
+          {
+            "id": "m3",
+            "text": "三条+收到能减少夜班来电"
+          }
+        ],
+        "features": [
+          {
+            "id": "m4",
+            "text": "写未完、点收到、只读查询"
+          }
+        ],
+        "form": [
+          {
+            "id": "m5",
+            "text": "礼宾式：先纸卡三条，软件跟上"
+          }
+        ],
+        "metrics": [
+          {
+            "id": "m6",
+            "text": "夜班来电次数、未收到条数"
+          }
+        ],
+        "success": [
+          {
+            "id": "m7",
+            "text": "连续 5 个班无来电找刀/找单"
+          }
+        ],
+        "next": [
+          {
+            "id": "m8",
+            "text": "成立则接 MES；不成立则改字段"
+          }
+        ]
+      }
+    },
+    "feedback": {
+      "cards": {
+        "like": [
+          {
+            "id": "fb1",
+            "text": "「三条我看得懂」"
+          }
+        ],
+        "wish": [
+          {
+            "id": "fb2",
+            "text": "最好能带一张刀具位置图"
+          }
+        ],
+        "question": [
+          {
+            "id": "fb3",
+            "text": "不打字的人怎么写？"
+          }
+        ],
+        "idea": [
+          {
+            "id": "fb4",
+            "text": "班中口头，班长代记"
+          }
+        ]
+      }
+    },
+    "retro": {
+      "cards": {
+        "well": [
+          {
+            "id": "rt1",
+            "text": "跟了一次真实交接门口"
+          }
+        ],
+        "improve": [
+          {
+            "id": "rt2",
+            "text": "纸卡字段还是偏多"
+          }
+        ],
+        "puzzle": [
+          {
+            "id": "rt3",
+            "text": "主任要产量，会不会又变成长表"
+          }
+        ],
+        "action": [
+          {
+            "id": "rt4",
+            "text": "下轮只用机台-工单-风险",
+            "owner": "马姐",
+            "deadline": "下两周"
+          }
+        ]
+      }
+    },
+    "improvement": {
+      "cards": {
+        "signal": [
+          {
+            "id": "im1",
+            "text": "夜班仍有一次来电问刀具盒在哪"
+          }
+        ],
+        "change": [
+          {
+            "id": "im2",
+            "text": "风险条增加「物品位置」可选"
+          }
+        ],
+        "impact": [
+          {
+            "id": "im3",
+            "text": "多一个字段，白班多写 10 秒"
+          }
+        ],
+        "validate": [
+          {
+            "id": "im4",
+            "text": "下两周来电是否还问位置；保留回滚到三条"
+          }
+        ]
+      }
+    }
+  },
+  "tables": {
+    "interview": {
+      "rows": [
+        {
+          "id": "q1",
+          "stage": "开场",
+          "q": "最近一次换班，你是怎么把未完的事交给夜班的？",
+          "probe": "当时站在哪？说了几句？",
+          "goal": "还原真实交接",
+          "answer": "马姐：就在门口喊，3 号机还差一道。"
+        },
+        {
+          "id": "q2",
+          "stage": "具体经历",
+          "q": "有没有哪次下班后被电话叫回来？",
+          "probe": "对方问的是什么？",
+          "goal": "丢失信息类型",
+          "answer": "老周打电话问刀在哪。"
+        },
+        {
+          "id": "q3",
+          "stage": "深挖",
+          "q": "为什么不写在白板上？",
+          "probe": "以前写过吗？",
+          "goal": "不写的原因",
+          "answer": "白板只有产量，写多了没人看。"
+        },
+        {
+          "id": "q4",
+          "stage": "例外",
+          "q": "哪一次交接你觉得清楚？",
+          "probe": "那天有什么不一样？",
+          "goal": "成功例外",
+          "answer": "有一次我把未完写在工单纸反面，夜班说看见了。"
+        },
+        {
+          "id": "q5",
+          "stage": "收尾",
+          "q": "如果只能留下三条，你要哪三条？",
+          "probe": "为什么是这三条？",
+          "goal": "字段取舍",
+          "answer": "哪台机、哪张单、有没有风险。"
+        }
+      ]
+    },
+    "survey": {
+      "rows": [
+        {
+          "id": "sv1",
+          "dim": "A 活动",
+          "q": "你每班交接大概几分钟？",
+          "type": "单选"
+        },
+        {
+          "id": "sv2",
+          "dim": "I 互动",
+          "q": "夜班有没有因为交接不清停过机？",
+          "type": "单选"
+        },
+        {
+          "id": "sv3",
+          "dim": "O 物体",
+          "q": "更接受写三条还是发语音？",
+          "type": "单选"
+        }
+      ]
+    },
+    "extremes": {
+      "rows": [
+        {
+          "id": "ex1",
+          "who": "连夜两班的机动班长",
+          "type": "极端用户",
+          "extreme": "交接窗口只有 5 分钟",
+          "need": "字段必须能在走路时看完",
+          "mainstream": "三条必须一屏显示",
+          "verified": true
+        },
+        {
+          "id": "ex2",
+          "who": "完全不碰手机的老师傅",
+          "type": "非用户",
+          "extreme": "不打字",
+          "need": "有人代记",
+          "mainstream": "V1 允许班长代写",
+          "verified": false
+        }
+      ]
+    },
+    "workflows": {
+      "toVerify": [
+        "再跟一次夜班接班",
+        "核对来电记录"
+      ],
+      "rows": [
+        {
+          "id": "wf1",
+          "name": "门口口头交接",
+          "trigger": "15:50 白班要离厂",
+          "steps": "门口喊未完机台 → 夜班点头 → 白班离厂 → 夜班开机后发现问题再打电话",
+          "fallback": "电话把白班叫回来",
+          "evidence": "观察",
+          "source": "sources/班组长访谈摘录.md",
+          "disposition": "入选",
+          "freq": "每日",
+          "cost": "高",
+          "stopCost": "高",
+          "worth": "现场观察到门口喊话和事后电话；入选对应交接板主路径"
+        },
+        {
+          "id": "wf2",
+          "name": "微信语音补一句",
+          "trigger": "门口没说完",
+          "steps": "走路发一条语音 → 夜班说没空听",
+          "fallback": "仍然来电",
+          "evidence": "观察",
+          "source": "sources/班组长访谈摘录.md",
+          "disposition": "暂缓",
+          "freq": "每周",
+          "cost": "低",
+          "stopCost": "中",
+          "worth": "说明长语音失败；不做 V1 主路径"
+        },
+        {
+          "id": "wf3",
+          "name": "晨会两套账对停机",
+          "trigger": "主任问昨晚为什么停",
+          "steps": "点检表一套、口头记忆一套 → 说不清",
+          "fallback": "各说各的",
+          "evidence": "推断",
+          "source": "sources/2026-11-停机纪要.md",
+          "disposition": "候选",
+          "freq": "每周",
+          "cost": "中",
+          "stopCost": "中",
+          "worth": "晨会要用同一记录，但是第二步"
+        }
+      ]
+    },
+    "competitors": {
+      "rows": [
+        {
+          "id": "cp1",
+          "name": "微信群接龙",
+          "type": "间接替代",
+          "job": "把未完告诉夜班",
+          "strength": "人人会用",
+          "weakness": "不可检索、夜班不看长消息",
+          "gap": "没有收到确认"
+        },
+        {
+          "id": "cp2",
+          "name": "纸质点检表",
+          "type": "间接替代",
+          "job": "留下设备状态",
+          "strength": "有纸可查",
+          "weakness": "在办公室，交接不在那里发生",
+          "gap": "门口用不了"
+        },
+        {
+          "id": "cp3",
+          "name": "MES 工单",
+          "type": "直接竞品",
+          "job": "管工单",
+          "strength": "有工单号",
+          "weakness": "现场未确认可写，班长不用它交接",
+          "gap": "V1 先不动"
+        },
+        {
+          "id": "cp4",
+          "name": "什么都不做，继续喊",
+          "type": "不作为",
+          "job": "尽快离厂",
+          "strength": "零学习成本",
+          "weakness": "来电和停机",
+          "gap": "完成定义缺失"
+        }
+      ]
+    },
+    "assumptions": {
+      "rows": [
+        {
+          "id": "as1",
+          "text": "夜班愿意在 10 分钟内点「收到」",
+          "risk": "H",
+          "how": "跟 5 个班看是否点"
+        },
+        {
+          "id": "as2",
+          "text": "三条够开机，不必第四条产量",
+          "risk": "H",
+          "how": "纸卡试验"
+        },
+        {
+          "id": "as3",
+          "text": "班中补一条不增加白班负担",
+          "risk": "M",
+          "how": "计时"
+        }
+      ]
+    },
+    "reversal": {
+      "rows": [
+        {
+          "id": "rv1",
+          "bad": "让夜班自己猜白班没说完的事",
+          "reverse": "现在就是在猜",
+          "idea": "强制未完可见",
+          "pick": true
+        },
+        {
+          "id": "rv2",
+          "bad": "禁止口头，只许写超长纪要",
+          "reverse": "夜班明确拒绝长文",
+          "idea": "上限三条",
+          "pick": true
+        }
+      ]
+    },
+    "analogy": {
+      "rows": [
+        {
+          "id": "an1",
+          "essence": "关键信息不丢",
+          "industry": "护士交接班 SBAR",
+          "how": "情境-背景-评估-建议收成固定槽",
+          "transfer": "机台-工单-风险",
+          "pick": true
+        },
+        {
+          "id": "an2",
+          "essence": "没完成不能走",
+          "industry": "航空放行单",
+          "how": "未勾完不能滑出",
+          "transfer": "未点收到不能记为已交",
+          "pick": true
+        }
+      ]
+    },
+    "ideas": {
+      "rows": [
+        {
+          "id": "id1",
+          "name": "班组交接板",
+          "for": "马姐/老周",
+          "desc": "班中写三条，接班点收到",
+          "value": "少来电、少停机",
+          "how": "规则+软件，MES mock",
+          "risk": "点收到流于形式",
+          "next": "纸卡再软件"
+        }
+      ]
+    },
+    "outcome": {
+      "toVerify": [
+        "主任是否接受非目标不含 MES"
+      ],
+      "rows": [
+        {
+          "id": "oc1",
+          "kind": "结果",
+          "statement": "接班人在 10 分钟内看到本班未完的机台、工单、风险，并点收到",
+          "evidence": "观察",
+          "owner": "马姐",
+          "check": "连续 5 个班无来电找刀/找单（未跑）",
+          "status": "待确认"
+        },
+        {
+          "id": "oc2",
+          "kind": "范围",
+          "statement": "V1：班中写三条未完 + 接班点收到 + Agent 只查询；MES 全部 mock",
+          "evidence": "观察",
+          "owner": "车间主任",
+          "check": "对照切片与 2026-11 纪要",
+          "status": "已确认"
+        },
+        {
+          "id": "oc3",
+          "kind": "非目标",
+          "statement": "不对接未知 MES 自动拉单；不做排班、工资、设备维修工单；Agent 不替班长点收到",
+          "evidence": "假设",
+          "owner": "待确认",
+          "check": "矩阵未选项",
+          "status": "待确认"
+        },
+        {
+          "id": "oc4",
+          "kind": "责任人",
+          "statement": "V1 字段由车间主任拍板；班组长使用",
+          "evidence": "观察",
+          "owner": "车间主任",
+          "check": "纪要",
+          "status": "待确认"
+        },
+        {
+          "id": "oc5",
+          "kind": "停止条件",
+          "statement": "若「点收到」流于形式（点了仍来电），停止扩张到其他车间",
+          "evidence": "假设",
+          "owner": "产品",
+          "check": "来电指标",
+          "status": "待确认"
+        },
+        {
+          "id": "oc6",
+          "kind": "基线",
+          "statement": "当前：口头+语音，夜班来电找刀/找单（模拟：上周 4 次，见纪要）",
+          "evidence": "观察",
+          "owner": "马姐",
+          "check": "纪要数字未独立复核",
+          "status": "待确认"
+        }
+      ]
+    },
+    "environment": {
+      "toVerify": [
+        "MES 厂家和账号",
+        "车间平板是否允许"
+      ],
+      "rows": [
+        {
+          "id": "en1",
+          "area": "数据",
+          "class": "内部",
+          "finding": "未完工单目前只在纸上和嘴里，没有表",
+          "evidence": "观察",
+          "access": "未知",
+          "gap": "缺工单数据模型，V1 手工写三条",
+          "owner": "工艺员",
+          "status": "未知"
+        },
+        {
+          "id": "en2",
+          "area": "系统",
+          "class": "内部",
+          "finding": "车间 MES 名称与是否可写未确认",
+          "evidence": "观察",
+          "access": "未知",
+          "gap": "缺接口文档；V1 mock",
+          "owner": "IT",
+          "status": "未知"
+        },
+        {
+          "id": "en3",
+          "area": "接口",
+          "class": "内部",
+          "finding": "不允许 V1 写 MES",
+          "evidence": "观察",
+          "access": "拒绝",
+          "nAReason": "主任口头：先不要动 MES",
+          "gap": "真实写入须另授权",
+          "owner": "主任",
+          "status": "阻塞"
+        },
+        {
+          "id": "en4",
+          "area": "安全",
+          "class": "内部",
+          "finding": "班组手机可拍照，产线照片外传未规定",
+          "evidence": "假设",
+          "access": "未知",
+          "gap": "V1 不强制拍照",
+          "owner": "未知",
+          "status": "未知"
+        },
+        {
+          "id": "en5",
+          "area": "组织",
+          "class": "内部",
+          "finding": "交接责任人是两班班长，主任要晨会同一记录",
+          "evidence": "观察",
+          "access": "允许",
+          "gap": "—",
+          "owner": "主任",
+          "status": "已确认"
+        }
+      ]
+    },
+    "slice": {
+      "toVerify": [
+        "纸卡试验是否算已跑通",
+        "Agent 只读是否被接受"
+      ],
+      "rows": [
+        {
+          "id": "sl1",
+          "kind": "选定机制",
+          "detail": "主路径用规则+交接软件。产品内 Agent 只读：查本班未完和昨夜问题类型。不向 MES 写工单。现场 MES 未知/拒绝写入，V1 全部 mock。",
+          "evidence": "观察",
+          "status": "待确认"
+        },
+        {
+          "id": "sl2",
+          "kind": "切片步骤",
+          "detail": "白班班中或班末写入一条未完（机台+工单+风险）→ 夜班打开本班列表 → 点收到 → 按三条开机。失败：未点收到则记为未交，允许电话但不算完成。",
+          "evidence": "观察",
+          "status": "待确认",
+          "rollback": "识别失败改回口头+纸卡；未收到不得记完成"
+        },
+        {
+          "id": "sl3",
+          "kind": "风险",
+          "detail": "点收到流于形式；字段变成长表",
+          "evidence": "假设",
+          "status": "候选",
+          "rollback": "回退到纸卡三条；冻结新增字段"
+        }
+      ]
+    },
+    "blueprint": {
+      "rows": [
+        {
+          "id": "bp1",
+          "step": "门口喊话",
+          "user": "两个班长对喊",
+          "front": "门口",
+          "back": "无系统",
+          "support": "无",
+          "evidence": "观察",
+          "pain": "听不清"
+        },
+        {
+          "id": "bp2",
+          "step": "写三条",
+          "user": "白班班长补未完",
+          "front": "平板/纸卡",
+          "back": "交接板（V1）",
+          "support": "mock 存储",
+          "evidence": "假设",
+          "pain": "班末才写会赶"
+        },
+        {
+          "id": "bp3",
+          "step": "点收到",
+          "user": "夜班班长确认",
+          "front": "列表",
+          "back": "交接板",
+          "support": "通知",
+          "evidence": "假设",
+          "pain": "连点流于形式"
+        }
+      ]
+    },
+    "testplan": {
+      "rows": [
+        {
+          "id": "tp1",
+          "goal": "接班人能否只看三条开机",
+          "scenario": "15:50 白班留下 2 条未完，夜班到岗",
+          "questions": "你现在开哪台？缺什么？",
+          "host": "产品",
+          "actor": "老周",
+          "observer": "马姐",
+          "pilot": true,
+          "date": "2026-11-22"
+        }
+      ]
+    },
+    "experiments": {
+      "rows": [
+        {
+          "id": "x1",
+          "hypothesis": "纸卡三条比口头少来电",
+          "test": "两个班用纸卡交接",
+          "metric": "夜班来电次数",
+          "criteria": "来电降为 0 且样本≥5 班才可写通过",
+          "learned": "模拟 2 个班来电从 2 次降到 0，样本不够",
+          "decision": "需要更多数据"
+        },
+        {
+          "id": "x2",
+          "hypothesis": "「夜班已收到」比「提交」更清楚",
+          "test": "按钮文案 A/B",
+          "metric": "离厂前点收到比例",
+          "criteria": "提升≥20%",
+          "learned": "未跑",
+          "decision": "需要更多数据"
+        }
+      ]
+    },
+    "evalMetrics": {
+      "toVerify": [
+        "来电次数口径",
+        "不要把纸卡试验写成通过"
+      ],
+      "rows": [
+        {
+          "id": "em1",
+          "metric": "夜班因交接来电次数",
+          "kind": "业务",
+          "criterion": "连续 5 个班为 0",
+          "baseline": "纪要：上周 4 次（模拟摘录）",
+          "evalSet": "未独立计数",
+          "required": true,
+          "source": "sources/2026-11-停机纪要.md",
+          "status": "未跑",
+          "proof": ""
+        },
+        {
+          "id": "em2",
+          "metric": "离厂前点收到比例",
+          "kind": "界面",
+          "criterion": "≥80% 班次在离厂前点收到",
+          "required": true,
+          "source": "切片步骤",
+          "status": "未跑",
+          "proof": ""
+        },
+        {
+          "id": "em3",
+          "metric": "纸卡试验来电变化",
+          "kind": "业务",
+          "criterion": "不得用 n=2 写通过",
+          "required": false,
+          "source": "tables.experiments x1",
+          "status": "警告",
+          "proof": "仅 2 个班的模拟观察，样本不够"
+        }
+      ]
+    },
+    "confirmations": {
+      "rows": [
+        {
+          "id": "cf1",
+          "kind": "工作流",
+          "what": "入选门口口头交接（wf1）作为 V1 要替换的现状",
+          "who": "车间主任 刘工",
+          "when": "2026-11-20",
+          "source": "sources/班组长访谈摘录.md",
+          "note": "摘录：「就在门口喊，3 号机还差一道……老周打电话问刀在哪。」"
+        },
+        {
+          "id": "cf2",
+          "kind": "范围",
+          "what": "V1 只做三条+点收到，MES 全部 mock（oc2）",
+          "who": "车间主任 刘工",
+          "when": "2026-11-21",
+          "source": "sources/2026-11-停机纪要.md",
+          "note": "摘录：「先不要动 MES。交接先把未完说清楚。」"
+        },
+        {
+          "id": "cf3",
+          "kind": "接口",
+          "what": "组织上交接责任人是两班班长（en5）",
+          "who": "车间主任 刘工",
+          "when": "2026-11-21",
+          "source": "sources/交接班SOP摘录.md",
+          "note": "摘录：「交接由当班班长与接班班长当面进行。」"
+        }
+      ]
+    },
+    "pilot": {
+      "rows": [
+        {
+          "id": "pi1",
+          "category": "授权",
+          "summary": "一车间两条线、班长账号、不可写 MES",
+          "scope": "试点",
+          "status": "待处理",
+          "proof": "纪要写先不要动 MES，尚未给写入授权",
+          "owner": "刘工"
+        },
+        {
+          "id": "pi2",
+          "category": "集成",
+          "summary": "MES 拒绝写入，V1 mock",
+          "scope": "本地",
+          "status": "进行中",
+          "proof": "environment 接口=拒绝",
+          "owner": "IT"
+        },
+        {
+          "id": "pi3",
+          "category": "恢复",
+          "summary": "失败回滚到纸卡三条",
+          "scope": "本地",
+          "status": "待处理",
+          "proof": "切片已写回滚",
+          "owner": "产品"
+        },
+        {
+          "id": "pi4",
+          "category": "技术",
+          "summary": "纸卡角色扮演，不是现场试点通过",
+          "scope": "本地",
+          "status": "进行中",
+          "proof": "本地纸卡",
+          "owner": "产品"
+        }
+      ]
+    },
+    "handover": {
+      "rows": [
+        {
+          "id": "ho1",
+          "category": "验收",
+          "summary": "主路径可演示；来电指标未跑，不得写成通过",
+          "status": "待处理",
+          "proof": "em1 未跑",
+          "owner": "刘工"
+        },
+        {
+          "id": "ho2",
+          "category": "移交",
+          "summary": "软件空壳可开工；真实账号与产线未授权",
+          "status": "阻塞",
+          "proof": "",
+          "owner": "待定"
+        },
+        {
+          "id": "ho3",
+          "category": "交付物",
+          "summary": "PRD/Spec/AGENTS；本体若生成则进 docs/ontology",
+          "status": "待处理",
+          "proof": "",
+          "owner": "产品"
+        }
+      ]
+    }
+  },
+  "radials": {
+    "stakeholders": {
+      "center": "班组交接板",
+      "items": [
+        {
+          "id": "s1",
+          "label": "核心用户",
+          "text": "白班马姐、夜班老周：要三条能开机"
+        },
+        {
+          "id": "s2",
+          "label": "付费/决策者",
+          "text": "车间主任刘工：要少停机、先不动 MES"
+        },
+        {
+          "id": "s3",
+          "label": "一线执行者",
+          "text": "班组成员：可能被代记，不强制人人打字"
+        },
+        {
+          "id": "s4",
+          "label": "合作伙伴",
+          "text": "IT / MES 厂家：V1 不接入"
+        },
+        {
+          "id": "s5",
+          "label": "受影响的旁观者",
+          "text": "下道工序：停机他们也等"
+        },
+        {
+          "id": "s6",
+          "label": "监管/社区",
+          "text": "安全点检：异常应进风险条，不另做系统"
+        }
+      ]
+    },
+    "view360": {
+      "center": "换班信息丢失",
+      "items": [
+        {
+          "id": "v1",
+          "label": "用户",
+          "text": "马姐要出门，老周要开机"
+        },
+        {
+          "id": "v2",
+          "label": "一线员工",
+          "text": "被停机牵连加班"
+        },
+        {
+          "id": "v3",
+          "label": "管理者",
+          "text": "主任要晨会同一套说法"
+        },
+        {
+          "id": "v4",
+          "label": "合作伙伴",
+          "text": "IT 怕 V1 就写 MES"
+        },
+        {
+          "id": "v5",
+          "label": "竞争对手",
+          "text": "其他车间仍用微信"
+        },
+        {
+          "id": "v6",
+          "label": "社会与监管",
+          "text": "安全点检不能丢"
+        }
+      ]
+    },
+    "daisy": {
+      "center": "口头交接丢失",
+      "items": [
+        {
+          "id": "d1",
+          "label": "时间",
+          "text": "只有 15 分钟"
+        },
+        {
+          "id": "d2",
+          "label": "地点",
+          "text": "门口噪音"
+        },
+        {
+          "id": "d3",
+          "label": "内容",
+          "text": "机台/工单/风险"
+        },
+        {
+          "id": "d4",
+          "label": "媒介",
+          "text": "喊+语音失败"
+        },
+        {
+          "id": "d5",
+          "label": "接收",
+          "text": "点头不算收到"
+        },
+        {
+          "id": "d6",
+          "label": "后果",
+          "text": "来电与停机"
+        }
+      ]
+    }
+  },
+  "storyboard": {
+    "personaId": "p1",
+    "scenario": "15:50 马姐要把 3 号机未完交给老周，并出门",
+    "question": "三条+点收到能否让她出门后不再接「刀呢」电话？",
+    "frames": [
+      {
+        "id": "f1",
+        "title": "还差一道",
+        "visual": "3 号机还在响",
+        "thought": "来不及写长的",
+        "emotion": -1,
+        "action": "班中在板上补一条：3 号机 / 工单 A12 / 刀具盒在机台左侧",
+        "hook": "trigger"
+      },
+      {
+        "id": "f2",
+        "title": "门口",
+        "visual": "两个班长看平板",
+        "thought": "就这三条",
+        "emotion": 0,
+        "action": "老周看完点收到",
+        "hook": "action"
+      },
+      {
+        "id": "f3",
+        "title": "出门",
+        "visual": "门禁",
+        "thought": "这次应该不用回来",
+        "emotion": 1,
+        "action": "离厂",
+        "hook": "reward"
+      },
+      {
+        "id": "f4",
+        "title": "夜班开机",
+        "visual": "老周去 3 号机左侧拿刀",
+        "thought": "位置写了",
+        "emotion": 1,
+        "action": "按三条开工",
+        "hook": "reward"
+      },
+      {
+        "id": "f5",
+        "title": "故障格",
+        "visual": "如果没点收到",
+        "thought": "不能假装交过",
+        "emotion": -2,
+        "action": "系统仍记未交，允许电话，完成定义失败",
+        "hook": ""
+      },
+      {
+        "id": "f6",
+        "title": "晨会",
+        "visual": "主任看同一板",
+        "thought": "不用两套账",
+        "emotion": 0,
+        "action": "用交接记录说明夜班责任",
+        "hook": "investment"
+      }
+    ],
+    "toVerify": [
+      "刀具位置是否属于风险条就能解决",
+      "没点收到时班长会不会强行出门"
+    ]
+  },
+  "valueCanvas": {
+    "product": "班组交接板",
+    "personaId": "p1",
+    "jobs": [
+      {
+        "id": "j1",
+        "text": "把未完交给夜班",
+        "type": "functional"
+      },
+      {
+        "id": "j2",
+        "text": "下班后不被叫回来",
+        "type": "emotional"
+      }
+    ],
+    "pains": [
+      {
+        "id": "pa1",
+        "text": "口头说了夜班没记住",
+        "severity": 3
+      },
+      {
+        "id": "pa2",
+        "text": "语音太长没人听",
+        "severity": 2
+      }
+    ],
+    "gains": [
+      {
+        "id": "ga1",
+        "text": "看见对方收到",
+        "severity": 3
+      },
+      {
+        "id": "ga2",
+        "text": "晨会同一记录",
+        "severity": 2
+      }
+    ],
+    "products": [
+      {
+        "id": "pr1",
+        "text": "班组交接板"
+      }
+    ],
+    "relievers": [
+      {
+        "id": "re1",
+        "text": "三条上限",
+        "targets": [
+          "pa1",
+          "pa2"
+        ]
+      }
+    ],
+    "creators": [
+      {
+        "id": "cr1",
+        "text": "点收到",
+        "targets": [
+          "ga1"
+        ]
+      },
+      {
+        "id": "cr2",
+        "text": "晨会可投屏",
+        "targets": [
+          "ga2"
+        ]
+      }
+    ],
+    "toVerify": [
+      "点收到会不会变成连点"
+    ]
+  },
+  "researchPlan": {
+    "hypotheses": [
+      {
+        "id": "rh1",
+        "text": "夜班愿意在 10 分钟内点收到",
+        "source": "MVP",
+        "risk": "H",
+        "selected": true
+      },
+      {
+        "id": "rh2",
+        "text": "三条够开机",
+        "source": "访谈",
+        "risk": "H",
+        "selected": true
+      },
+      {
+        "id": "rh3",
+        "text": "班中补一条不增加负担",
+        "source": "旅程",
+        "risk": "M",
+        "selected": true
+      },
+      {
+        "id": "rh4",
+        "text": "主任会接受先不动 MES",
+        "source": "纪要",
+        "risk": "L",
+        "selected": false
+      }
+    ],
+    "recruit": {
+      "n": 6,
+      "duration": 40,
+      "mode": "inperson",
+      "criteria": [
+        {
+          "id": "rc1",
+          "type": "include",
+          "text": "机加车间班长，每周至少交接 4 次"
+        },
+        {
+          "id": "rc2",
+          "type": "include",
+          "text": "白班或夜班"
+        },
+        {
+          "id": "rc3",
+          "type": "prefer",
+          "text": "最近一个月被交接来电打扰过"
+        },
+        {
+          "id": "rc4",
+          "type": "exclude",
+          "text": "不在产线的办公室调度"
+        }
+      ]
+    },
+    "script": {
+      "warmup": [
+        {
+          "id": "rw1",
+          "text": "你上一次换班是怎么交的？带我走一遍。",
+          "type": "open"
+        },
+        {
+          "id": "rw2",
+          "text": "有没有特别糟糕的一次？",
+          "type": "open"
+        }
+      ],
+      "main": [
+        {
+          "id": "rm1",
+          "text": "你怎么知道对方真的听清了？",
+          "type": "probe"
+        },
+        {
+          "id": "rm2",
+          "text": "假设现在只许留三条，你写哪三条？",
+          "type": "scenario"
+        },
+        {
+          "id": "rm3",
+          "text": "如果要你点「收到」才算出门，你会怎么办？",
+          "type": "scenario"
+        }
+      ],
+      "wrap": [
+        {
+          "id": "rr1",
+          "text": "还有什么我没问到的？",
+          "type": "open"
+        }
+      ]
+    },
+    "analysis": {
+      "fw": "affinity",
+      "affinityGroups": [
+        {
+          "id": "ag1",
+          "label": "完成定义",
+          "cards": [
+            {
+              "id": "k1",
+              "text": "说了 vs 收到"
+            }
+          ]
+        },
+        {
+          "id": "ag2",
+          "label": "字段",
+          "cards": [
+            {
+              "id": "k2",
+              "text": "机台工单风险"
+            }
+          ]
+        }
+      ]
+    },
+    "progress": {
+      "status": "plan",
+      "sessions": []
+    }
+  },
+  "deskResearch": {
+    "query": {
+      "question": "离散制造换班时，口头交接丢失会导致哪些停机，现有做法卡在哪里？",
+      "subQuestions": [
+        {
+          "id": "sq1",
+          "text": "换班信息丢失在机加车间有多常见？",
+          "why": "判断值不值得单独做",
+          "angle": "market"
+        },
+        {
+          "id": "sq2",
+          "text": "一线现在用口头、表格还是别的办法交接？",
+          "why": "避免重复造 MES",
+          "angle": "user"
+        },
+        {
+          "id": "sq3",
+          "text": "护士 SBAR 等固定槽交接有没有可迁移的结构？",
+          "why": "找结构而不是功能清单",
+          "angle": "method"
+        },
+        {
+          "id": "sq4",
+          "text": "安全点检与交接是不是同一套记录？",
+          "why": "监管会不会要求另做系统",
+          "angle": "policy"
+        }
+      ]
+    },
+    "sources": [
+      {
+        "id": "S1",
+        "title": "模拟·车间停机纪要（本项目原件）",
+        "url": "",
+        "type": "company",
+        "credibility": 4,
+        "relevance": 5,
+        "status": "keep",
+        "excerpt": "先不要动 MES。交接先把未完说清楚。"
+      },
+      {
+        "id": "S2",
+        "title": "模拟·交接班 SOP 摘录",
+        "url": "",
+        "type": "company",
+        "credibility": 4,
+        "relevance": 5,
+        "status": "keep",
+        "excerpt": "交接由当班班长与接班班长当面进行。"
+      },
+      {
+        "id": "S3",
+        "title": "公开·护理交接班 SBAR 介绍（结构参考，非本厂数据）",
+        "url": "https://www.jointcommission.org/",
+        "type": "report",
+        "credibility": 3,
+        "relevance": 3,
+        "status": "keep",
+        "excerpt": "固定槽比自由叙述更不容易丢关键项（二手，不能当本厂证据）。"
+      },
+      {
+        "id": "S4",
+        "title": "模拟·班组长访谈摘录",
+        "url": "",
+        "type": "company",
+        "credibility": 4,
+        "relevance": 5,
+        "status": "keep",
+        "excerpt": "就在门口喊，3 号机还差一道。"
+      }
+    ],
+    "synthesis": {
+      "consensus": [
+        {
+          "id": "sy1",
+          "text": "本厂交接发生在门口当面，不在 MES 里",
+          "sources": [
+            "S1",
+            "S2",
+            "S4"
+          ]
+        }
+      ],
+      "divergence": [
+        {
+          "id": "sy2",
+          "text": "主任要少停机，IT 怕一碰系统",
+          "sources": [
+            "S1",
+            "S2"
+          ]
+        }
+      ],
+      "uncertain": [
+        {
+          "id": "sy3",
+          "text": "SBAR 能否直接搬到机加未验证",
+          "sources": [
+            "S3"
+          ]
+        }
+      ]
+    },
+    "gaps": {
+      "known": [
+        {
+          "id": "gk1",
+          "text": "门口口头交接会丢刀具位置",
+          "sources": [
+            "S4",
+            "S1"
+          ]
+        }
+      ],
+      "unknown": [
+        {
+          "id": "gu1",
+          "text": "全车间来电次数没有独立计数",
+          "priority": "H",
+          "sources": [
+            "S1"
+          ]
+        }
+      ],
+      "toVerify": [
+        {
+          "id": "gv1",
+          "text": "三条是否够开机",
+          "sources": [
+            "S4"
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "id": "ga1",
+          "text": "纸卡试验",
+          "type": "primary",
+          "sources": [
+            "S4"
+          ]
+        }
+      ]
+    },
+    "report": {
+      "background": "一车间换班 15 分钟，口头交接后夜班来电，曾导致停机。材料为模拟原件+结构参考，不是行业普查。",
+      "findings": [
+        {
+          "id": "rf1",
+          "text": "交接现场在门口，不在办公室点检表",
+          "sources": [
+            "S2",
+            "S4"
+          ]
+        },
+        {
+          "id": "rf2",
+          "text": "决策人明确 V1 先不动 MES",
+          "sources": [
+            "S1"
+          ]
+        }
+      ],
+      "implications": [
+        {
+          "id": "ri1",
+          "text": "V1 必须能在门口 15 分钟内完成",
+          "sources": [
+            "S2"
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "id": "ra1",
+          "text": "做三条+点收到切片",
+          "sources": [
+            "S1",
+            "S4"
+          ]
+        }
+      ]
+    }
+  },
+  "handoff": {
+    "generatedAt": "2026-12-02T11:38:00",
+    "confirmedBy": "user",
+    "product": "班组交接板",
+    "slug": "app-b95bbee6",
+    "files": [
+      "docs/idea.md",
+      "docs/prd.md",
+      "docs/draft-edited.md",
+      "docs/tasks.md",
+      "docs/eval-contract.md",
+      "docs/runbook.md",
+      "docs/test-cases.md",
+      "AGENTS.md",
+      "README.md",
+      "DESIGN.md",
+      "frontend/",
+      "backend/",
+      "docs/ontology/"
+    ],
+    "gaps": [],
+    "ontology": [
+      "docs/ontology/m1-object-model.yaml",
+      "docs/ontology/m2-behavior-model.yaml",
+      "docs/ontology/m3-rule-model.yaml",
+      "docs/ontology/m4-scenario-model.yaml",
+      "docs/ontology/m7-report-model.yaml",
+      "docs/ontology/me-event-model.yaml",
+      "docs/ontology/ontology-graph.html",
+      "docs/ontology/ontology-model.json",
+      "docs/ontology/quality-report.json",
+      "docs/ontology/validation-report.json"
+    ]
+  }
+}

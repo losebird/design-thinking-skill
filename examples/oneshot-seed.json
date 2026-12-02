@@ -1,0 +1,366 @@
+{
+  "meta": {
+    "project": "物业报修助手",
+    "challenge": "业主拍张照片就能报修。",
+    "phase": "reflect",
+    "macro": "converge",
+    "generatedBy": "ai",
+    "entry": "oneshot",
+    "deliveryStage": "evaluation",
+    "domainTerms": ["工单", "物业"]
+  },
+  "personas": [
+    {
+      "id": "p1",
+      "name": "业主 周姐",
+      "avatar": "🏠",
+      "snapshot": "38 岁 · 小区住户 · 上班族 · 家里水管漏过两次",
+      "tags": ["高频报修", "电话难打通"],
+      "jobs": {
+        "functional": "漏水时尽快让人来修，并知道有没有人接",
+        "emotional": "别再被晾在一边",
+        "social": "跟邻居说得清物业在不在管"
+      },
+      "pains": [
+        {"id": "pp1", "text": "物业电话占线，打了也不知道有没有人记下来"},
+        {"id": "pp2", "text": "说不清漏在哪，对讲机里来回问"}
+      ],
+      "behaviors": [
+        {"time": "07:40", "action": "出门前发现厨房地面积水"},
+        {"time": "12:10", "action": "午休再打物业电话，仍占线"}
+      ],
+      "motivation": "家里出事时要有人接，不要自己干等",
+      "quote": "「我拍张照片发给你，你到底看没看？」",
+      "imagePrompt": "一位 38 岁中国小区业主站在漏水的厨房门口看手机，写实插画",
+      "toVerify": [
+        "问 3 位业主上次报修是打电话还是找门岗",
+        "跟一次物业客服，看工单从进线到派工要多久"
+      ]
+    }
+  ],
+  "empathyMap": {
+    "sees": [
+      {"id": "e1", "text": "门岗柜子上贴着手写报修条，不少没勾", "evidence": "assumed"},
+      {"id": "e2", "text": "邻居群里有人发漏水照片，没人回", "evidence": "assumed"}
+    ],
+    "hears": [
+      {"id": "h1", "text": "物业说「记下了，等师傅空」", "evidence": "inferred"},
+      {"id": "h2", "text": "对讲机里反复问「哪一栋哪一户」", "evidence": "inferred"}
+    ],
+    "says": [
+      {"id": "s1", "text": "「我打过了，他们说知道了」", "evidence": "inferred"},
+      {"id": "s2", "text": "「不是大事，就是想有人来看一眼」", "evidence": "inferred"}
+    ],
+    "does": [
+      {"id": "d1", "text": "先拍照发业主群，再打物业电话", "evidence": "assumed"},
+      {"id": "d2", "text": "占线就下楼找门岗口头说一遍", "evidence": "assumed"}
+    ],
+    "thinks": [
+      {"id": "t1", "text": "他们根本没记，又要我再说一次", "evidence": "inferred"},
+      {"id": "t2", "text": "照片比口头描述清楚，为什么不能收图", "evidence": "inferred"}
+    ],
+    "feels": [
+      {"id": "f1", "text": "被晾着，心里发急", "evidence": "inferred"},
+      {"id": "f2", "text": "怕漏水殃及楼下还要赔", "evidence": "assumed"}
+    ],
+    "pains": [
+      {"id": "p1", "text": "报了修却看不到有没有人接", "evidence": "inferred"},
+      {"id": "p2", "text": "口头说位置，对方听不懂", "evidence": "inferred"}
+    ],
+    "gains": [
+      {"id": "g1", "text": "一张照片进工单，不用反复解释", "evidence": "assumed"},
+      {"id": "g2", "text": "能看见「已接单 / 已派工」", "evidence": "assumed"}
+    ],
+    "contradictions": [
+      {"a": "s1", "b": "t1", "insight": "嘴上说打过了，心里默认没人记"},
+      {"a": "s2", "b": "f2", "insight": "口头说不是大事，情绪上已经在怕殃及楼下"}
+    ],
+    "coreInsight": "周姐缺的不是又一个报修入口，而是报出去之后看得到有没有人接。",
+    "toVerify": [
+      "观察门岗一天进线，有多少是业主带着照片来的",
+      "问物业客服：现在工单从口头到派工经过几手",
+      "测：只收一张图，能否抽出栋/户/故障类型"
+    ],
+    "personaId": "p1",
+    "view": "simple"
+  },
+  "define": {
+    "jtbd": {
+      "situation": "当家里漏水或电器坏了、我赶着出门时",
+      "motivation": "我想把现场一次说清楚，并知道有没有人接",
+      "outcome": "这样我不用反复打电话，也不用怕没人管",
+      "functional": "把故障交进去并看到状态",
+      "emotional": "不被晾着",
+      "social": "能跟邻居说清物业在跟"
+    },
+    "pov": {
+      "format": "standard",
+      "user": "家里出故障却打不通物业的上班族业主",
+      "need": "用一张现场图把位置和故障一次说清，并看到有没有人接",
+      "insight": "他们已经在拍照发群，卡点是照片进不了工单、状态看不见"
+    },
+    "hmw": [
+      {"id": "h1", "text": "我们可以如何让一张照片变成可派工的工单草稿？", "star": true},
+      {"id": "h2", "text": "我们可以如何让业主不用打电话也能看到「有人接了」？", "star": true}
+    ],
+    "toVerify": [
+      "核对业主是否真的先拍照再打电话",
+      "问物业：工单必须有哪些字段才能派工"
+    ]
+  },
+  "ideate": {
+    "matrix": {
+      "mode": "value",
+      "items": [
+        {
+          "id": "x1",
+          "text": "拍照生成工单草稿，物业确认后派工",
+          "x": 4,
+          "y": 5,
+          "note": "糊需求假设方向：沿用业主已有拍照习惯，V1 只做这一条链路",
+          "selected": true
+        },
+        {
+          "id": "x2",
+          "text": "对接物业现有工单后台自动派工",
+          "x": 2,
+          "y": 4,
+          "note": "现场系统未知，不能当 V1"
+        }
+      ]
+    }
+  },
+  "prototype": {
+    "box": {
+      "type": "解决方案盒子",
+      "logo": "🔧",
+      "name": "随手报",
+      "slogan": "拍张照片，看得到有人接",
+      "benefits": [
+        {"id": "b1", "text": "一张图进工单，不用反复解释"},
+        {"id": "b2", "text": "能看见已接单 / 已派工"}
+      ],
+      "features": [
+        {"id": "f1", "text": "拍照或选图生成工单草稿"},
+        {"id": "f2", "text": "物业确认后才派工"}
+      ],
+      "who": "小区业主周姐这类上班族住户",
+      "why": "报了修却看不到有没有人接",
+      "toVerify": [
+        "盒子名称是否被业主听懂",
+        "「确认后才派工」是否符合物业习惯"
+      ]
+    }
+  },
+  "tables": {
+    "workflows": {
+      "toVerify": ["跟一次真实报修电话", "看门岗手写条怎么流转"],
+      "rows": [
+        {
+          "id": "wf1",
+          "name": "打电话报修",
+          "trigger": "周姐出门前发现漏水",
+          "steps": "打物业电话 → 占线或口头说位置 → 不知道有没有记下 → 反复打",
+          "fallback": "下楼找门岗再说一遍",
+          "evidence": "假设",
+          "source": "一句话需求（AI 假设，未做访谈）",
+          "disposition": "候选",
+          "freq": "偶发",
+          "cost": "未知",
+          "stopCost": "高",
+          "worth": "高频痛点假设；入选须原话/观察，本包 generatedBy=ai 故保持候选"
+        },
+        {
+          "id": "wf2",
+          "name": "群里发照片求助",
+          "trigger": "电话打不通",
+          "steps": "拍一张发业主群 → 等邻居或物业偶然看到",
+          "fallback": "自己先用盆接水",
+          "evidence": "推断",
+          "source": "画像「先拍照发群」（AI 假设）",
+          "disposition": "候选",
+          "freq": "未知",
+          "cost": "低",
+          "stopCost": "中",
+          "worth": "说明照片已是习惯；不是 V1 主路径"
+        }
+      ]
+    },
+    "outcome": {
+      "toVerify": ["问物业谁能拍板 V1 范围", "非目标是否漏了自动派工"],
+      "rows": [
+        {
+          "id": "oc1",
+          "kind": "结果",
+          "statement": "业主用一张照片提交报修后，能看到工单已被接或被驳回",
+          "evidence": "假设",
+          "owner": "待确认",
+          "check": "主路径演示：上传图 → 草稿 → 确认 → 状态可见",
+          "status": "待确认"
+        },
+        {
+          "id": "oc2",
+          "kind": "范围",
+          "statement": "V1：拍照/选图 → 抽出故障类型与位置草稿 → 物业确认派工 → 业主查状态",
+          "evidence": "假设",
+          "owner": "待确认",
+          "check": "对照切片步骤",
+          "status": "待确认"
+        },
+        {
+          "id": "oc3",
+          "kind": "非目标",
+          "statement": "不对接未知物业工单后台自动派工；不做缴费、投诉、装修申请；产品内 Agent 不替物业派工",
+          "evidence": "假设",
+          "owner": "待确认",
+          "check": "矩阵未选项 + 现场调查未知系统",
+          "status": "待确认"
+        },
+        {
+          "id": "oc4",
+          "kind": "基线",
+          "statement": "当前：打电话或找门岗，状态不可见（未测）",
+          "evidence": "假设",
+          "owner": "待确认",
+          "check": "对照未跑指标，不要把假设写成通过",
+          "status": "待确认"
+        }
+      ]
+    },
+    "environment": {
+      "toVerify": ["问物业现在用哪套工单", "有没有允许写入的账号"],
+      "rows": [
+        {
+          "id": "en1",
+          "area": "系统",
+          "class": "内部",
+          "finding": "物业现有工单后台未确认",
+          "evidence": "假设",
+          "access": "未知",
+          "gap": "缺系统名与接口文档；V1 只 mock",
+          "owner": "未知",
+          "status": "未知"
+        },
+        {
+          "id": "en2",
+          "area": "接口",
+          "class": "内部",
+          "finding": "派工接口未授权",
+          "evidence": "假设",
+          "access": "不适用",
+          "nAReason": "V1 不对接真实派工，页面内确认即可；真实写入须另授权",
+          "gap": "无授权原话",
+          "owner": "未知",
+          "status": "不适用"
+        },
+        {
+          "id": "en3",
+          "area": "组织",
+          "class": "内部",
+          "finding": "谁有权确认派工尚未指定",
+          "evidence": "假设",
+          "access": "未知",
+          "gap": "缺确认人；不能把假设写成已确认",
+          "owner": "未知",
+          "status": "未知"
+        }
+      ]
+    },
+    "slice": {
+      "toVerify": ["跟物业走一遍派工最小步骤", "确认 Agent 只读是否可接受"],
+      "rows": [
+        {
+          "id": "sl1",
+          "kind": "选定机制",
+          "detail": "主路径用规则+报修软件。产品内 Agent 只读：查工单状态。不向物业系统自动派工。物业工单后台未知，V1 全部 mock。",
+          "evidence": "假设",
+          "status": "待确认"
+        },
+        {
+          "id": "sl2",
+          "kind": "切片步骤",
+          "detail": "业主拍照或选图 → 抽出故障类型与位置 → 生成工单草稿 → 物业确认派工 → 业主查状态",
+          "evidence": "假设",
+          "status": "待确认",
+          "rollback": "识别失败则改手工填写；未确认不得派工"
+        },
+        {
+          "id": "sl3",
+          "kind": "风险",
+          "detail": "照片看不出位置；物业不确认就积压",
+          "evidence": "假设",
+          "status": "候选",
+          "rollback": "草稿停留待确认；积压超时提醒人工"
+        }
+      ]
+    },
+    "evalMetrics": {
+      "toVerify": ["定义评测集从哪来", "不要把演示标通过"],
+      "rows": [
+        {
+          "id": "em1",
+          "metric": "一张图抽出位置与故障类型",
+          "kind": "AI",
+          "criterion": "20 张真实报修图中 ≥70% 字段可被物业直接用",
+          "evalSet": "未收集",
+          "required": true,
+          "source": "切片步骤",
+          "status": "未跑",
+          "proof": ""
+        },
+        {
+          "id": "em2",
+          "metric": "业主能看到已接单",
+          "kind": "界面",
+          "criterion": "提交后 3 秒内状态从草稿变为待确认或已接单",
+          "required": true,
+          "source": "结果约定",
+          "status": "未跑",
+          "proof": ""
+        }
+      ]
+    },
+    "pilot": {
+      "rows": [
+        {
+          "id": "pi1",
+          "category": "授权",
+          "summary": "哪栋楼、哪个物业账号、可否写入工单均未知",
+          "scope": "试点",
+          "status": "未知",
+          "proof": "现场调查组织/接口为未知，不要标通过",
+          "owner": "待确认"
+        },
+        {
+          "id": "pi2",
+          "category": "技术",
+          "summary": "本地用 mock 工单演示拍照→草稿→确认",
+          "scope": "本地",
+          "status": "待处理",
+          "proof": "",
+          "owner": "产品"
+        }
+      ]
+    },
+    "handover": {
+      "rows": [
+        {
+          "id": "ho1",
+          "category": "验收",
+          "summary": "主路径可演示；抽字段与已接单指标未跑，不得写成通过",
+          "status": "待处理",
+          "proof": "指标仍为未跑",
+          "owner": "待确认"
+        },
+        {
+          "id": "ho2",
+          "category": "移交",
+          "summary": "物业侧确认人未指定",
+          "status": "阻塞",
+          "proof": "",
+          "owner": "待定"
+        }
+      ]
+    }
+  }
+}

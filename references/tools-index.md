@@ -7,6 +7,7 @@
 |---|---|---|---|---|
 | 全程 | 项目仪表盘（入口） | dashboard / dashboard.html | 整个项目 | SKILL.md |
 | 全程 | 项目总览 + 工具速查 | overview / overview.html | 整个项目 | 本文件 |
+| 全程 | 现场核对 | field-check / field-check.html | 未知 / 待确认 / 未跑 / 阻塞 | SKILL.md |
 | 共情 | 用户画像 Persona | persona / persona.html | `personas`、`personaSteps` | empathize.md §4 |
 | 共情 | 移情图 Empathy Map | empathy-map / empathy-map.html | `empathyMap` | empathize.md §5 |
 | 共情 | 顾客旅程图 | journey / journey.html | `journey` | empathize.md §6 |
@@ -52,6 +53,7 @@
 | 测试 | 反馈收集表 | board / board-feedback.html | `boards.feedback` | test.md §3 |
 | 测试 | 试验表 | table / table-experiments.html | `tables.experiments` | test.md §5 |
 | 测试 | 验证指标与证据 | table / table-evalMetrics.html | `tables.evalMetrics` | delivery.md §5 |
+| 反思 | 确认日志 | table / table-confirmations.html | `tables.confirmations` | reflect.md §确认 |
 | 反思 | 回溯板 | board / board-retro.html | `boards.retro` | reflect.md |
 | 反思 | 试点范围与结果 | table / table-pilot.html | `tables.pilot` | delivery.md §6 |
 | 反思 | 验收与移交 | table / table-handover.html | `tables.handover` | delivery.md §7 |
@@ -61,6 +63,8 @@
 只有方法、没有专门页面的：发言棒、正念、WH 问题（并入访谈提纲）、草图、理想原型、MVP。需要时可自建 `boards.<新key>` / `tables.<新key>`（自带 `title`、`columns`），通用模板同样能渲染。
 
 八张交付画布挂在原六阶段上（方法见 `delivery.md`），不是新的 `meta.phase`。开工包不是画布工具：`python3 scripts/handoff.py project.json` 写出 `docs/`（idea / prd / draft-edited / test-cases）、根目录 `AGENTS.md` / `README.md` / `DESIGN.md`、以及 `frontend/`（Vite）和 `backend/`（FastAPI + 产品内 Agent）（方法见 `handoff.md`）。入场 / 开工清单在 `tools.json` 的 `gates`，由 `dev/build.py` 写进 SKILL.md / delivery.md / handoff.md。有阻断缺口时退出且不写文件，用户说「我知道，先继续」时加 `--continue`。交付表为空只警告；有内容时约束页面 / API / Agent / 成功标准。`validate.py` 对入选无证据、通过无真实 proof、未知无原因、本地冒充试点打 ❌。可选字段 `handoff` 记录生成时间。`examples/clinic.json` 是设计画布示例，不含交付表。
+
+可选本体：企业切片后可在本技能内建（方法 `ontology.md`，流水线 `vendor/ontology-business-map`）。产物在开工包 `docs/ontology/`。不是第 51 个工具，也不是第九阶段。糊需求默认不跑。没有本体不挡开工。不必另装技能。
 
 ## 数据格式速查
 完整示例：`examples/smart-locker.json`；结构定义：`schema/project.schema.json`。所有列表项都带唯一 `id`（如 `"s1"`）。
@@ -114,3 +118,4 @@
 | `tables.pilot` | `category` 授权/集成/恢复/技术/业务/问题 · `summary` · `scope` 本地/沙箱/试点/生产 · `status` · `proof` · `owner` |
 | `tables.handover` | `category` 发布/采用/验收/交付物/移交 · `summary` · `status` 待处理/通过/失败/阻塞 · `proof` · `owner` |
 | `boards.improvement` | 四栏 `signal` / `change` / `impact` / `validate`，卡片 `{id,text,votes}` |
+| `tables.confirmations` | `kind` 范围/非目标/切片/接口/责任人/工作流/试点/其他 · `what` 确认了什么 · `who` · `when` · `source` 须指向 `sources/` 原件 · `note` 摘录 |

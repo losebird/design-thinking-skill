@@ -1,0 +1,199 @@
+{
+  "model_type": "EVENT",
+  "version": "1.0",
+  "domain": "班组交接",
+  "events": [
+    {
+      "eventId": "EVT-SH-ITEM-ADDED",
+      "eventName": "未完已写",
+      "producerType": "BEHAVIOR",
+      "producerBehaviorRef": "BHV-SH-ADD-ITEM",
+      "producerEntityRef": "OBJ-SH-OPEN-ITEM",
+      "payload": [
+        {
+          "name": "id",
+          "type": "String",
+          "required": true,
+          "sourceField": "OBJ-SH-OPEN-ITEM.id"
+        }
+      ],
+      "subscribers": [
+        {
+          "subscriberType": "BEHAVIOR",
+          "subscriberBehaviorRef": "BHV-SH-OPEN-HAND"
+        }
+      ],
+      "ordering": "AT_LEAST_ONCE",
+      "version": "1.0",
+      "_cap": "CAP-WRITE"
+    },
+    {
+      "eventId": "EVT-SH-HAND-OPENED",
+      "eventName": "交接已打开",
+      "producerType": "BEHAVIOR",
+      "producerBehaviorRef": "BHV-SH-OPEN-HAND",
+      "producerEntityRef": "OBJ-SH-HANDOVER",
+      "payload": [
+        {
+          "name": "id",
+          "type": "String",
+          "required": true,
+          "sourceField": "OBJ-SH-HANDOVER.id"
+        }
+      ],
+      "subscribers": [
+        {
+          "subscriberType": "BEHAVIOR",
+          "subscriberBehaviorRef": "BHV-SH-ACK-HAND"
+        }
+      ],
+      "ordering": "AT_LEAST_ONCE",
+      "version": "1.0",
+      "_cap": "CAP-ACK"
+    },
+    {
+      "eventId": "EVT-SH-ACKED",
+      "eventName": "已收到",
+      "producerType": "BEHAVIOR",
+      "producerBehaviorRef": "BHV-SH-ACK-HAND",
+      "producerEntityRef": "OBJ-SH-ACK",
+      "payload": [
+        {
+          "name": "id",
+          "type": "String",
+          "required": true,
+          "sourceField": "OBJ-SH-ACK.id"
+        }
+      ],
+      "subscribers": [
+        {
+          "subscriberType": "BEHAVIOR",
+          "subscriberBehaviorRef": "BHV-SH-CLOSE-SHIFT"
+        }
+      ],
+      "ordering": "AT_LEAST_ONCE",
+      "version": "1.0",
+      "_cap": "CAP-ACK"
+    },
+    {
+      "eventId": "EVT-SH-UNFINISHED",
+      "eventName": "记为未交",
+      "producerType": "BEHAVIOR",
+      "producerBehaviorRef": "BHV-SH-MARK-UNFINISHED",
+      "producerEntityRef": "OBJ-SH-HANDOVER",
+      "payload": [
+        {
+          "name": "id",
+          "type": "String",
+          "required": true,
+          "sourceField": "OBJ-SH-HANDOVER.id"
+        }
+      ],
+      "subscribers": [
+        {
+          "subscriberType": "BEHAVIOR",
+          "subscriberBehaviorRef": "BHV-SH-ALLOW-CALL"
+        }
+      ],
+      "ordering": "AT_LEAST_ONCE",
+      "version": "1.0",
+      "_cap": "CAP-ACK"
+    },
+    {
+      "eventId": "EVT-SH-CALLED",
+      "eventName": "来电已记",
+      "producerType": "BEHAVIOR",
+      "producerBehaviorRef": "BHV-SH-LOG-CALL",
+      "producerEntityRef": "OBJ-SH-CALL",
+      "payload": [
+        {
+          "name": "id",
+          "type": "String",
+          "required": true,
+          "sourceField": "OBJ-SH-CALL.id"
+        }
+      ],
+      "subscribers": [
+        {
+          "subscriberType": "BEHAVIOR",
+          "subscriberBehaviorRef": "BHV-SH-LOG-DOWN"
+        }
+      ],
+      "ordering": "AT_LEAST_ONCE",
+      "version": "1.0",
+      "_cap": "CAP-CALL"
+    },
+    {
+      "eventId": "EVT-SH-DOWN",
+      "eventName": "停机已记",
+      "producerType": "BEHAVIOR",
+      "producerBehaviorRef": "BHV-SH-LOG-DOWN",
+      "producerEntityRef": "OBJ-SH-DOWNTIME",
+      "payload": [
+        {
+          "name": "id",
+          "type": "String",
+          "required": true,
+          "sourceField": "OBJ-SH-DOWNTIME.id"
+        }
+      ],
+      "subscribers": [
+        {
+          "subscriberType": "BEHAVIOR",
+          "subscriberBehaviorRef": "BHV-SH-QUERY-DOWN"
+        }
+      ],
+      "ordering": "AT_LEAST_ONCE",
+      "version": "1.0",
+      "_cap": "CAP-CALL"
+    },
+    {
+      "eventId": "EVT-SH-SHIFT-CLOSED",
+      "eventName": "班已关",
+      "producerType": "BEHAVIOR",
+      "producerBehaviorRef": "BHV-SH-CLOSE-SHIFT",
+      "producerEntityRef": "OBJ-SH-SHIFT",
+      "payload": [
+        {
+          "name": "id",
+          "type": "String",
+          "required": true,
+          "sourceField": "OBJ-SH-SHIFT.id"
+        }
+      ],
+      "subscribers": [
+        {
+          "subscriberType": "BEHAVIOR",
+          "subscriberBehaviorRef": "BHV-SH-QUERY-SHIFT"
+        }
+      ],
+      "ordering": "AT_LEAST_ONCE",
+      "version": "1.0",
+      "_cap": "CAP-ACK"
+    },
+    {
+      "eventId": "EVT-SH-PROXY-WRITTEN",
+      "eventName": "已代记",
+      "producerType": "BEHAVIOR",
+      "producerBehaviorRef": "BHV-SH-PROXY-WRITE",
+      "producerEntityRef": "OBJ-SH-NOTE",
+      "payload": [
+        {
+          "name": "id",
+          "type": "String",
+          "required": true,
+          "sourceField": "OBJ-SH-NOTE.id"
+        }
+      ],
+      "subscribers": [
+        {
+          "subscriberType": "BEHAVIOR",
+          "subscriberBehaviorRef": "BHV-SH-ADD-ITEM"
+        }
+      ],
+      "ordering": "AT_LEAST_ONCE",
+      "version": "1.0",
+      "_cap": "CAP-NOTE"
+    }
+  ]
+}

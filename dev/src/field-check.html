@@ -1,0 +1,71 @@
+<!-- title: 现场核对 -->
+<style>
+.fc-hero{border:1px solid var(--border);border-radius:14px;padding:14px 16px;margin-bottom:14px;background:var(--bg)}
+.fc-hero h2{margin:0 0 6px;font-size:18px}
+.fc-hero p{margin:0;font-size:13.5px;color:var(--muted);line-height:1.55}
+.fc-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:14px}
+.fc-stat{border:1px solid var(--border);border-radius:10px;padding:10px 12px;background:var(--bg)}
+.fc-stat .v{font-size:22px;font-weight:750}
+.fc-stat .l{font-size:12px;color:var(--muted);margin-top:3px}
+.fc-row{display:grid;grid-template-columns:72px 1fr auto;gap:10px;align-items:start;border:1px solid var(--border);border-radius:10px;padding:10px 12px;margin-bottom:8px;background:var(--bg)}
+.fc-sev{font-size:11.5px;font-weight:650;padding:2px 8px;border-radius:999px;justify-self:start}
+.fc-sev.empty{background:var(--surface);color:var(--muted)}
+.fc-sev.gap,.fc-sev.ask{background:var(--orange-s);color:var(--orange)}
+.fc-sev.eval{background:var(--yellow-s);color:var(--yellow)}
+.fc-sev.field{background:var(--red-s);color:var(--red)}
+.fc-sev.info{background:var(--blue-s);color:var(--blue)}
+.fc-ttl{font-size:14px;font-weight:650}
+.fc-d{font-size:12.5px;color:var(--muted);margin-top:2px}
+.fc-act a{font-size:13px;color:var(--blue);border:1px solid var(--blue);border-radius:8px;padding:3px 10px;text-decoration:none}
+.fc-hero a.ont{display:inline-flex;align-items:center;background:var(--teal);color:#fff;font-weight:650;padding:1px 10px;border-radius:999px;text-decoration:none;margin:0 2px}
+.fc-hero a.ont:hover{filter:brightness(1.08)}
+@media(max-width:720px){.fc-stats{grid-template-columns:1fr 1fr}.fc-row{grid-template-columns:1fr}}
+</style>
+<script>
+(function(){
+const {h,esc}=DT;
+const SEV={empty:'未填',gap:'未知',ask:'待确认',eval:'未跑',field:'现场',info:'备忘'};
+const STAGE={discovery:'1 发现',definition:'2 定义',investigation:'3 调查',design:'4 切片',evaluation:'5 Eval',pilot:'6 试点',production:'7 移交',improvement:'8 改进'};
+function render(){
+  const s=DT.st,app=document.getElementById('app');app.innerHTML='';
+  const cur=DT.currentDeliveryStage(s);
+  const items=DT.fieldCheckItems(s);
+  const hard=items.filter(x=>x.sev!=='info');
+  const hero=h('div',{class:'fc-hero'});
+  hero.appendChild(h('h2',{},esc(s.meta.project||'未命名')+' · 现场核对'));
+  const ontHref=DT.ontologyHref(s);
+  const ontBit=ontHref
+    ? '本体 <a class="ont" href="'+ontHref+'">已生成 →</a>'
+    : '本体 '+DT.ontologyLabel(s)+'（可选）';
+  hero.appendChild(h('p',{},'入口：'+DT.entryLabel(s)+' · 交付第 '+(cur.i||'?')+' 阶段「'+esc(cur.n||'')+'」· '+ontBit+'。本阶段要收：'+esc(cur.ask||'')+'。下面是未知 / 待确认 / 未跑 / 阻塞，带去问客户。'));
+  app.appendChild(hero);
+  const st=h('div',{class:'fc-stats'});
+  [['empty','未填表'],['gap','未知/拒绝'],['ask','待确认'],['eval','指标未跑']].forEach(([k,l])=>{
+    const n=items.filter(x=>x.sev===k).length;
+    const cell=h('div',{class:'fc-stat'});
+    cell.appendChild(h('div',{class:'v'},String(n)));
+    cell.appendChild(h('div',{class:'l'},l));
+    st.appendChild(cell);
+  });
+  app.appendChild(st);
+  if(!items.length){
+    app.appendChild(h('div',{class:'empty'},'没有缺口。交付表已填，也没有未知/待确认/未跑。'));
+    return;
+  }
+  items.forEach(it=>{
+    const row=h('div',{class:'fc-row'});
+    row.appendChild(h('span',{class:'fc-sev '+it.sev},SEV[it.sev]||it.sev));
+    const mid=h('div');
+    mid.appendChild(h('div',{class:'fc-ttl'},esc(it.title||'')));
+    mid.appendChild(h('div',{class:'fc-d'},esc((STAGE[it.stage]||it.stage)+' · '+(it.detail||''))));
+    row.appendChild(mid);
+    const act=h('div',{class:'fc-act'});
+    if(it.file) act.appendChild(h('a',{href:it.file},'打开'));
+    row.appendChild(act);
+    app.appendChild(row);
+  });
+  app.appendChild(h('p',{class:'hint',style:'margin-top:12px'},hard.length?'硬缺口 '+hard.length+' 条：未填、未知、待确认、未跑、阻塞。空确认日志不挡开工；标了入选/已确认却没有日志会 validate ❌。':'当前只有备忘项。'));
+}
+DT.boot({title:'现场核对',en:'Field Check',subtitle:()=>'下周要问客户的清单',render});
+})();
+</script>

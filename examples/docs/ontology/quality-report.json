@@ -1,0 +1,33 @@
+{
+  "generatedAt": "2026-12-02 01:10:59",
+  "summary": {
+    "score": 100,
+    "errors": 0,
+    "warnings": 0,
+    "counts": {
+      "aggregates": 15,
+      "aggregate_associations": 15,
+      "data_dictionaries": 2,
+      "behaviors": 25,
+      "rules": 10,
+      "events": 8,
+      "event_scenarios": 4,
+      "query_reports": 10
+    },
+    "evidenceNodes": 0,
+    "capabilities": {
+      "total": 8,
+      "covered": 8
+    }
+  },
+  "items": [
+    {
+      "level": "info",
+      "code": "EVIDENCE",
+      "message": "0/89 个节点带文档证据锚点",
+      "where": "",
+      "ptr": "",
+      "refs": []
+    }
+  ]
+}

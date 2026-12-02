@@ -61,7 +61,7 @@ def run_tool(name: str, args: dict[str, Any]) -> str:
                 "product": PROJECT_NAME,
                 "slogan": SLOGAN,
                 "note": (args or {}).get("note") or "",
-                "hint": "把这个工具换成 docs/draft-edited.md 里的 get_status / search_catalog / prepare_action",
+                "hint": "把这个工具换成 docs/draft-edited.md 第 7 节列出的 Agent 工具",
             },
             ensure_ascii=False,
         )

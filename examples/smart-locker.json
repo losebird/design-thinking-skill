@@ -4,7 +4,12 @@
     "challenge": "让下班晚、早上赶的上班族，在公司或小区附近随时取到一顿热的、健康的、价格合理的饭。",
     "phase": "test",
     "macro": "converge",
-    "generatedBy": "ai"
+    "generatedBy": "ai",
+    "ontology": {
+      "status": "generated",
+      "workdir": "ontology_locker",
+      "copiedTo": "docs/ontology"
+    }
   },
   "personas": [
     {
@@ -1484,7 +1489,7 @@
           "evidence": "假设",
           "owner": "产品负责人",
           "check": "对照盒子原则功能列表，矩阵选中「写字楼/地铁站保温取餐柜」",
-          "status": "已确认"
+          "status": "待确认"
         },
         {
           "id": "oc3",
@@ -1493,7 +1498,7 @@
           "evidence": "推断",
           "owner": "产品负责人",
           "check": "矩阵未选项 + 研究报告「早班人群证据不足」",
-          "status": "已确认"
+          "status": "待确认"
         },
         {
           "id": "oc4",

@@ -1,0 +1,166 @@
+model_type: SCENARIO
+version: '4.0'
+domain: 班组交接
+event_scenarios:
+- id: SCN-SH-HAPPY
+  name: 写三条到收到
+  description: 白班写入未完，夜班打开列表并点收到，然后关班。未点收到则本场景在未交处终止。
+  sourceObjectRef: OBJ-SH-OPEN-ITEM
+  targetObjectRefs:
+  - OBJ-SH-HANDOVER
+  - OBJ-SH-ACK
+  - OBJ-SH-SHIFT
+  triggerEventRef: EVT-SH-ITEM-ADDED
+  steps:
+  - stepId: S01
+    stepType: BEHAVIOR_CALL
+    behaviorRef: BHV-SH-OPEN-HAND
+    nextSteps:
+    - S02
+  - stepId: S02
+    stepType: RULE_EVALUATE
+    ruleRef: RULE-SH-ACK-REQUIRED
+    nextSteps:
+    - S03
+    - S06
+    gatewayType: EXCLUSIVE
+    condition: 接班人已点收到
+  - stepId: S03
+    stepType: BEHAVIOR_CALL
+    behaviorRef: BHV-SH-ACK-HAND
+    nextSteps:
+    - S04
+  - stepId: S04
+    stepType: EVENT_EMIT
+    eventRef: EVT-SH-ACKED
+    nextSteps:
+    - S05
+  - stepId: S05
+    stepType: BEHAVIOR_CALL
+    behaviorRef: BHV-SH-CLOSE-SHIFT
+    nextSteps: []
+  - stepId: S06
+    stepType: BEHAVIOR_CALL
+    behaviorRef: BHV-SH-MARK-UNFINISHED
+    nextSteps: []
+- id: SCN-SH-NO-ACK
+  name: 未点收到记未交
+  description: 离厂前未点收到：记未交，允许电话，不算完成。
+  sourceObjectRef: OBJ-SH-HANDOVER
+  targetObjectRefs:
+  - OBJ-SH-CALL
+  - OBJ-SH-SHIFT
+  triggerEventRef: EVT-SH-HAND-OPENED
+  steps:
+  - stepId: S01
+    stepType: BEHAVIOR_CALL
+    behaviorRef: BHV-SH-CLOSE-SHIFT
+    nextSteps:
+    - S02
+  - stepId: S02
+    stepType: RULE_EVALUATE
+    ruleRef: RULE-SH-CLOSE-NEEDS-ACK
+    nextSteps:
+    - S03
+    - S04
+    gatewayType: EXCLUSIVE
+    condition: 尚未点收到
+  - stepId: S03
+    stepType: BEHAVIOR_CALL
+    behaviorRef: BHV-SH-ACK-HAND
+    nextSteps: []
+  - stepId: S04
+    stepType: BEHAVIOR_CALL
+    behaviorRef: BHV-SH-MARK-UNFINISHED
+    nextSteps:
+    - S05
+  - stepId: S05
+    stepType: EVENT_EMIT
+    eventRef: EVT-SH-UNFINISHED
+    nextSteps:
+    - S06
+  - stepId: S06
+    stepType: BEHAVIOR_CALL
+    behaviorRef: BHV-SH-ALLOW-CALL
+    nextSteps: []
+- id: SCN-SH-CALL-DOWN
+  name: 来电后停机
+  description: 未交后来电问刀，记下停机。来电不把交接改成已收到。
+  sourceObjectRef: OBJ-SH-CALL
+  targetObjectRefs:
+  - OBJ-SH-DOWNTIME
+  - OBJ-SH-MACHINE
+  - OBJ-SH-HANDOVER
+  triggerEventRef: EVT-SH-UNFINISHED
+  steps:
+  - stepId: S01
+    stepType: BEHAVIOR_CALL
+    behaviorRef: BHV-SH-ALLOW-CALL
+    nextSteps:
+    - S02
+  - stepId: S02
+    stepType: BEHAVIOR_CALL
+    behaviorRef: BHV-SH-LOG-CALL
+    nextSteps:
+    - S03
+  - stepId: S03
+    stepType: RULE_EVALUATE
+    ruleRef: RULE-SH-CALL-NOT-DONE
+    nextSteps:
+    - S04
+    - S06
+    gatewayType: EXCLUSIVE
+    condition: 来电对应未交交接
+  - stepId: S04
+    stepType: EVENT_EMIT
+    eventRef: EVT-SH-CALLED
+    nextSteps:
+    - S05
+  - stepId: S05
+    stepType: BEHAVIOR_CALL
+    behaviorRef: BHV-SH-LOG-DOWN
+    nextSteps: []
+  - stepId: S06
+    stepType: BEHAVIOR_CALL
+    behaviorRef: BHV-SH-QUERY-CALL
+    nextSteps: []
+- id: SCN-SH-PROXY
+  name: 班长代记
+  description: 不打字的人由班长代写三条，仍进本班交接。
+  sourceObjectRef: OBJ-SH-NOTE
+  targetObjectRefs:
+  - OBJ-SH-OPEN-ITEM
+  - OBJ-SH-LEADER
+  triggerEventRef: EVT-SH-ITEM-ADDED
+  steps:
+  - stepId: S01
+    stepType: BEHAVIOR_CALL
+    behaviorRef: BHV-SH-PROXY-WRITE
+    nextSteps:
+    - S02
+  - stepId: S02
+    stepType: RULE_EVALUATE
+    ruleRef: RULE-SH-PROXY-OK
+    nextSteps:
+    - S03
+    - S06
+    gatewayType: EXCLUSIVE
+    condition: 允许代记
+  - stepId: S03
+    stepType: EVENT_EMIT
+    eventRef: EVT-SH-PROXY-WRITTEN
+    nextSteps:
+    - S04
+  - stepId: S04
+    stepType: BEHAVIOR_CALL
+    behaviorRef: BHV-SH-ADD-ITEM
+    nextSteps:
+    - S05
+  - stepId: S05
+    stepType: BEHAVIOR_CALL
+    behaviorRef: BHV-SH-EDIT-ITEM
+    nextSteps: []
+  - stepId: S06
+    stepType: BEHAVIOR_CALL
+    behaviorRef: BHV-SH-QUERY-ITEM
+    nextSteps: []

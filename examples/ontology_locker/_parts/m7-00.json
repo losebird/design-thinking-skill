@@ -1,0 +1,312 @@
+{
+  "model": "REPORT",
+  "domain": "保温取餐",
+  "query_reports": [
+    {
+      "id": "QR-ML-CUSTOMER-FREQ",
+      "name": "顾客取餐频次",
+      "alias": "CustomerFreq",
+      "objectType": "STATISTICAL_QUERY",
+      "description": "顾客取餐频次",
+      "behaviorRef": "BHV-ML-QUERY-CUSTOMER",
+      "sourceObjects": [
+        {
+          "objectRef": "OBJ-ML-CUSTOMER",
+          "alias": "a",
+          "primary": true
+        }
+      ],
+      "joins": [],
+      "resultColumns": [
+        {
+          "name": "cnt",
+          "label": "数量",
+          "dataType": "Integer",
+          "sourceExpression": "COUNT(a.id)",
+          "aggregateFunction": "COUNT"
+        }
+      ],
+      "version": "1.0",
+      "_cap": "CAP-AGENT"
+    },
+    {
+      "id": "QR-ML-MEAL-SALES",
+      "name": "套餐销量",
+      "alias": "MealSales",
+      "objectType": "STATISTICAL_QUERY",
+      "description": "套餐销量",
+      "behaviorRef": "BHV-ML-QUERY-MEAL",
+      "sourceObjects": [
+        {
+          "objectRef": "OBJ-ML-MEAL",
+          "alias": "a",
+          "primary": true
+        },
+        {
+          "objectRef": "OBJ-ML-ORDER",
+          "alias": "b",
+          "primary": false
+        }
+      ],
+      "joins": [
+        {
+          "joinType": "LEFT",
+          "leftSource": "a",
+          "rightSource": "b",
+          "condition": "a.id = b.id"
+        }
+      ],
+      "resultColumns": [
+        {
+          "name": "cnt",
+          "label": "数量",
+          "dataType": "Integer",
+          "sourceExpression": "COUNT(a.id)",
+          "aggregateFunction": "COUNT"
+        }
+      ],
+      "version": "1.0",
+      "_cap": "CAP-AGENT"
+    },
+    {
+      "id": "QR-ML-ORDER-CONV",
+      "name": "预订转化",
+      "alias": "OrderConv",
+      "objectType": "STATISTICAL_QUERY",
+      "description": "预订转化",
+      "behaviorRef": "BHV-ML-QUERY-ORDER",
+      "sourceObjects": [
+        {
+          "objectRef": "OBJ-ML-ORDER",
+          "alias": "a",
+          "primary": true
+        }
+      ],
+      "joins": [],
+      "resultColumns": [
+        {
+          "name": "cnt",
+          "label": "数量",
+          "dataType": "Integer",
+          "sourceExpression": "COUNT(a.id)",
+          "aggregateFunction": "COUNT"
+        }
+      ],
+      "version": "1.0",
+      "_cap": "CAP-AGENT"
+    },
+    {
+      "id": "QR-ML-CABINET-OCC",
+      "name": "柜机占用",
+      "alias": "CabinetOcc",
+      "objectType": "STATISTICAL_QUERY",
+      "description": "柜机占用",
+      "behaviorRef": "BHV-ML-QUERY-CABINET",
+      "sourceObjects": [
+        {
+          "objectRef": "OBJ-ML-CABINET",
+          "alias": "a",
+          "primary": true
+        },
+        {
+          "objectRef": "OBJ-ML-CELL",
+          "alias": "b",
+          "primary": false
+        }
+      ],
+      "joins": [
+        {
+          "joinType": "LEFT",
+          "leftSource": "a",
+          "rightSource": "b",
+          "condition": "a.id = b.id"
+        }
+      ],
+      "resultColumns": [
+        {
+          "name": "cnt",
+          "label": "数量",
+          "dataType": "Integer",
+          "sourceExpression": "COUNT(a.id)",
+          "aggregateFunction": "COUNT"
+        }
+      ],
+      "version": "1.0",
+      "_cap": "CAP-AGENT"
+    },
+    {
+      "id": "QR-ML-CELL-STATUS",
+      "name": "格口状态汇总",
+      "alias": "CellStatus",
+      "objectType": "STATISTICAL_QUERY",
+      "description": "格口状态汇总",
+      "behaviorRef": "BHV-ML-QUERY-CELL",
+      "sourceObjects": [
+        {
+          "objectRef": "OBJ-ML-CELL",
+          "alias": "a",
+          "primary": true
+        }
+      ],
+      "joins": [],
+      "resultColumns": [
+        {
+          "name": "cnt",
+          "label": "数量",
+          "dataType": "Integer",
+          "sourceExpression": "COUNT(a.id)",
+          "aggregateFunction": "COUNT"
+        }
+      ],
+      "version": "1.0",
+      "_cap": "CAP-AGENT"
+    },
+    {
+      "id": "QR-ML-STOCK-LEFT",
+      "name": "当日余量",
+      "alias": "StockLeft",
+      "objectType": "STATISTICAL_QUERY",
+      "description": "当日余量",
+      "behaviorRef": "BHV-ML-QUERY-STOCK",
+      "sourceObjects": [
+        {
+          "objectRef": "OBJ-ML-STOCK",
+          "alias": "a",
+          "primary": true
+        }
+      ],
+      "joins": [],
+      "resultColumns": [
+        {
+          "name": "cnt",
+          "label": "数量",
+          "dataType": "Integer",
+          "sourceExpression": "COUNT(a.id)",
+          "aggregateFunction": "COUNT"
+        }
+      ],
+      "version": "1.0",
+      "_cap": "CAP-AGENT"
+    },
+    {
+      "id": "QR-ML-SITE-TIME",
+      "name": "点位取餐时长",
+      "alias": "SiteTime",
+      "objectType": "STATISTICAL_QUERY",
+      "description": "点位取餐时长",
+      "behaviorRef": "BHV-ML-QUERY-SITE",
+      "sourceObjects": [
+        {
+          "objectRef": "OBJ-ML-SITE",
+          "alias": "a",
+          "primary": true
+        },
+        {
+          "objectRef": "OBJ-ML-ORDER",
+          "alias": "b",
+          "primary": false
+        }
+      ],
+      "joins": [
+        {
+          "joinType": "LEFT",
+          "leftSource": "a",
+          "rightSource": "b",
+          "condition": "a.id = b.id"
+        }
+      ],
+      "resultColumns": [
+        {
+          "name": "cnt",
+          "label": "数量",
+          "dataType": "Integer",
+          "sourceExpression": "COUNT(a.id)",
+          "aggregateFunction": "COUNT"
+        }
+      ],
+      "version": "1.0",
+      "_cap": "CAP-AGENT"
+    },
+    {
+      "id": "QR-ML-OPERATOR-LOAD",
+      "name": "补货工作量",
+      "alias": "OperatorLoad",
+      "objectType": "STATISTICAL_QUERY",
+      "description": "补货工作量",
+      "behaviorRef": "BHV-ML-QUERY-OPERATOR",
+      "sourceObjects": [
+        {
+          "objectRef": "OBJ-ML-OPERATOR",
+          "alias": "a",
+          "primary": true
+        }
+      ],
+      "joins": [],
+      "resultColumns": [
+        {
+          "name": "cnt",
+          "label": "数量",
+          "dataType": "Integer",
+          "sourceExpression": "COUNT(a.id)",
+          "aggregateFunction": "COUNT"
+        }
+      ],
+      "version": "1.0",
+      "_cap": "CAP-AGENT"
+    },
+    {
+      "id": "QR-ML-EXCEPTION-CNT",
+      "name": "改外卖次数",
+      "alias": "ExceptionCnt",
+      "objectType": "STATISTICAL_QUERY",
+      "description": "改外卖次数",
+      "behaviorRef": "BHV-ML-QUERY-EXCEPTION",
+      "sourceObjects": [
+        {
+          "objectRef": "OBJ-ML-EXCEPTION",
+          "alias": "a",
+          "primary": true
+        }
+      ],
+      "joins": [],
+      "resultColumns": [
+        {
+          "name": "cnt",
+          "label": "数量",
+          "dataType": "Integer",
+          "sourceExpression": "COUNT(a.id)",
+          "aggregateFunction": "COUNT"
+        }
+      ],
+      "version": "1.0",
+      "_cap": "CAP-AGENT"
+    },
+    {
+      "id": "QR-ML-HOLDING-RATE",
+      "name": "保温超时率",
+      "alias": "HoldingRate",
+      "objectType": "STATISTICAL_QUERY",
+      "description": "保温超时率",
+      "behaviorRef": "BHV-ML-QUERY-HOLDING",
+      "sourceObjects": [
+        {
+          "objectRef": "OBJ-ML-HOLDING-LOG",
+          "alias": "a",
+          "primary": true
+        }
+      ],
+      "joins": [],
+      "resultColumns": [
+        {
+          "name": "cnt",
+          "label": "数量",
+          "dataType": "Integer",
+          "sourceExpression": "COUNT(a.id)",
+          "aggregateFunction": "COUNT"
+        }
+      ],
+      "version": "1.0",
+      "_cap": "CAP-AGENT"
+    }
+  ]
+}

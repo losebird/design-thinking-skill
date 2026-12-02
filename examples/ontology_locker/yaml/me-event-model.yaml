@@ -1,0 +1,128 @@
+model_type: EVENT
+version: '1.0'
+domain: 保温取餐
+events:
+- eventId: EVT-ML-ORDER-PLACED
+  eventName: 预订已提交
+  producerType: BEHAVIOR
+  producerBehaviorRef: BHV-ML-PLACE-ORDER
+  producerEntityRef: OBJ-ML-ORDER
+  payload:
+  - name: id
+    type: String
+    required: true
+    sourceField: OBJ-ML-ORDER.id
+  subscribers:
+  - subscriberType: BEHAVIOR
+    subscriberBehaviorRef: BHV-ML-PAY-ORDER
+  ordering: AT_LEAST_ONCE
+  version: '1.0'
+- eventId: EVT-ML-PAID
+  eventName: 已支付
+  producerType: BEHAVIOR
+  producerBehaviorRef: BHV-ML-PAY-ORDER
+  producerEntityRef: OBJ-ML-PAYMENT
+  payload:
+  - name: id
+    type: String
+    required: true
+    sourceField: OBJ-ML-PAYMENT.id
+  subscribers:
+  - subscriberType: BEHAVIOR
+    subscriberBehaviorRef: BHV-ML-DISPATCH-KITCHEN
+  ordering: AT_LEAST_ONCE
+  version: '1.0'
+- eventId: EVT-ML-TICKET-DISPATCHED
+  eventName: 工单已下发
+  producerType: BEHAVIOR
+  producerBehaviorRef: BHV-ML-DISPATCH-KITCHEN
+  producerEntityRef: OBJ-ML-KITCHEN-TICKET
+  payload:
+  - name: id
+    type: String
+    required: true
+    sourceField: OBJ-ML-KITCHEN-TICKET.id
+  subscribers:
+  - subscriberType: BEHAVIOR
+    subscriberBehaviorRef: BHV-ML-LOAD-CELL
+  ordering: AT_LEAST_ONCE
+  version: '1.0'
+- eventId: EVT-ML-MEAL-LOADED
+  eventName: 餐已入柜
+  producerType: BEHAVIOR
+  producerBehaviorRef: BHV-ML-LOAD-CELL
+  producerEntityRef: OBJ-ML-CELL
+  payload:
+  - name: id
+    type: String
+    required: true
+    sourceField: OBJ-ML-CELL.id
+  subscribers:
+  - subscriberType: BEHAVIOR
+    subscriberBehaviorRef: BHV-ML-ISSUE-CODE
+  - subscriberType: BEHAVIOR
+    subscriberBehaviorRef: BHV-ML-RECORD-HOLDING
+  - subscriberType: BEHAVIOR
+    subscriberBehaviorRef: BHV-ML-NOTIFY-READY
+  ordering: AT_LEAST_ONCE
+  version: '1.0'
+- eventId: EVT-ML-CODE-ISSUED
+  eventName: 取餐码已发放
+  producerType: BEHAVIOR
+  producerBehaviorRef: BHV-ML-ISSUE-CODE
+  producerEntityRef: OBJ-ML-PICKUP-CODE
+  payload:
+  - name: id
+    type: String
+    required: true
+    sourceField: OBJ-ML-PICKUP-CODE.id
+  subscribers:
+  - subscriberType: BEHAVIOR
+    subscriberBehaviorRef: BHV-ML-SCAN-UNLOCK
+  ordering: AT_LEAST_ONCE
+  version: '1.0'
+- eventId: EVT-ML-UNLOCKED
+  eventName: 已开锁
+  producerType: BEHAVIOR
+  producerBehaviorRef: BHV-ML-SCAN-UNLOCK
+  producerEntityRef: OBJ-ML-PICKUP-CODE
+  payload:
+  - name: id
+    type: String
+    required: true
+    sourceField: OBJ-ML-PICKUP-CODE.id
+  subscribers:
+  - subscriberType: BEHAVIOR
+    subscriberBehaviorRef: BHV-ML-CONFIRM-PICKUP
+  ordering: AT_LEAST_ONCE
+  version: '1.0'
+- eventId: EVT-ML-PICKED-UP
+  eventName: 已取走
+  producerType: BEHAVIOR
+  producerBehaviorRef: BHV-ML-CONFIRM-PICKUP
+  producerEntityRef: OBJ-ML-ORDER
+  payload:
+  - name: id
+    type: String
+    required: true
+    sourceField: OBJ-ML-ORDER.id
+  subscribers:
+  - subscriberType: BEHAVIOR
+    subscriberBehaviorRef: BHV-ML-QUERY-ORDER
+  ordering: AT_LEAST_ONCE
+  version: '1.0'
+- eventId: EVT-ML-FALLBACK-TRIGGERED
+  eventName: 已改外卖
+  producerType: BEHAVIOR
+  producerBehaviorRef: BHV-ML-HANDLE-FULL
+  producerEntityRef: OBJ-ML-EXCEPTION
+  payload:
+  - name: id
+    type: String
+    required: true
+    sourceField: OBJ-ML-EXCEPTION.id
+  subscribers:
+  - subscriberType: BEHAVIOR
+    subscriberBehaviorRef: BHV-ML-OPEN-REFUND
+  ordering: AT_LEAST_ONCE
+  version: '1.0'

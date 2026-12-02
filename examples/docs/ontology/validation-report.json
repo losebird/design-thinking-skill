@@ -1,0 +1,62 @@
+{
+  "meta": {
+    "generatedAt": "2026-12-02 01:10:59",
+    "sourceDir": "/Users/zxz/Downloads/design-thinking-skill-main/examples/ontology_locker/yaml",
+    "sourceFiles": [
+      "m1-object-model.yaml",
+      "m2-behavior-model.yaml",
+      "m3-rule-model.yaml",
+      "m4-scenario-model.yaml",
+      "m7-report-model.yaml",
+      "me-event-model.yaml"
+    ]
+  },
+  "summary": {
+    "errors": 0,
+    "warnings": 4,
+    "counts": {
+      "aggregates": 15,
+      "associations": 15,
+      "dictionaries": 2,
+      "behaviors": 25,
+      "rules": 10,
+      "events": 8,
+      "scenarios": 4,
+      "reports": 10
+    }
+  },
+  "items": [
+    {
+      "level": "warn",
+      "code": "M4_TRIGGER_EXTERNAL",
+      "message": "SCN-ML-HAPPY-PATH 的触发事件 EVT-ML-ORDER-PLACED 未在本场景步骤中产生（作为外部前置事件）",
+      "refs": [
+        "SCN-ML-HAPPY-PATH"
+      ]
+    },
+    {
+      "level": "warn",
+      "code": "M4_TRIGGER_EXTERNAL",
+      "message": "SCN-ML-CELL-FULL 的触发事件 EVT-ML-TICKET-DISPATCHED 未在本场景步骤中产生（作为外部前置事件）",
+      "refs": [
+        "SCN-ML-CELL-FULL"
+      ]
+    },
+    {
+      "level": "warn",
+      "code": "M4_TRIGGER_EXTERNAL",
+      "message": "SCN-ML-UNLOCK-FAIL 的触发事件 EVT-ML-CODE-ISSUED 未在本场景步骤中产生（作为外部前置事件）",
+      "refs": [
+        "SCN-ML-UNLOCK-FAIL"
+      ]
+    },
+    {
+      "level": "warn",
+      "code": "M4_TRIGGER_EXTERNAL",
+      "message": "SCN-ML-OVERTIME 的触发事件 EVT-ML-MEAL-LOADED 未在本场景步骤中产生（作为外部前置事件）",
+      "refs": [
+        "SCN-ML-OVERTIME"
+      ]
+    }
+  ]
+}

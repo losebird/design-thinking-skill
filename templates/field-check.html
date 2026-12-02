@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>现场核对 · 设计思维</title>
+<style>
+:root{--text:#2C2C2B;--muted:#7D7A75;--bg:#FFFFFF;--soft:#F9F8F7;--surface:#F0EFED;--border:#E6E5E3;
+--blue:#2783DE;--blue-s:#E5F2FC;--green:#46A171;--green-s:#E8F1EC;--orange:#D5803B;--orange-s:#FBEBDE;--red:#E56458;--red-s:#FCE9E7;--purple:#9A6BC0;--purple-s:#F3ECF8;--yellow:#C9A227;--yellow-s:#FBF3DB;--teal:#3A9DAE;--teal-s:#E3F3F5;--pink:#C9658F;--pink-s:#FAE8F0}
+@media (prefers-color-scheme:dark){:root{--text:#FFFFFF;--muted:rgba(255,255,255,.65);--bg:#191919;--soft:#202020;--surface:#383836;--border:rgba(255,255,255,.2);
+--blue:#5E9FE8;--blue-s:rgba(94,159,232,.12);--green:#72BC8F;--green-s:rgba(114,188,143,.12);--orange:#DE9255;--orange-s:rgba(222,146,85,.12);--red:#E97366;--red-s:rgba(233,115,102,.12);--purple:#BF8EDA;--purple-s:rgba(191,142,218,.12);--yellow:#EAC26B;--yellow-s:rgba(234,194,107,.12);--teal:#4FB9C9;--teal-s:rgba(79,185,201,.12);--pink:#DF84A8;--pink-s:rgba(223,132,168,.12)}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.55 -apple-system,BlinkMacSystemFont,"PingFang SC","Noto Sans SC","Microsoft YaHei",sans-serif}
+.wrap{max-width:1120px;margin:0 auto;padding:24px 32px 48px}
+/* 顶部导航栏（所有非仪表盘页面注入） */
+#dt-nav{position:sticky;top:0;z-index:100;display:flex;align-items:center;gap:0;background:var(--bg);border-bottom:1px solid var(--border);padding:0 24px;height:40px;font-size:13.5px}
+#dt-nav a{color:var(--muted);text-decoration:none;padding:0 10px;height:40px;display:flex;align-items:center;border-bottom:2px solid transparent}
+#dt-nav a:hover{color:var(--text);background:var(--soft)}
+#dt-nav .dt-nav-home{color:var(--blue);font-weight:600;padding-left:0}
+#dt-nav .dt-nav-home:hover{background:var(--blue-s)}
+#dt-nav .dt-nav-sep{flex:1}
+#dt-nav .dt-nav-proj{font-size:12.5px;color:var(--muted);max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+body:has(#dt-nav) .wrap{padding-top:16px}
+.dt-head{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:16px}
+.dt-head h1{font-size:24px;margin:0;font-weight:650}
+.dt-head h1 small{font-size:14px;color:var(--muted);font-weight:400;margin-left:8px}
+.dt-head .sub{font-size:13.5px;color:var(--muted);margin-top:2px}
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button{font:inherit;font-size:14px;color:var(--text);background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:7px 12px;cursor:pointer;min-height:36px}
+button:hover{background:var(--soft)}
+button:focus-visible,[contenteditable]:focus-visible,select:focus-visible,textarea:focus-visible,input:focus-visible,a:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+button.primary{background:var(--blue);border-color:var(--blue);color:#fff}
+button.ghost{border-style:dashed;color:var(--muted);font-size:13px;min-height:32px;padding:4px 10px}
+button.icon{border:0;background:transparent;color:var(--muted);width:28px;height:28px;min-height:28px;padding:0;border-radius:6px;font-size:16px;line-height:1}
+.seg{display:inline-flex;border:1px solid var(--border);border-radius:8px;overflow:hidden;flex-wrap:wrap}
+.seg button{border:0;border-radius:0}
+.seg button[aria-pressed=true]{background:var(--surface);font-weight:600}
+.badge{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;padding:2px 10px;border-radius:999px;background:var(--orange-s);color:var(--orange);font-weight:550;white-space:nowrap}
+button.badge{border:0;min-height:0;cursor:pointer;font:inherit;font-size:12.5px;font-weight:550}button.badge:hover{filter:brightness(.96)}
+.badge.ok{background:var(--green-s);color:var(--green)}
+.badge.info{background:var(--blue-s);color:var(--blue)}
+.badge.mute{background:var(--surface);color:var(--muted)}
+.box{border:1px solid var(--border);border-radius:12px;padding:14px 16px;background:var(--bg)}
+.box.soft{background:var(--soft)}
+.sec{font-size:17px;font-weight:650;margin:28px 0 4px}
+.secsub{font-size:13.5px;color:var(--muted);margin:0 0 12px}
+.hint{font-size:12.5px;color:var(--muted)}
+.card{position:relative;background:var(--soft);border:1px solid var(--border);border-radius:8px;padding:8px 32px 8px 10px}
+.card>.icon.del{position:absolute;top:4px;right:4px}
+.ed{outline:none;min-height:1.4em;word-break:break-word}
+.ed:empty:before{content:attr(data-ph);color:var(--muted)}
+.ev{font-size:12px;border:0;padding:1px 8px;min-height:22px;border-radius:999px;cursor:pointer}
+.ev.quote{background:var(--blue-s);color:var(--blue)}.ev.observed{background:var(--green-s);color:var(--green)}
+.ev.inferred{background:var(--purple-s);color:var(--purple)}.ev.assumed{background:var(--orange-s);color:var(--orange)}
+input,select,textarea{font:inherit;font-size:14px;color:var(--text);background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:6px 8px;min-height:36px;max-width:100%}
+textarea{resize:vertical}
+.core{border-radius:12px;padding:16px 20px;background:var(--blue-s);border-left:4px solid var(--blue)}
+.core .lbl{font-size:13px;color:var(--blue);font-weight:650;margin-bottom:4px}
+.core .ed{font-size:16px;font-weight:550}
+.verify{border:1px solid var(--border);border-radius:12px;padding:14px 18px;margin-top:16px}
+.verify ul{margin:6px 0 0;padding-left:20px}.verify li{margin:4px 0}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--text);color:var(--bg);padding:8px 16px;border-radius:8px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:20}
+.toast.show{opacity:1}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.35);display:none;align-items:center;justify-content:center;z-index:10;padding:16px}
+.modal.open{display:flex}
+.modal .panel{background:var(--bg);border-radius:12px;padding:20px;width:min(640px,100%);box-shadow:0 4px 24px rgba(0,0,0,.18)}
+.modal textarea{width:100%;min-height:220px;font-family:Menlo,Consolas,monospace;font-size:12.5px}
+.empty{color:var(--muted);font-size:14px;padding:12px;border:1px dashed var(--border);border-radius:8px;text-align:center}
+.foot{margin-top:40px;font-size:12.5px;color:var(--muted);text-align:center}
+.foot a{color:var(--muted)}
+/* AI 辅助面板（desk research 等页面） */
+.aip{border:1px solid var(--border);border-radius:12px;padding:12px 14px;margin:20px 0 0;background:var(--soft)}
+.aip-hd{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline;margin-bottom:8px}
+.aip-btns{display:flex;flex-wrap:wrap;gap:8px}
+.aip-rv{border-color:var(--orange);color:var(--orange)}
+.aip-box{display:none;margin:10px 0 0;background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:10px 12px;font:13px/1.7 inherit;font-family:inherit;white-space:pre-wrap;word-break:break-word;max-height:260px;overflow:auto}
+.aip-box.open{display:block}
+.srcs{display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin-top:6px}
+.src-chip{font-size:11.5px;min-height:22px;padding:0 8px;border-radius:999px;border:0;background:var(--blue-s);color:var(--blue)}
+.src-chip.miss{background:var(--red-s);color:var(--red)}
+.src-add{font-size:12px;min-height:24px;padding:0 4px;max-width:180px;color:var(--muted)}
+@media (max-width:720px){.wrap{padding:16px}.dt-head h1{font-size:21px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+.fc-hero{border:1px solid var(--border);border-radius:14px;padding:14px 16px;margin-bottom:14px;background:var(--bg)}
+.fc-hero h2{margin:0 0 6px;font-size:18px}
+.fc-hero p{margin:0;font-size:13.5px;color:var(--muted);line-height:1.55}
+.fc-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:14px}
+.fc-stat{border:1px solid var(--border);border-radius:10px;padding:10px 12px;background:var(--bg)}
+.fc-stat .v{font-size:22px;font-weight:750}
+.fc-stat .l{font-size:12px;color:var(--muted);margin-top:3px}
+.fc-row{display:grid;grid-template-columns:72px 1fr auto;gap:10px;align-items:start;border:1px solid var(--border);border-radius:10px;padding:10px 12px;margin-bottom:8px;background:var(--bg)}
+.fc-sev{font-size:11.5px;font-weight:650;padding:2px 8px;border-radius:999px;justify-self:start}
+.fc-sev.empty{background:var(--surface);color:var(--muted)}
+.fc-sev.gap,.fc-sev.ask{background:var(--orange-s);color:var(--orange)}
+.fc-sev.eval{background:var(--yellow-s);color:var(--yellow)}
+.fc-sev.field{background:var(--red-s);color:var(--red)}
+.fc-sev.info{background:var(--blue-s);color:var(--blue)}
+.fc-ttl{font-size:14px;font-weight:650}
+.fc-d{font-size:12.5px;color:var(--muted);margin-top:2px}
+.fc-act a{font-size:13px;color:var(--blue);border:1px solid var(--blue);border-radius:8px;padding:3px 10px;text-decoration:none}
+.fc-hero a.ont{display:inline-flex;align-items:center;background:var(--teal);color:#fff;font-weight:650;padding:1px 10px;border-radius:999px;text-decoration:none;margin:0 2px}
+.fc-hero a.ont:hover{filter:brightness(1.08)}
+@media(max-width:720px){.fc-stats{grid-template-columns:1fr 1fr}.fc-row{grid-template-columns:1fr}}
+</style>
+</head>
+<body data-tpl="field-check">
+<div class="wrap">
+<header class="dt-head" id="dt-head"></header>
+<main id="app"></main>
+<div class="foot">设计思维 Skill · 修改会自动保存在本浏览器 · 点「复制给 AI」把结果带回对话</div>
+</div>
+<script id="dt-data" type="application/json">/*DT_DATA*/</script>
+<script>
+const DT=(function(){
+ const REG={"phases":[{"k":"empathize","n":"共情","en":"Empathize"},{"k":"define","n":"定义视角","en":"Point of View"},{"k":"ideate","n":"构思","en":"Ideate"},{"k":"prototype","n":"原型","en":"Prototype"},{"k":"test","n":"测试","en":"Test"},{"k":"reflect","n":"反思","en":"Reflect"}],"deliveryStages":[{"k":"discovery","n":"发现","en":"Discovery","i":1,"ask":"画像、移情、现在真实怎么干活","files":["persona.html","empathy-map.html","table-workflows.html"],"c":"var(--blue)"},{"k":"definition","n":"定义结果","en":"Definition","i":2,"ask":"PoV、做到哪、谁拍板、何时停","files":["pov.html","table-outcome.html"],"c":"var(--purple)"},{"k":"investigation","n":"现场调查","en":"Investigation","i":3,"ask":"数据/系统/接口/安全/组织；未知就写未知","files":["table-environment.html"],"c":"var(--teal)"},{"k":"design","n":"切片","en":"Design","i":4,"ask":"选定机制 + 最小可运行链路","files":["matrix.html","box.html","table-slice.html"],"c":"var(--green)"},{"k":"evaluation","n":"Eval","en":"Evaluation","i":5,"ask":"指标与验收条件；未跑保持未跑","files":["table-evalMetrics.html"],"c":"var(--orange)"},{"k":"pilot","n":"试点","en":"Pilot","i":6,"ask":"授权、范围、回滚（开工后现场日志）","files":["table-pilot.html"],"c":"var(--pink)"},{"k":"production","n":"移交","en":"Production","i":7,"ask":"发布、验收、责任人（开工后现场日志）","files":["table-handover.html"],"c":"var(--blue)"},{"k":"improvement","n":"改进","en":"Improvement","i":8,"ask":"现场信号 → 改动 → 怎么验证","files":["board-improvement.html"],"c":"var(--purple)"}],"tools":[{"phase":"empathize","name":"用户画像 Persona","file":"persona.html","tpl":"persona","path":["personas","personaSteps"],"check":["personas"],"core":1,"desc":"10 步法 + 画像画布，描述典型用户","when":"有了初步观察/访谈之后","method":"empathize.md §4"},{"phase":"empathize","name":"移情图 Empathy Map","file":"empathy-map.html","tpl":"empathy-map","path":["empathyMap"],"check":["empathyMap"],"core":1,"desc":"看/听/说/做/想/感 + 痛点与收获","when":"整理访谈与观察记录","method":"empathize.md §5"},{"phase":"empathize","name":"顾客旅程图","file":"journey.html","tpl":"journey","path":["journey"],"check":["journey.stages"],"core":2,"desc":"分阶段的行为、触点、情绪曲线与机会点","when":"理解完整体验与断点","method":"empathize.md §6"},{"phase":"empathize","name":"Hook 上瘾模型","file":"hook.html","tpl":"hook","path":["hook"],"check":["hook"],"core":2,"desc":"触发-行动-奖赏-投入，含伦理检查","when":"研究习惯与持续使用","method":"empathize.md §7"},{"phase":"empathize","name":"AEIOU 观察","file":"board-aeiou.html","tpl":"board","path":["boards.aeiou"],"check":["boards.aeiou.cards"],"core":2,"desc":"按活动/环境/互动/物体/用户结构化记录观察","when":"进入现场观察前与观察中","method":"empathize.md §3"},{"phase":"empathize","name":"访谈提纲","file":"table-interview.html","tpl":"table","path":["tables.interview"],"check":["tables.interview.rows"],"core":2,"desc":"开放式问题 + 追问“为什么” + 例外","when":"真人访谈前准备","method":"empathize.md §2"},{"phase":"empathize","name":"AEIOU 问卷","file":"table-survey.html","tpl":"table","path":["tables.survey"],"check":["tables.survey.rows"],"core":2,"desc":"按五维度设计问卷，验证访谈发现有多普遍","when":"访谈之后、需要量化验证时","method":"empathize.md §3"},{"phase":"empathize","name":"利益相关者地图","file":"radial-stakeholders.html","tpl":"radial","path":["radials.stakeholders"],"check":["radials.stakeholders.items"],"core":2,"desc":"谁使用、谁付钱、谁决定、谁受影响（补充工具）","when":"项目开始、涉及多方时","method":"empathize.md §1"},{"phase":"empathize","name":"极端 / 未来用户","file":"table-extremes.html","tpl":"table","path":["tables.extremes"],"check":["tables.extremes.rows"],"core":2,"desc":"从极端与领先用户身上发现隐性需求","when":"想突破主流用户的常规答案","method":"empathize.md §8"},{"phase":"empathize","name":"候选工作流（现状，不是旅程）","file":"table-workflows.html","tpl":"table","path":["tables.workflows"],"check":["tables.workflows.rows"],"core":1,"desc":"现在真实怎么做事：触发、步骤、回退与证据；不是顾客旅程，也不是方案","when":"画像和移情图有初稿之后","method":"delivery.md §1"},{"phase":"prototype","name":"故事板 Storyboard","file":"storyboard.html","tpl":"storyboard","path":["storyboard"],"check":["storyboard.frames"],"core":2,"desc":"用分镜讲清用户在具体情境中的经历","when":"原型阶段具象化方案使用场景（to-be），向用户展示和收集反馈","method":"prototype.md §1b"},{"phase":"prototype","name":"纵向切片（可运行链路，不是分镜）","file":"table-slice.html","tpl":"table","path":["tables.slice"],"check":["tables.slice.rows"],"core":1,"desc":"比较实现方式，打通一条端到端最小可运行链路；不是故事板分镜","when":"盒子原则有方向之后、写测试之前","method":"delivery.md §4"},{"phase":"empathize","name":"竞品分析","file":"table-competitors.html","tpl":"table","path":["tables.competitors"],"check":["tables.competitors.rows"],"core":2,"desc":"对比现有方案的优缺点与空白","when":"了解用户当前的替代方案","method":"empathize.md §9"},{"phase":"empathize","name":"研究问题拆解","file":"research-query.html","tpl":"research-query","path":["deskResearch.query"],"check":["deskResearch.query.question"],"core":2,"desc":"把模糊问题拆成可检索的子问题，生成中英文搜索关键词矩阵","when":"桌面研究开始前，或进入陌生领域时","method":"desk-research.md §2.1"},{"phase":"empathize","name":"来源管理板","file":"source-board.html","tpl":"source-board","path":["deskResearch.sources"],"check":["deskResearch.sources"],"core":2,"desc":"记录二手资料的 URL、摘要、可信度与相关性，看板式筛选","when":"检索资料过程中，边读边记","method":"desk-research.md §2.2"},{"phase":"define","name":"JTBD → PoV → HMW","file":"pov.html","tpl":"pov","path":["define"],"check":["define"],"core":1,"desc":"任务、视角陈述与“我们可以如何”问题","when":"形成问题陈述、进入构思前","method":"define.md §3–6"},{"phase":"define","name":"价值主张画布","file":"value-canvas.html","tpl":"value-canvas","path":["valueCanvas"],"check":["valueCanvas"],"core":2,"desc":"顾客任务/痛点/收益 ↔ 产品/止痛剂/增益","when":"检验方案是否对准真实需求","method":"define.md §2"},{"phase":"define","name":"洞察聚类","file":"board-insights.html","tpl":"board","path":["boards.insights"],"check":["boards.insights.cards"],"core":2,"desc":"把观察卡片聚类、投票选出关键洞察","when":"共情资料较多、需要收敛时","method":"define.md §1"},{"phase":"define","name":"360 度视角","file":"radial-view360.html","tpl":"radial","path":["radials.view360"],"check":["radials.view360.items"],"core":2,"desc":"从多个利益相关方视角审视问题","when":"问题涉及多方角色","method":"define.md §2"},{"phase":"define","name":"九宫格","file":"board-ninegrid.html","tpl":"board","path":["boards.ninegrid"],"check":["boards.ninegrid.cards"],"core":2,"desc":"3×3 结构化拆解问题","when":"问题过于宽泛","method":"define.md §2"},{"phase":"define","name":"雏菊图","file":"radial-daisy.html","tpl":"radial","path":["radials.daisy"],"check":["radials.daisy.items"],"core":2,"desc":"围绕核心问题展开要素花瓣","when":"梳理问题的组成部分","method":"define.md §2"},{"phase":"define","name":"关键假设清单","file":"table-assumptions.html","tpl":"table","path":["tables.assumptions"],"check":["tables.assumptions.rows"],"core":2,"desc":"列出风险最高的假设及验证方式","when":"任何阶段，尤其是测试前","method":"define.md §2"},{"phase":"define","name":"综合矩阵","file":"synthesis.html","tpl":"synthesis","path":["deskResearch.synthesis"],"check":["deskResearch.synthesis.consensus","deskResearch.synthesis.divergence","deskResearch.synthesis.uncertain"],"core":2,"desc":"跨来源对比观点：共识 / 分歧 / 不确定三列，每条关联来源","when":"来源收集到 6 条以上、需要提炼结论时","method":"desk-research.md §2.3"},{"phase":"define","name":"研究空白","file":"gap-analysis.html","tpl":"gap-analysis","path":["deskResearch.gaps"],"check":["deskResearch.gaps.known","deskResearch.gaps.unknown","deskResearch.gaps.toVerify"],"core":2,"desc":"已知 / 未知 / 需验证三格 + 下一步行动，衔接一手研究","when":"桌面研究收尾、决定还要研究什么时","method":"desk-research.md §2.4"},{"phase":"define","name":"研究报告","file":"research-report.html","tpl":"research-report","path":["deskResearch.report"],"check":["deskResearch.report.background","deskResearch.report.findings"],"core":2,"desc":"背景 → 发现 → 含义 → 行动建议，一键复制分享","when":"向团队同步桌面研究结论时","method":"desk-research.md §2.5"},{"phase":"define","name":"结果与范围约定","file":"table-outcome.html","tpl":"table","path":["tables.outcome"],"check":["tables.outcome.rows"],"core":1,"desc":"结果、范围、非目标、责任人、停止条件","when":"PoV 和 HMW 收敛之后","method":"delivery.md §2"},{"phase":"define","name":"现场条件调查","file":"table-environment.html","tpl":"table","path":["tables.environment"],"check":["tables.environment.rows"],"core":1,"desc":"数据、系统、接口、安全、组织能不能支撑","when":"结果约定有初稿、准备进入构思/原型之前","method":"delivery.md §3"},{"phase":"ideate","name":"丘吉尔矩阵","file":"matrix.html","tpl":"matrix","path":["ideate.matrix"],"check":["ideate.matrix.items"],"core":1,"desc":"价值×可行性 或 影响×紧迫 两种维度收敛","when":"点子太多需要排序","method":"ideate.md §9"},{"phase":"ideate","name":"SCAMPER 奔驰法","file":"scamper.html","tpl":"scamper","path":["ideate.scamper"],"check":["ideate.scamper"],"core":2,"desc":"七个角度改造现有方案","when":"有可改造的现有产品/流程","method":"ideate.md §4"},{"phase":"ideate","name":"Crazy 8s","file":"board-crazy8.html","tpl":"board","path":["boards.crazy8"],"check":["boards.crazy8.cards"],"core":2,"desc":"8 分钟画 8 个不同方案（补充工具）","when":"需要快速产出多个差异化方案","method":"ideate.md §3"},{"phase":"ideate","name":"头脑风暴墙","file":"board-brainstorm.html","tpl":"board","path":["boards.brainstorm"],"check":["boards.brainstorm.cards"],"core":2,"desc":"计时发散、贴卡、投票","when":"需要大量点子","method":"ideate.md §3"},{"phase":"ideate","name":"问题反转","file":"table-reversal.html","tpl":"table","path":["tables.reversal"],"check":["tables.reversal.rows"],"core":2,"desc":"先想“如何让它更糟”，再反转","when":"思路卡住时","method":"ideate.md §5"},{"phase":"ideate","name":"跨行业对标","file":"table-analogy.html","tpl":"table","path":["tables.analogy"],"check":["tables.analogy.rows"],"core":2,"desc":"借鉴其他行业如何解决类似问题","when":"想要突破行业惯性","method":"ideate.md §6"},{"phase":"ideate","name":"点子沟通表","file":"table-ideas.html","tpl":"table","path":["tables.ideas"],"check":["tables.ideas.rows"],"core":2,"desc":"把点子讲清楚：名称、用户、价值、风险","when":"向团队/用户展示点子","method":"ideate.md §8"},{"phase":"prototype","name":"盒子原则 + 保真度","file":"box.html","tpl":"box","path":["prototype"],"check":["prototype"],"core":1,"desc":"把方案做成一个“产品包装盒”，选择原型类型与保真度","when":"把点子变得有形","method":"prototype.md §2–4"},{"phase":"prototype","name":"架子原则","file":"board-shelf.html","tpl":"board","path":["boards.shelf"],"check":["boards.shelf.cards"],"core":2,"desc":"把产品/服务/方案摆上不同货架，找空白与协同","when":"有多个方案或产品组合","method":"prototype.md §5"},{"phase":"prototype","name":"原型工作坊","file":"board-workshop.html","tpl":"board","path":["boards.workshop"],"check":["boards.workshop.cards"],"core":2,"desc":"定义功能→变体→制作→红绿反馈→改进","when":"团队集体快速做原型","method":"prototype.md §6"},{"phase":"prototype","name":"MVP 画布","file":"board-mvp.html","tpl":"board","path":["boards.mvp"],"check":["boards.mvp.cards"],"core":2,"desc":"用最小实验验证最关键假设（补充工具）","when":"准备上线验证前","method":"prototype.md §4"},{"phase":"prototype","name":"服务蓝图","file":"table-blueprint.html","tpl":"table","path":["tables.blueprint"],"check":["tables.blueprint.rows"],"core":2,"desc":"前台/后台/支持流程逐步拆解","when":"服务类方案原型","method":"prototype.md §2"},{"phase":"empathize","name":"用户研究计划","file":"research-plan.html","tpl":"research-plan","path":["researchPlan"],"check":["researchPlan.hypotheses"],"core":2,"desc":"假设清单、招募方案、访谈提纲、分析框架与进度追踪","when":"共情阶段访谈/问卷前制定假设与脚本；测试阶段可复用同一工具制定测试脚本","method":"empathize.md §12"},{"phase":"test","name":"A/B 测试","file":"ab-test.html","tpl":"ab-test","path":["test.ab"],"check":["test.ab.a"],"core":2,"desc":"两版本对比，浏览器内计算显著性","when":"有可量化指标、样本足够时","method":"test.md §4"},{"phase":"test","name":"测试计划","file":"table-testplan.html","tpl":"table","path":["tables.testplan"],"check":["tables.testplan.rows"],"core":2,"desc":"目标、场景、问题地图、角色分工","when":"每轮测试前","method":"test.md §2"},{"phase":"test","name":"反馈收集表","file":"board-feedback.html","tpl":"board","path":["boards.feedback"],"check":["boards.feedback.cards"],"core":2,"desc":"喜欢 / 期望 / 问题 / 新点子 四象限","when":"测试中与测试后","method":"test.md §3"},{"phase":"test","name":"试验表","file":"table-experiments.html","tpl":"table","path":["tables.experiments"],"check":["tables.experiments.rows"],"core":2,"desc":"假设→试验→指标→成功标准→学习→结论","when":"把每次测试记录成可复盘的试验","method":"test.md §5"},{"phase":"test","name":"验证指标与证据","file":"table-evalMetrics.html","tpl":"table","path":["tables.evalMetrics"],"check":["tables.evalMetrics.rows"],"core":1,"desc":"指标、阈值、必测项、结果与证据","when":"测试计划有场景之后","method":"delivery.md §5"},{"phase":"reflect","name":"确认日志","file":"table-confirmations.html","tpl":"table","path":["tables.confirmations"],"check":["tables.confirmations.rows"],"core":2,"desc":"谁、哪天、确认了哪一条（范围 / 非目标 / 切片 / 接口）。无记录不要把待确认改成已确认","when":"客户或负责人点头之后立刻记一笔","method":"reflect.md §确认"},{"phase":"reflect","name":"回溯板","file":"board-retro.html","tpl":"board","path":["boards.retro"],"check":["boards.retro.cards"],"core":2,"desc":"做得好 / 可改进 / 问题 / 行动项，含 6 步流程","when":"每个阶段或冲刺结束后","method":"reflect.md"},{"phase":"reflect","name":"试点范围与结果","file":"table-pilot.html","tpl":"table","path":["tables.pilot"],"check":["tables.pilot.rows"],"core":1,"desc":"授权、集成、恢复、试点证据；本地测试不能冒充试点","when":"验证有结论、准备受控试点","method":"delivery.md §6"},{"phase":"reflect","name":"验收与移交","file":"table-handover.html","tpl":"table","path":["tables.handover"],"check":["tables.handover.rows"],"core":1,"desc":"发布、采用、验收、交付物和责任移交","when":"试点有结果、准备交接","method":"delivery.md §7"},{"phase":"reflect","name":"改进排序","file":"board-improvement.html","tpl":"board","path":["boards.improvement"],"check":["boards.improvement.cards"],"core":2,"desc":"按现场信号排改动、影响和回归验证","when":"上线后或每轮复盘后","method":"delivery.md §8"}]}||{phases:[],tools:[],deliveryStages:[]};// 由 dev/build.py 从 tools.json 注入
+ const raw=document.getElementById('dt-data').textContent.trim();
+ let init={};try{init=raw&&raw.indexOf('DT_DATA')<0?JSON.parse(raw):{}}catch(e){console.error('数据解析失败',e)}
+ const tpl=document.body.dataset.tpl||'page';
+ const clone=o=>JSON.parse(JSON.stringify(o));
+ const PRJ=(init.meta&&init.meta.project)||'default',SK='dt:shared:'+PRJ,OWN='dt:'+tpl+':'+PRJ+':'+(init._target||'');
+ const strip=o=>{const c=clone(o);delete c._target;delete c._rev;delete c._pages;return c};
+ const HS=(function(t){let x=5381;for(let i=0;i<t.length;i++)x=((x<<5)+x+t.charCodeAt(i))|0;return String(x>>>0)})(JSON.stringify(strip(init)));
+ const REV=init._rev||'';
+ // 同一项目的所有页面共享一份数据（dt:shared:<项目>）；若本页比共享数据旧，则只在本页独立保存，避免覆盖。
+ let st,fresh=false,KEY=SK,older=false;
+ function readK(k){try{const s=localStorage.getItem(k);return s?JSON.parse(s):null}catch(e){return null}}
+ (function(){const o=readK(SK);
+  if(o&&o.__base===HS){st=o.st}
+  else if(o&&o.__rev&&REV&&REV<o.__rev){older=true;KEY=OWN;const m=readK(OWN);st=m&&m.__base===HS?m.st:strip(init)}
+  else{if(o){try{localStorage.setItem(SK+':prev',JSON.stringify(o))}catch(e){}fresh=true}st=strip(init);try{localStorage.setItem(SK,JSON.stringify({__base:HS,__rev:REV,st}))}catch(e){}}})();
+ st.meta=st.meta||{};
+ let opts={};
+ const $=id=>document.getElementById(id);
+ const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+ let seq=Date.now()%100000;const nid=p=>(p||'x')+(++seq).toString(36);
+ function get(path,def){if(!path)return st;let o=st;const ks=path.split('.');for(let i=0;i<ks.length;i++){if(o[ks[i]]==null){if(def===undefined)return undefined;o[ks[i]]=i===ks.length-1?def:{}}o=o[ks[i]]}return o}
+ function save(){st.meta.updatedAt=new Date().toISOString();try{localStorage.setItem(KEY,JSON.stringify({__base:HS,__rev:REV,st:strip(st)}))}catch(e){}}
+ function toast(t){let e=$('dt-toast');e.textContent=t;e.classList.add('show');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('show'),1800)}
+ function ed(el,obj,key,ph,onChange){el.contentEditable='true';el.spellcheck=false;el.classList.add('ed');if(ph)el.dataset.ph=ph;el.setAttribute('role','textbox');el.setAttribute('aria-multiline',el.dataset.multi==='1'?'true':'false');if(ph)el.setAttribute('aria-label',ph);el.textContent=obj[key]==null?'':obj[key];
+  el.addEventListener('input',()=>{obj[key]=el.textContent;save();onChange&&onChange()});
+  el.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&el.dataset.multi!=='1'){e.preventDefault();el.blur()}});return el}
+ function h(tag,attrs,html){const e=document.createElement(tag);if(attrs)for(const k in attrs){if(k==='class')e.className=attrs[k];else if(k.startsWith('on'))e[k]=attrs[k];else e.setAttribute(k,attrs[k])}if(html!=null)e.innerHTML=html;return e}
+ function dl(name,text,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
+ async function copy(t,msg){try{await navigator.clipboard.writeText(t);toast(msg||'已复制')}catch(e){const ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');toast(msg||'已复制')}catch(_){toast('复制失败，请改用导出 JSON')}ta.remove()}}
+ // out()：裁剪空结构（null/""/[]/{}，保留 0/false 和数组元素）；去除 meta._vchecked（改存 localStorage）
+ function pruneEmpty(o){if(Array.isArray(o))return o.map(pruneEmpty);if(o!==null&&typeof o==='object'){const r={};for(const k in o){const v=pruneEmpty(o[k]);if(v===null||v===''||(Array.isArray(v)&&!v.length)||(typeof v==='object'&&!Array.isArray(v)&&Object.keys(v).length===0))continue;r[k]=v}return r}return o}
+ const out=()=>{const c=pruneEmpty(strip(st));if(c.meta)delete c.meta._vchecked;return c};
+ function aiBadge(){const g=st.meta.generatedBy||'ai';const m={ai:['','AI 假设 · 待验证'],mixed:['info','调研 + AI 推断'],human:['ok','基于真实调研']}[g]||['','AI 假设 · 待验证'];return '<button class="badge '+m[0]+'" id="dt-src" title="数据来源（点击切换）：AI 假设 / 调研 + AI 推断 / 基于真实调研">'+m[1]+'</button>'}
+ const GEN=['board','table','radial'];
+ const PATHS={overview:'meta',dashboard:'全部','field-check':'全部'};REG.tools.forEach(t=>{if(GEN.indexOf(t.tpl)<0)PATHS[t.tpl]=t.path.join(', ')});
+ const hasV=o=>{if(o==null)return false;if(Array.isArray(o))return o.length>0;if(typeof o==='object')return Object.keys(o).some(k=>k!=='id'&&hasV(o[k]));return String(o).trim()!==''&&o!==false&&o!==0};
+ const at=(o,p)=>p.split('.').reduce((a,k)=>a==null?undefined:a[k],o);
+ const hasData=(t,s)=>t.check.some(p=>hasV(at(s||st,p)));
+ const PATH=()=>init._target||PATHS[tpl]||'全部';
+ function header(){const hd=$('dt-head');
+  hd.innerHTML='<div><h1>'+esc(opts.title)+'<small>'+esc(opts.en||'')+'</small></h1><div class="sub">'+esc(st.meta.project||'')+(opts.subtitle?' · '+esc(opts.subtitle()):'')+' '+aiBadge()+'</div></div><div class="tools" id="dt-tools"></div>';
+  $('dt-src').onclick=()=>{const o=['ai','mixed','human'];st.meta.generatedBy=o[(o.indexOf(st.meta.generatedBy||'ai')+1)%3];save();header()};const t=$('dt-tools');(opts.extra||[]).forEach(b=>t.appendChild(b));
+  const b=(txt,cls,fn,title)=>{const x=h('button',{class:cls||''},txt);if(title)x.title=title;x.onclick=fn;t.appendChild(x)};
+  // #7：复制给 AI 只含本页路径数据 + meta（按路径嵌套，tables.workflows → {meta,tables:{workflows}}）；dashboard/overview（PATH==='全部'）仍发完整数据
+  const copyPayload=()=>{const ps=myPaths();if(!ps.length)return out();const full=out();const r={meta:full.meta||{}};ps.forEach(p=>{const v=at(full,p);if(v===undefined)return;const ks=p.split('.');let o=r;for(let i=0;i<ks.length-1;i++){const k=ks[i];if(o[k]==null||typeof o[k]!=='object'||Array.isArray(o[k]))o[k]={};o=o[k]}o[ks[ks.length-1]]=v});return r};
+  b('复制给 AI','primary',()=>copy('以下是我在可视化页面中修改后的设计思维项目数据（当前页面「'+opts.title+'」，负责路径：'+PATH()+'）。'+(older?'注意：本页是旧版本，只合并本页负责的路径。':'本页路径的数据已同步，请合并到对应路径。')+'请合并回 project.json，然后继续：\n```json\n'+JSON.stringify(copyPayload(),null,2)+'\n```','已复制，粘贴回对话即可继续'),'把修改后的本页数据复制到剪贴板');
+  if(opts.md)b('导出 Markdown','',()=>dl(tpl+'.md',opts.md(),'text/markdown'));
+  b('导出 JSON','',()=>dl((st.meta.project||'project')+'.json',JSON.stringify(out(),null,2),'application/json'));
+  b('导入','',openImport,'粘贴 JSON 数据替换当前页面');
+  b('重置','',()=>{if(!confirm('清除本项目所有页面的本地修改，恢复 agent 生成的初始数据？'))return;try{localStorage.removeItem(KEY)}catch(e){}st=strip(init);st.meta=st.meta||{};rerender();toast('已恢复初始数据')},'清除本地修改')}
+ const TOPS=['meta'].concat(...REG.tools.map(t=>t.path.concat(t.check).map(p=>p.split('.')[0]))).filter((x,i,a)=>a.indexOf(x)===i);
+ const isObj=o=>o!==null&&typeof o==='object'&&!Array.isArray(o);
+ function deep(a,b){if(!isObj(a)||!isObj(b))return clone(b);const r=Object.assign({},a);for(const k in b)r[k]=deep(a[k],b[k]);return r}
+ function setPath(path,val){const ks=path.split('.');let o=st;for(let i=0;i<ks.length-1;i++){if(!isObj(o[ks[i]]))o[ks[i]]={};o=o[ks[i]]}const k=ks[ks.length-1];o[k]=isObj(o[k])&&isObj(val)?deep(o[k],val):clone(val)}
+ const myPaths=()=>PATH()==='全部'?[]:PATH().split(/\s*,\s*/).filter(Boolean);
+ function openImport(){const m=$('dt-modal');m.classList.add('open');const ps=myPaths();$('dt-imp-h').textContent='可粘贴：① 完整项目 JSON（含 meta，会替换全部数据）；② 数据片段'+(ps.length?'——只合并到本页负责的路径 '+ps.join('、')+'，其他数据不受影响':'，如 {"deskResearch":{…}}，按顶层字段合并')+'。可带 ```json 代码块。';const ta=$('dt-imp');ta.value='';ta.focus()}
+ // 合并规则：含 meta → 整体替换（需确认）；顶层字段片段 → 深度合并；否则写入本页路径（对象深度合并、数组整体替换）
+ function importData(o){const ps=myPaths();
+  if(isObj(o)&&o.meta){if(!confirm('这是一份完整项目数据（含 meta），将替换当前项目的全部内容。继续？'))return null;st=strip(o);st.meta=st.meta||{};return '已导入完整项目'}
+  const keys=isObj(o)?Object.keys(o):[];
+  if(keys.length&&keys.every(k=>TOPS.indexOf(k)>=0)){st=deep(st,o);return '已合并：'+keys.join('、')}
+  if(!ps.length)throw new Error('片段需以顶层字段包裹，如 {"deskResearch":{…}}');
+  const last=ps.map(p=>p.split('.').pop());
+  if(keys.length&&keys.every(k=>last.indexOf(k)>=0)){keys.forEach(k=>setPath(ps[last.indexOf(k)],o[k]));return '已合并到 '+keys.map(k=>ps[last.indexOf(k)]).join('、')}
+  setPath(ps[0],o);return '已合并到 '+ps[0]}
+ function doImport(){let t=$('dt-imp').value.trim().replace(/^```(json)?/,'').replace(/```$/,'').trim();let o;try{o=JSON.parse(t)}catch(e){toast('JSON 格式不正确');return}
+  try{const msg=importData(o);if(!msg)return;save();$('dt-modal').classList.remove('open');rerender();toast(msg)}catch(e){toast(e.message)}}
+ function rerender(){header();opts.render&&opts.render()}
+ function evBtn(obj){const EV=['quote','observed','inferred','assumed'],L={quote:'原话',observed:'观察',inferred:'推断',assumed:'假设'};obj.evidence=obj.evidence||'assumed';
+  const b=h('button',{class:'ev '+obj.evidence,title:'切换证据类型'},L[obj.evidence]);b.onclick=e=>{e.stopPropagation();obj.evidence=EV[(EV.indexOf(obj.evidence)+1)%4];b.className='ev '+obj.evidence;b.textContent=L[obj.evidence];save()};return b}
+ function list(container,arr,prefix,ph,onChange){container.innerHTML='';arr.forEach((it,i)=>{const c=h('div',{class:'card'});const t=h('div');ed(t,it,'text',ph,onChange);c.appendChild(t);
+   const d=h('button',{class:'icon del','aria-label':'删除',title:'删除'},'×');d.onclick=()=>{arr.splice(i,1);save();list(container,arr,prefix,ph,onChange);onChange&&onChange()};c.appendChild(d);container.appendChild(c)});
+  const a=h('button',{class:'ghost'},'+ 添加');a.onclick=()=>{arr.push({id:nid(prefix),text:''});save();list(container,arr,prefix,ph,onChange);const e=container.querySelectorAll('.card .ed');e.length&&e[e.length-1].focus()};container.appendChild(a)}
+ // AI 辅助面板：btns=[{label,kind:'fill'|'review',build:()=>prompt}]，点击复制并预览 prompt
+ function aiPanel(btns,note){const w=h('section',{class:'aip','aria-label':'AI 辅助'});
+  w.appendChild(h('div',{class:'aip-hd'},'<b>🤖 AI 辅助</b><span class="hint">'+esc(note||'点击按钮复制 prompt 粘贴给 agent；agent 返回 JSON 后点右上角「导入」或直接让它更新 project.json')+'</span>'));
+  const row=h('div',{class:'aip-btns'}),box=h('pre',{class:'aip-box'});
+  btns.forEach(b=>{const x=h('button',{class:b.kind==='review'?'aip-rv':'primary'},(b.kind==='review'?'🔍 ':'✨ ')+esc(b.label));x.onclick=()=>{const t=b.build();box.textContent=t;box.classList.add('open');copy(t,'「'+b.label+'」prompt 已复制')};row.appendChild(x)});
+  w.append(row,box);return w}
+ function ctx(){const m=st.meta||{};return '项目：'+(m.project||'')+'\n设计挑战：'+(m.challenge||'（未填写）')}
+ // 来源标签：在条目上显示/编辑关联的 deskResearch.sources id（obj[key] 为 id 数组）
+ function srcPick(obj,key,onChange){key=key||'sources';obj[key]=obj[key]||[];const srcs=(st.deskResearch&&st.deskResearch.sources)||[];const w=h('div',{class:'srcs'});
+  const draw=()=>{w.innerHTML='';obj[key].forEach((id,i)=>{const s=srcs.find(x=>x.id===id);const c=h('button',{class:'src-chip'+(s?'':' miss'),title:s?(s.title||'')+(s.url?'\n'+s.url:''):'来源不存在：'+id+'（点击移除）'},esc(id)+' ×');c.onclick=()=>{obj[key].splice(i,1);save();draw();onChange&&onChange()};w.appendChild(c)});
+   const left=srcs.filter(s=>obj[key].indexOf(s.id)<0);if(left.length){const sel=h('select',{class:'src-add','aria-label':'关联来源'});sel.appendChild(h('option',{value:''},'+ 来源'));left.forEach(s=>sel.appendChild(h('option',{value:s.id},esc(s.id+' · '+(s.title||'').slice(0,24)))));sel.onchange=()=>{if(sel.value){obj[key].push(sel.value);save();draw();onChange&&onChange()}};w.appendChild(sel)}};draw();return w}
+ function isDelivery(t){return String((t&&t.method)||'').indexOf('delivery.md')===0}
+ function coreTools(){
+  const order={};(REG.phases||[]).forEach((p,i)=>{order[p.k]=i});
+  const list=(REG.tools||[]).filter(t=>t.core===1);
+  const idx={};list.forEach((t,i)=>{idx[t.file]=i});
+  return list.slice().sort((a,b)=>{
+   const pa=order[a.phase],pb=order[b.phase];
+   if(pa!==pb) return (pa==null?9:pa)-(pb==null?9:pb);
+   const da=isDelivery(a)?1:0,db=isDelivery(b)?1:0;
+   if(da!==db) return da-db;
+   return (idx[a.file]||0)-(idx[b.file]||0);
+  });
+ }
+ function shortName(t){
+  const n=String(t.name||'');
+  const m=n.match(/^([\u4e00-\u9fff][^A-Za-z]*?)\s+[A-Za-z].*$/);
+  return (m&&m[1].trim())||n;
+ }
+ function coreStats(s){
+  s=s||st;
+  const cores=coreTools();
+  const design=cores.filter(t=>!isDelivery(t));
+  const delivery=cores.filter(isDelivery);
+  const filled=list=>list.filter(t=>hasData(t,s)).length;
+  return {cores:cores.length,coreDone:filled(cores),design:design.length,designDone:filled(design),delivery:delivery.length,deliveryDone:filled(delivery),missing:cores.filter(t=>!hasData(t,s))};
+ }
+ function nextSteps(s){
+  s=s||st;
+  const steps=[];
+  coreTools().forEach(t=>{
+   if(!hasData(t,s)) steps.push({t:shortName(t),d:t.when||t.desc||'',f:t.file,ok:false,delivery:isDelivery(t)});
+  });
+  const handed=s.handoff&&s.handoff.generatedAt;
+  if(!handed&&!coreStats(s).missing.length){
+   steps.push({t:'确认设计，生成开工包',d:'核心工具（含交付画布）已有内容。说「开工」产出 PRD、Spec 和项目目录。',f:'dashboard.html',ok:false,handoff:true});
+  }
+  if(!steps.length) steps.push({t:'继续迭代',d:'核心工具已有内容。查看工具总览或修改任意页面。',f:'overview.html',ok:true});
+  return steps.slice(0,3);
+ }
+ function deliveryStages(){return REG.deliveryStages||[]}
+ function _rowsOf(tb){if(!tb)return [];for(const k of ['rows','questions','items'])if(Array.isArray(tb[k])&&tb[k].length)return tb[k];return []}
+ function deliveryStageStats(s){
+  s=s||st;
+  return deliveryStages().map(st0=>{
+   const ts=(REG.tools||[]).filter(t=>(st0.files||[]).indexOf(t.file)>=0);
+   const done=ts.filter(t=>hasData(t,s)).length;
+   return {k:st0.k,n:st0.n,en:st0.en,i:st0.i,ask:st0.ask,c:st0.c,files:st0.files||[],total:ts.length,done,ok:ts.length?done===ts.length:false};
+  });
+ }
+ function inferDeliveryStage(s){
+  s=s||st;
+  const cur=s.meta&&s.meta.deliveryStage;
+  if(cur&&deliveryStages().some(x=>x.k===cur)) return cur;
+  const stats=deliveryStageStats(s);
+  const first=stats.find(x=>!x.ok);
+  return (first||stats[stats.length-1]||{}).k||'discovery';
+ }
+ function currentDeliveryStage(s){
+  s=s||st;
+  const k=inferDeliveryStage(s);
+  return deliveryStages().find(x=>x.k===k)||deliveryStages()[0]||{k:'discovery',n:'发现',i:1,ask:''};
+ }
+ function deliveryFocus(s, k){
+  s=s||st;
+  const stats=deliveryStageStats(s);
+  const st0=stats.find(x=>x.k===(k||inferDeliveryStage(s)))||stats[0]||{k:'discovery',n:'发现',i:1,ask:'',c:'var(--blue)',files:[],done:0,total:0};
+  const tools=(REG.tools||[]).filter(t=>(st0.files||[]).indexOf(t.file)>=0);
+  const gaps=fieldCheckItems(s).filter(x=>x.stage===st0.k);
+  return Object.assign({}, st0, {tools, gaps});
+ }
+ function deliveryStagePanel(s, focusKey, onClear){
+  const foc=deliveryFocus(s, focusKey||inferDeliveryStage(s));
+  const box=h('div',{class:'dstage',style:'--c:'+foc.c});
+  const hd=h('div',{class:'ds-hd'});
+  hd.appendChild(h('b',{},'第 '+foc.i+' 阶段 · '+esc(foc.n)));
+  hd.appendChild(h('span',{class:'hint'},foc.done+' / '+foc.total+' 张画布'));
+  if(focusKey&&onClear){
+   const all=h('button',{class:'ds-all',type:'button'},'显示全部工具');
+   all.onclick=onClear;
+   hd.appendChild(all);
+  }
+  box.appendChild(hd);
+  box.appendChild(h('p',{class:'ds-ask'},'本阶段要收：'+esc(foc.ask||'')));
+  const files=h('div',{class:'ds-files'});
+  (foc.tools||[]).forEach(t=>{
+   const ok=hasData(t,s);
+   files.appendChild(h('a',{href:t.file},esc(shortName(t))+(ok?' · 有内容':' · 未开始')));
+  });
+  box.appendChild(files);
+  const gn=(foc.gaps||[]).filter(x=>x.sev!=='info').length;
+  if(gn){
+   const gp=h('p',{class:'ds-gaps'});
+   gp.innerHTML='本阶段现场缺口 '+gn+' 条 → <a href="field-check.html">现场核对</a>';
+   box.appendChild(gp);
+  }
+  return box;
+ }
+ function entryLabel(s){
+  const e=(s||st).meta&&(s||st).meta.entry;
+  return e==='enterprise'?'企业梳理':e==='oneshot'?'糊需求':'入口未选';
+ }
+ function cycleEntry(s){
+  s=s||st;s.meta=s.meta||{};
+  const o=['','oneshot','enterprise'];
+  const i=o.indexOf(s.meta.entry||'');
+  const n=o[(i+1)%o.length];
+  if(n)s.meta.entry=n;else delete s.meta.entry;
+  save();return entryLabel(s);
+ }
+ function ontologyLabel(s){
+  const o=(s||st).meta&&(s||st).meta.ontology;
+  const k=o&&o.status;
+  return k==='generated'?'已生成':k==='skipped'?'已跳过':'未跑';
+ }
+ function ontologyHref(s){
+  const o=((s||st).meta||{}).ontology||{};
+  if(o.status!=='generated') return '';
+  const dest=String(o.copiedTo||'docs/ontology').replace(/\/?$/,'/');
+  return '../'+dest+'ontology-graph.html';
+ }
+ function fieldCheckItems(s){
+  s=s||st;
+  const items=[];
+  const rows=k=>_rowsOf((s.tables||{})[k]);
+  const add=(sev,stage,title,detail,file)=>{items.push({sev,stage,title,detail,file})};
+  deliveryStageStats(s).forEach(st0=>{
+   if(st0.ok)return;
+   const miss=(st0.files||[]).filter(f=>{const t=(REG.tools||[]).find(x=>x.file===f);return t&&!hasData(t,s)});
+   miss.forEach(f=>{const t=(REG.tools||[]).find(x=>x.file===f);add('empty',st0.k,shortName(t||{name:f}),'本阶段画布尚未填写',f)});
+  });
+  rows('environment').forEach(r=>{
+   if(r.status==='未知'||r.status==='阻塞'||r.access==='未知'||r.access==='拒绝')
+    add('gap','investigation',r.finding||r.area||'现场条件',(r.status||'')+(r.access?' · '+r.access:''),'table-environment.html');
+  });
+  rows('outcome').forEach(r=>{
+   if(r.status==='待确认'||r.status==='阻塞')
+    add('ask','definition',r.statement||r.kind||'结果约定',r.status,'table-outcome.html');
+  });
+  rows('slice').forEach(r=>{
+   if(r.status==='待确认'||r.status==='失败')
+    add('ask','design',r.detail||r.kind||'切片',r.status,'table-slice.html');
+  });
+  const cand=rows('workflows').filter(r=>!r.disposition||r.disposition==='候选');
+  if(cand.length) add('info','discovery',cand.length+' 条工作流仍是候选','入选需要原话/观察和确认日志','table-workflows.html');
+  rows('evalMetrics').forEach(r=>{
+   const req=r.required===true||r.required==='true'||r.required===1;
+   if(r.status==='未跑'||r.status==='进行中'||(req&&r.status!=='通过'))
+    add('eval','evaluation',r.metric||'指标',(req?'必测 · ':'')+(r.status||'未跑'),'table-evalMetrics.html');
+  });
+  rows('pilot').forEach(r=>{
+   if(['未知','待处理','阻塞','失败'].indexOf(r.status)>=0)
+    add('field','pilot',r.summary||r.category||'试点',(r.scope?r.scope+' · ':'')+(r.status||''),'table-pilot.html');
+  });
+  rows('handover').forEach(r=>{
+   if(['未知','待处理','阻塞','失败'].indexOf(r.status)>=0)
+    add('field','production',r.summary||r.category||'移交',r.status||'','table-handover.html');
+  });
+  if(!rows('confirmations').length) add('info','definition','确认日志是空的','客户点头后记一笔；没有对应行 validate 不允许改已确认/入选','table-confirmations.html');
+  const ost=((s.meta||{}).ontology||{}).status;
+  if((s.meta||{}).entry==='enterprise'&&rows('slice').length&&ost!=='generated'&&ost!=='skipped')
+    add('info','design','本体未跑（可选）','切片后可在本技能内建本体；默认不建，不挡开工','table-slice.html');
+  if(ost==='generated')
+    add('info','design','本体已生成','打开图谱。V1 仍只实现切片里的对象，不得铺满全部聚合',ontologyHref(s)||'../docs/ontology/ontology-graph.html');
+  return items;
+ }
+ function handoffPrompt(s){
+  s=s||st;
+  const miss=coreStats(s).missing;
+  const base='请按开工流程（references/handoff.md）产出 PRD、Spec，以及前后端分离、带产品内 Agent 的通用项目目录。';
+  if(!miss.length) return '设计我已确认，没有问题。'+base;
+  return '核心画布还缺：'+miss.map(shortName).join('、')+'。若确认先继续，'+base+'缺项会写入缺口。';
+ }
+ function boot(o){opts=o;
+  // 非仪表盘页面注入固定顶部导航栏
+  if(tpl!=='dashboard'){
+    const nb=document.createElement('nav');nb.id='dt-nav';nb.setAttribute('aria-label','项目导航');
+    nb.innerHTML='<a href="dashboard.html" class="dt-nav-home" title="返回项目仪表盘">⬡ 仪表盘</a><a href="overview.html" class="dt-nav-ov" title="查看全部工具">工具总览</a><a href="field-check.html" class="dt-nav-ov" title="未知 / 待确认 / 未跑 / 阻塞">现场核对</a><span class="dt-nav-sep"></span><span class="dt-nav-proj" id="dt-nav-proj"></span>';
+    document.body.insertBefore(nb,document.body.firstChild);
+    // 更新项目名
+    setTimeout(()=>{const el=document.getElementById('dt-nav-proj');if(el)el.textContent=st.meta&&st.meta.name||st.meta&&st.meta.project||'';},50);
+  }
+  document.body.insertAdjacentHTML('beforeend','<div class="toast" id="dt-toast" role="status" aria-live="polite"></div><div class="modal" id="dt-modal" role="dialog" aria-label="导入 JSON"><div class="panel"><b>导入 JSON</b><p class="hint" id="dt-imp-h"></p><textarea id="dt-imp"></textarea><div class="tools" style="justify-content:flex-end;margin-top:12px"><button id="dt-imp-c">取消</button><button class="primary" id="dt-imp-ok">导入</button></div></div></div>');
+  $('dt-imp-c').onclick=()=>$('dt-modal').classList.remove('open');$('dt-imp-ok').onclick=doImport;
+  document.addEventListener('keydown',e=>{if(e.key==='Escape')$('dt-modal').classList.remove('open')});
+  window.addEventListener('storage',e=>{if(e.key!==KEY||!e.newValue)return;try{const o=JSON.parse(e.newValue);if(o.__base===HS){st=o.st;st.meta=st.meta||{};rerender()}}catch(_){}});
+  rerender();if(fresh)setTimeout(()=>toast('已载入 agent 生成的新版本数据（旧的本地修改已备份）'),300);if(older)setTimeout(()=>toast('本页数据比其他已打开的页面旧，修改只保存在本页'),300)}
+ return {get st(){return st},get,save,toast,esc,ed,h,nid,dl,copy,boot,rerender,evBtn,list,openImport,TOOLS:REG.tools,PHASES:REG.phases,DELIVERY:REG.deliveryStages||[],hasData,has:hasV,pages:init._pages||null,importData,aiPanel,ctx,srcPick,target:init._target||'',isDelivery,coreTools,coreStats,nextSteps,handoffPrompt,shortName,deliveryStages,deliveryStageStats,inferDeliveryStage,currentDeliveryStage,deliveryFocus,deliveryStagePanel,entryLabel,cycleEntry,ontologyLabel,ontologyHref,fieldCheckItems};
+})();
+
+(function(){
+const {h,esc}=DT;
+const SEV={empty:'未填',gap:'未知',ask:'待确认',eval:'未跑',field:'现场',info:'备忘'};
+const STAGE={discovery:'1 发现',definition:'2 定义',investigation:'3 调查',design:'4 切片',evaluation:'5 Eval',pilot:'6 试点',production:'7 移交',improvement:'8 改进'};
+function render(){
+  const s=DT.st,app=document.getElementById('app');app.innerHTML='';
+  const cur=DT.currentDeliveryStage(s);
+  const items=DT.fieldCheckItems(s);
+  const hard=items.filter(x=>x.sev!=='info');
+  const hero=h('div',{class:'fc-hero'});
+  hero.appendChild(h('h2',{},esc(s.meta.project||'未命名')+' · 现场核对'));
+  const ontHref=DT.ontologyHref(s);
+  const ontBit=ontHref
+    ? '本体 <a class="ont" href="'+ontHref+'">已生成 →</a>'
+    : '本体 '+DT.ontologyLabel(s)+'（可选）';
+  hero.appendChild(h('p',{},'入口：'+DT.entryLabel(s)+' · 交付第 '+(cur.i||'?')+' 阶段「'+esc(cur.n||'')+'」· '+ontBit+'。本阶段要收：'+esc(cur.ask||'')+'。下面是未知 / 待确认 / 未跑 / 阻塞，带去问客户。'));
+  app.appendChild(hero);
+  const st=h('div',{class:'fc-stats'});
+  [['empty','未填表'],['gap','未知/拒绝'],['ask','待确认'],['eval','指标未跑']].forEach(([k,l])=>{
+    const n=items.filter(x=>x.sev===k).length;
+    const cell=h('div',{class:'fc-stat'});
+    cell.appendChild(h('div',{class:'v'},String(n)));
+    cell.appendChild(h('div',{class:'l'},l));
+    st.appendChild(cell);
+  });
+  app.appendChild(st);
+  if(!items.length){
+    app.appendChild(h('div',{class:'empty'},'没有缺口。交付表已填，也没有未知/待确认/未跑。'));
+    return;
+  }
+  items.forEach(it=>{
+    const row=h('div',{class:'fc-row'});
+    row.appendChild(h('span',{class:'fc-sev '+it.sev},SEV[it.sev]||it.sev));
+    const mid=h('div');
+    mid.appendChild(h('div',{class:'fc-ttl'},esc(it.title||'')));
+    mid.appendChild(h('div',{class:'fc-d'},esc((STAGE[it.stage]||it.stage)+' · '+(it.detail||''))));
+    row.appendChild(mid);
+    const act=h('div',{class:'fc-act'});
+    if(it.file) act.appendChild(h('a',{href:it.file},'打开'));
+    row.appendChild(act);
+    app.appendChild(row);
+  });
+  app.appendChild(h('p',{class:'hint',style:'margin-top:12px'},hard.length?'硬缺口 '+hard.length+' 条：未填、未知、待确认、未跑、阻塞。空确认日志不挡开工；标了入选/已确认却没有日志会 validate ❌。':'当前只有备忘项。'));
+}
+DT.boot({title:'现场核对',en:'Field Check',subtitle:()=>'下周要问客户的清单',render});
+})();
+</script>
+</body>
+</html>

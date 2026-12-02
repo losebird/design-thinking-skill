@@ -1,0 +1,254 @@
+{
+  "model_type": "SCENARIO",
+  "version": "4.0",
+  "domain": "保温取餐",
+  "event_scenarios": [
+    {
+      "id": "SCN-ML-HAPPY-PATH",
+      "name": "预订到取走",
+      "description": "已支付订单经厨房入柜、发码、扫码开柜到取走。无空格则本场景在改外卖处终止。",
+      "sourceObjectRef": "OBJ-ML-ORDER",
+      "targetObjectRefs": [
+        "OBJ-ML-CELL",
+        "OBJ-ML-PICKUP-CODE",
+        "OBJ-ML-PAYMENT"
+      ],
+      "triggerEventRef": "EVT-ML-ORDER-PLACED",
+      "steps": [
+        {
+          "stepId": "S01",
+          "stepType": "BEHAVIOR_CALL",
+          "behaviorRef": "BHV-ML-PAY-ORDER",
+          "nextSteps": [
+            "S02"
+          ]
+        },
+        {
+          "stepId": "S02",
+          "stepType": "BEHAVIOR_CALL",
+          "behaviorRef": "BHV-ML-DISPATCH-KITCHEN",
+          "nextSteps": [
+            "S03"
+          ]
+        },
+        {
+          "stepId": "S03",
+          "stepType": "RULE_EVALUATE",
+          "ruleRef": "RULE-ML-SLOT-AVAILABLE",
+          "nextSteps": [
+            "S04",
+            "S07"
+          ],
+          "gatewayType": "EXCLUSIVE",
+          "condition": "有空闲格口"
+        },
+        {
+          "stepId": "S04",
+          "stepType": "BEHAVIOR_CALL",
+          "behaviorRef": "BHV-ML-LOAD-CELL",
+          "nextSteps": [
+            "S05"
+          ]
+        },
+        {
+          "stepId": "S05",
+          "stepType": "BEHAVIOR_CALL",
+          "behaviorRef": "BHV-ML-ISSUE-CODE",
+          "nextSteps": [
+            "S06"
+          ]
+        },
+        {
+          "stepId": "S06",
+          "stepType": "BEHAVIOR_CALL",
+          "behaviorRef": "BHV-ML-SCAN-UNLOCK",
+          "nextSteps": []
+        },
+        {
+          "stepId": "S07",
+          "stepType": "BEHAVIOR_CALL",
+          "behaviorRef": "BHV-ML-HANDLE-FULL",
+          "nextSteps": []
+        }
+      ],
+      "_cap": "CAP-PICKUP"
+    },
+    {
+      "id": "SCN-ML-CELL-FULL",
+      "name": "格口满改外卖",
+      "description": "高峰无空格：停接该点、改外卖、开退款单（mock）。判定失败在此终止，不回主路径。",
+      "sourceObjectRef": "OBJ-ML-ORDER",
+      "targetObjectRefs": [
+        "OBJ-ML-CELL",
+        "OBJ-ML-EXCEPTION",
+        "OBJ-ML-REFUND"
+      ],
+      "triggerEventRef": "EVT-ML-TICKET-DISPATCHED",
+      "steps": [
+        {
+          "stepId": "S01",
+          "stepType": "BEHAVIOR_CALL",
+          "behaviorRef": "BHV-ML-LOAD-CELL",
+          "nextSteps": [
+            "S02"
+          ]
+        },
+        {
+          "stepId": "S02",
+          "stepType": "RULE_EVALUATE",
+          "ruleRef": "RULE-ML-PEAK-STOP",
+          "nextSteps": [
+            "S03",
+            "S06"
+          ],
+          "gatewayType": "EXCLUSIVE",
+          "condition": "无空闲格口"
+        },
+        {
+          "stepId": "S03",
+          "stepType": "BEHAVIOR_CALL",
+          "behaviorRef": "BHV-ML-HANDLE-FULL",
+          "nextSteps": [
+            "S04"
+          ]
+        },
+        {
+          "stepId": "S04",
+          "stepType": "EVENT_EMIT",
+          "eventRef": "EVT-ML-FALLBACK-TRIGGERED",
+          "nextSteps": [
+            "S05"
+          ]
+        },
+        {
+          "stepId": "S05",
+          "stepType": "BEHAVIOR_CALL",
+          "behaviorRef": "BHV-ML-OPEN-REFUND",
+          "nextSteps": []
+        },
+        {
+          "stepId": "S06",
+          "stepType": "BEHAVIOR_CALL",
+          "behaviorRef": "BHV-ML-RECORD-HOLDING",
+          "nextSteps": []
+        }
+      ],
+      "_cap": "CAP-EXCEPTION"
+    },
+    {
+      "id": "SCN-ML-UNLOCK-FAIL",
+      "name": "开锁失败改外卖",
+      "description": "扫码后开锁超过次数仍失败，改外卖并开退款。柜机协议未知，V1 mock 开锁结果。",
+      "sourceObjectRef": "OBJ-ML-PICKUP-CODE",
+      "targetObjectRefs": [
+        "OBJ-ML-EXCEPTION",
+        "OBJ-ML-ORDER"
+      ],
+      "triggerEventRef": "EVT-ML-CODE-ISSUED",
+      "steps": [
+        {
+          "stepId": "S01",
+          "stepType": "BEHAVIOR_CALL",
+          "behaviorRef": "BHV-ML-SCAN-UNLOCK",
+          "nextSteps": [
+            "S02"
+          ]
+        },
+        {
+          "stepId": "S02",
+          "stepType": "RULE_EVALUATE",
+          "ruleRef": "RULE-ML-UNLOCK-RETRY",
+          "nextSteps": [
+            "S03",
+            "S05"
+          ],
+          "gatewayType": "EXCLUSIVE",
+          "condition": "开锁次数未超限"
+        },
+        {
+          "stepId": "S03",
+          "stepType": "EVENT_EMIT",
+          "eventRef": "EVT-ML-UNLOCKED",
+          "nextSteps": [
+            "S04"
+          ]
+        },
+        {
+          "stepId": "S04",
+          "stepType": "BEHAVIOR_CALL",
+          "behaviorRef": "BHV-ML-CONFIRM-PICKUP",
+          "nextSteps": []
+        },
+        {
+          "stepId": "S05",
+          "stepType": "BEHAVIOR_CALL",
+          "behaviorRef": "BHV-ML-HANDLE-UNLOCK-FAIL",
+          "nextSteps": []
+        }
+      ],
+      "_cap": "CAP-EXCEPTION"
+    },
+    {
+      "id": "SCN-ML-OVERTIME",
+      "name": "超时关格",
+      "description": "入柜超过两小时未取：记保温、关格、订单标超时。不做现场加热。",
+      "sourceObjectRef": "OBJ-ML-CELL",
+      "targetObjectRefs": [
+        "OBJ-ML-HOLDING-LOG",
+        "OBJ-ML-MEAL",
+        "OBJ-ML-NOTIFY"
+      ],
+      "triggerEventRef": "EVT-ML-MEAL-LOADED",
+      "steps": [
+        {
+          "stepId": "S01",
+          "stepType": "BEHAVIOR_CALL",
+          "behaviorRef": "BHV-ML-RECORD-HOLDING",
+          "nextSteps": [
+            "S02"
+          ]
+        },
+        {
+          "stepId": "S02",
+          "stepType": "RULE_EVALUATE",
+          "ruleRef": "RULE-ML-HOLDING-WINDOW",
+          "nextSteps": [
+            "S03",
+            "S06"
+          ],
+          "gatewayType": "EXCLUSIVE",
+          "condition": "已超过两小时"
+        },
+        {
+          "stepId": "S03",
+          "stepType": "BEHAVIOR_CALL",
+          "behaviorRef": "BHV-ML-CANCEL-OVERTIME",
+          "nextSteps": [
+            "S04"
+          ]
+        },
+        {
+          "stepId": "S04",
+          "stepType": "BEHAVIOR_CALL",
+          "behaviorRef": "BHV-ML-STOP-MEAL",
+          "nextSteps": [
+            "S05"
+          ]
+        },
+        {
+          "stepId": "S05",
+          "stepType": "BEHAVIOR_CALL",
+          "behaviorRef": "BHV-ML-QUERY-HOLDING",
+          "nextSteps": []
+        },
+        {
+          "stepId": "S06",
+          "stepType": "BEHAVIOR_CALL",
+          "behaviorRef": "BHV-ML-NOTIFY-READY",
+          "nextSteps": []
+        }
+      ],
+      "_cap": "CAP-HOLDING"
+    }
+  ]
+}

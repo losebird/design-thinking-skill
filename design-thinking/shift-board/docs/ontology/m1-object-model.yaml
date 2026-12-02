@@ -1,0 +1,533 @@
+model_type: OBJECT
+version: '2.1'
+domain: 班组交接
+aggregates:
+- id: OBJ-SH-WORKER
+  name: 班组成员
+  alias: Worker
+  description: 产线工人，可不打字
+  aggregateType: AGGREGATE_ROOT
+  tags:
+  - 主数据
+  attributes:
+  - name: id
+    label: 人员ID
+    type: String
+    required: true
+    unique: true
+  - name: name
+    label: 姓名
+    type: String
+    required: true
+  - name: shiftId
+    label: 班次
+    type: AggregateRootRef
+    targetAggregate: OBJ-SH-SHIFT
+- id: OBJ-SH-LEADER
+  name: 班长
+  alias: Leader
+  description: 当班或接班班长
+  aggregateType: AGGREGATE_ROOT
+  tags:
+  - 主数据
+  - 组织
+  attributes:
+  - name: id
+    label: 班长ID
+    type: String
+    required: true
+    unique: true
+  - name: name
+    label: 姓名
+    type: String
+    required: true
+  - name: shiftId
+    label: 班次
+    type: AggregateRootRef
+    required: true
+    targetAggregate: OBJ-SH-SHIFT
+- id: OBJ-SH-SHIFT
+  name: 班次
+  alias: Shift
+  description: 白班或夜班一次
+  aggregateType: AGGREGATE_ROOT
+  lifecycle: 未开 → 进行中 → 已关
+  tags:
+  - 组织
+  attributes:
+  - name: id
+    label: 班次ID
+    type: String
+    required: true
+    unique: true
+  - name: kind
+    label: 类型
+    type: Enum
+    required: true
+    enumValues:
+    - 白班
+    - 夜班
+  - name: siteId
+    label: 车间
+    type: AggregateRootRef
+    required: true
+    targetAggregate: OBJ-SH-SITE
+  - name: startedAt
+    label: 开班时间
+    type: DateTime
+- id: OBJ-SH-MACHINE
+  name: 机台
+  alias: Machine
+  description: 可开机的设备
+  aggregateType: AGGREGATE_ROOT
+  tags:
+  - 主数据
+  attributes:
+  - name: id
+    label: 机台ID
+    type: String
+    required: true
+    unique: true
+  - name: code
+    label: 机台号
+    type: String
+    required: true
+  - name: siteId
+    label: 车间
+    type: AggregateRootRef
+    required: true
+    targetAggregate: OBJ-SH-SITE
+- id: OBJ-SH-WORK-ORDER
+  name: 工单
+  alias: WorkOrder
+  description: 未完或在制工单，V1 手工写号
+  aggregateType: AGGREGATE_ROOT
+  tags:
+  - 履约
+  attributes:
+  - name: id
+    label: 工单ID
+    type: String
+    required: true
+    unique: true
+  - name: code
+    label: 工单号
+    type: String
+    required: true
+  - name: mocked
+    label: 是否 mock
+    type: Boolean
+    required: true
+    defaultValue: 'true'
+- id: OBJ-SH-HANDOVER
+  name: 交接单
+  alias: Handover
+  description: 一次换班的交接
+  aggregateType: AGGREGATE_ROOT
+  lifecycle: 进行中 → 已收到 / 未交
+  tags:
+  - 履约
+  attributes:
+  - name: id
+    label: 交接ID
+    type: String
+    required: true
+    unique: true
+  - name: shiftId
+    label: 班次
+    type: AggregateRootRef
+    required: true
+    targetAggregate: OBJ-SH-SHIFT
+  - name: fromLeaderId
+    label: 交班班长
+    type: AggregateRootRef
+    required: true
+    targetAggregate: OBJ-SH-LEADER
+  - name: toLeaderId
+    label: 接班班长
+    type: AggregateRootRef
+    required: true
+    targetAggregate: OBJ-SH-LEADER
+  - name: status
+    label: 状态
+    type: DictionaryRef
+    required: true
+    dictionaryRef: DICT-SH-HAND-STATUS
+- id: OBJ-SH-OPEN-ITEM
+  name: 未完项
+  alias: OpenItem
+  description: 机台+工单+风险三条之一
+  aggregateType: AGGREGATE_ROOT
+  tags:
+  - 履约
+  attributes:
+  - name: id
+    label: 未完ID
+    type: String
+    required: true
+    unique: true
+  - name: handoverId
+    label: 交接单
+    type: AggregateRootRef
+    required: true
+    targetAggregate: OBJ-SH-HANDOVER
+  - name: machineId
+    label: 机台
+    type: AggregateRootRef
+    required: true
+    targetAggregate: OBJ-SH-MACHINE
+  - name: workOrderId
+    label: 工单
+    type: AggregateRootRef
+    required: true
+    targetAggregate: OBJ-SH-WORK-ORDER
+  - name: riskId
+    label: 风险
+    type: AggregateRootRef
+    targetAggregate: OBJ-SH-RISK
+  - name: status
+    label: 状态
+    type: DictionaryRef
+    required: true
+    dictionaryRef: DICT-SH-ITEM-STATUS
+- id: OBJ-SH-RISK
+  name: 风险条
+  alias: RiskNote
+  description: 刀具位置、安全事项
+  aggregateType: AGGREGATE_ROOT
+  tags:
+  - 履约
+  attributes:
+  - name: id
+    label: 风险ID
+    type: String
+    required: true
+    unique: true
+  - name: text
+    label: 内容
+    type: String
+    required: true
+  - name: fromCheck
+    label: 来自点检
+    type: Boolean
+- id: OBJ-SH-ACK
+  name: 收到确认
+  alias: Ack
+  description: 接班人点收到
+  aggregateType: AGGREGATE_ROOT
+  tags:
+  - 履约
+  attributes:
+  - name: id
+    label: 确认ID
+    type: String
+    required: true
+    unique: true
+  - name: handoverId
+    label: 交接单
+    type: AggregateRootRef
+    required: true
+    targetAggregate: OBJ-SH-HANDOVER
+  - name: leaderId
+    label: 班长
+    type: AggregateRootRef
+    required: true
+    targetAggregate: OBJ-SH-LEADER
+  - name: ackedAt
+    label: 时间
+    type: DateTime
+    required: true
+- id: OBJ-SH-CALL
+  name: 来电
+  alias: Callback
+  description: 下班后因交接来电
+  aggregateType: AGGREGATE_ROOT
+  tags:
+  - 履约
+  attributes:
+  - name: id
+    label: 来电ID
+    type: String
+    required: true
+    unique: true
+  - name: handoverId
+    label: 交接单
+    type: AggregateRootRef
+    required: true
+    targetAggregate: OBJ-SH-HANDOVER
+  - name: reason
+    label: 原因
+    type: String
+    required: true
+- id: OBJ-SH-DOWNTIME
+  name: 停机
+  alias: Downtime
+  description: 因交接丢失导致的停机
+  aggregateType: AGGREGATE_ROOT
+  tags:
+  - 履约
+  attributes:
+  - name: id
+    label: 停机ID
+    type: String
+    required: true
+    unique: true
+  - name: machineId
+    label: 机台
+    type: AggregateRootRef
+    required: true
+    targetAggregate: OBJ-SH-MACHINE
+  - name: callId
+    label: 来电
+    type: AggregateRootRef
+    targetAggregate: OBJ-SH-CALL
+  - name: minutes
+    label: 分钟
+    type: Integer
+- id: OBJ-SH-SITE
+  name: 车间
+  alias: Site
+  description: 机加一车间
+  aggregateType: AGGREGATE_ROOT
+  tags:
+  - 主数据
+  attributes:
+  - name: id
+    label: 车间ID
+    type: String
+    required: true
+    unique: true
+  - name: name
+    label: 名称
+    type: String
+    required: true
+- id: OBJ-SH-SUPERVISOR
+  name: 主任
+  alias: Supervisor
+  description: 拍板 V1 范围的人
+  aggregateType: AGGREGATE_ROOT
+  tags:
+  - 组织
+  attributes:
+  - name: id
+    label: 主任ID
+    type: String
+    required: true
+    unique: true
+  - name: name
+    label: 姓名
+    type: String
+    required: true
+  - name: siteId
+    label: 车间
+    type: AggregateRootRef
+    required: true
+    targetAggregate: OBJ-SH-SITE
+- id: OBJ-SH-CHECKLIST
+  name: 点检
+  alias: Checklist
+  description: 班后归档，不替代当面交接
+  aggregateType: AGGREGATE_ROOT
+  tags:
+  - 合规
+  attributes:
+  - name: id
+    label: 点检ID
+    type: String
+    required: true
+    unique: true
+  - name: shiftId
+    label: 班次
+    type: AggregateRootRef
+    required: true
+    targetAggregate: OBJ-SH-SHIFT
+  - name: abnormal
+    label: 异常
+    type: Boolean
+- id: OBJ-SH-NOTE
+  name: 代记
+  alias: ProxyNote
+  description: 班长替不打字的人写未完
+  aggregateType: AGGREGATE_ROOT
+  tags:
+  - 履约
+  attributes:
+  - name: id
+    label: 代记ID
+    type: String
+    required: true
+    unique: true
+  - name: itemId
+    label: 未完项
+    type: AggregateRootRef
+    required: true
+    targetAggregate: OBJ-SH-OPEN-ITEM
+  - name: leaderId
+    label: 班长
+    type: AggregateRootRef
+    required: true
+    targetAggregate: OBJ-SH-LEADER
+aggregate_associations:
+- id: ASSOC-SH-ITEM-MACHINE
+  sourceAggregate: OBJ-SH-OPEN-ITEM
+  targetAggregate: OBJ-SH-MACHINE
+  associationType: REFERENCE
+  sourceRole: 哪台机
+  targetRole: 未完
+  cardinality: MANY_TO_ONE
+  referenceField: machineId
+  description: 哪台机 → 未完
+- id: ASSOC-SH-ITEM-WO
+  sourceAggregate: OBJ-SH-OPEN-ITEM
+  targetAggregate: OBJ-SH-WORK-ORDER
+  associationType: REFERENCE
+  sourceRole: 哪张单
+  targetRole: 未完
+  cardinality: MANY_TO_ONE
+  referenceField: workOrderId
+  description: 哪张单 → 未完
+- id: ASSOC-SH-ITEM-RISK
+  sourceAggregate: OBJ-SH-OPEN-ITEM
+  targetAggregate: OBJ-SH-RISK
+  associationType: REFERENCE
+  sourceRole: 什么风险
+  targetRole: 未完
+  cardinality: MANY_TO_ONE
+  referenceField: riskId
+  description: 什么风险 → 未完
+- id: ASSOC-SH-ITEM-HAND
+  sourceAggregate: OBJ-SH-OPEN-ITEM
+  targetAggregate: OBJ-SH-HANDOVER
+  associationType: REFERENCE
+  sourceRole: 属于哪次
+  targetRole: 未完项
+  cardinality: MANY_TO_ONE
+  referenceField: handoverId
+  description: 属于哪次 → 未完项
+- id: ASSOC-SH-HAND-SHIFT
+  sourceAggregate: OBJ-SH-HANDOVER
+  targetAggregate: OBJ-SH-SHIFT
+  associationType: REFERENCE
+  sourceRole: 哪一班
+  targetRole: 交接
+  cardinality: MANY_TO_ONE
+  referenceField: shiftId
+  description: 哪一班 → 交接
+- id: ASSOC-SH-HAND-FROM
+  sourceAggregate: OBJ-SH-HANDOVER
+  targetAggregate: OBJ-SH-LEADER
+  associationType: REFERENCE
+  sourceRole: 谁交
+  targetRole: 交接
+  cardinality: MANY_TO_ONE
+  referenceField: fromLeaderId
+  description: 谁交 → 交接
+- id: ASSOC-SH-HAND-TO
+  sourceAggregate: OBJ-SH-HANDOVER
+  targetAggregate: OBJ-SH-LEADER
+  associationType: REFERENCE
+  sourceRole: 谁接
+  targetRole: 交接
+  cardinality: MANY_TO_ONE
+  referenceField: toLeaderId
+  description: 谁接 → 交接
+- id: ASSOC-SH-ACK-HAND
+  sourceAggregate: OBJ-SH-ACK
+  targetAggregate: OBJ-SH-HANDOVER
+  associationType: REFERENCE
+  sourceRole: 确认哪次
+  targetRole: 收到
+  cardinality: MANY_TO_ONE
+  referenceField: handoverId
+  description: 确认哪次 → 收到
+- id: ASSOC-SH-ACK-LEADER
+  sourceAggregate: OBJ-SH-ACK
+  targetAggregate: OBJ-SH-LEADER
+  associationType: REFERENCE
+  sourceRole: 谁点的
+  targetRole: 收到
+  cardinality: MANY_TO_ONE
+  referenceField: leaderId
+  description: 谁点的 → 收到
+- id: ASSOC-SH-CALL-HAND
+  sourceAggregate: OBJ-SH-CALL
+  targetAggregate: OBJ-SH-HANDOVER
+  associationType: REFERENCE
+  sourceRole: 因哪次
+  targetRole: 来电
+  cardinality: MANY_TO_ONE
+  referenceField: handoverId
+  description: 因哪次 → 来电
+- id: ASSOC-SH-DOWN-MACHINE
+  sourceAggregate: OBJ-SH-DOWNTIME
+  targetAggregate: OBJ-SH-MACHINE
+  associationType: REFERENCE
+  sourceRole: 停哪台
+  targetRole: 停机
+  cardinality: MANY_TO_ONE
+  referenceField: machineId
+  description: 停哪台 → 停机
+- id: ASSOC-SH-DOWN-CALL
+  sourceAggregate: OBJ-SH-DOWNTIME
+  targetAggregate: OBJ-SH-CALL
+  associationType: REFERENCE
+  sourceRole: 由哪次来电
+  targetRole: 停机
+  cardinality: MANY_TO_ONE
+  referenceField: callId
+  description: 由哪次来电 → 停机
+- id: ASSOC-SH-SHIFT-SITE
+  sourceAggregate: OBJ-SH-SHIFT
+  targetAggregate: OBJ-SH-SITE
+  associationType: REFERENCE
+  sourceRole: 在哪车间
+  targetRole: 班次
+  cardinality: MANY_TO_ONE
+  referenceField: siteId
+  description: 在哪车间 → 班次
+- id: ASSOC-SH-LEADER-SHIFT
+  sourceAggregate: OBJ-SH-LEADER
+  targetAggregate: OBJ-SH-SHIFT
+  associationType: REFERENCE
+  sourceRole: 带哪班
+  targetRole: 班长
+  cardinality: MANY_TO_ONE
+  referenceField: shiftId
+  description: 带哪班 → 班长
+- id: ASSOC-SH-CHECK-SHIFT
+  sourceAggregate: OBJ-SH-CHECKLIST
+  targetAggregate: OBJ-SH-SHIFT
+  associationType: REFERENCE
+  sourceRole: 哪班点检
+  targetRole: 点检
+  cardinality: MANY_TO_ONE
+  referenceField: shiftId
+  description: 哪班点检 → 点检
+- id: ASSOC-SH-NOTE-ITEM
+  sourceAggregate: OBJ-SH-NOTE
+  targetAggregate: OBJ-SH-OPEN-ITEM
+  associationType: REFERENCE
+  sourceRole: 代写哪条
+  targetRole: 代记
+  cardinality: MANY_TO_ONE
+  referenceField: itemId
+  description: 代写哪条 → 代记
+data_dictionaries:
+- id: DICT-SH-HAND-STATUS
+  name: 交接状态字典
+  description: 一次换班
+  types:
+  - code: OPEN
+    name: 进行中
+  - code: ACKED
+    name: 已收到
+  - code: UNFINISHED
+    name: 未交
+- id: DICT-SH-ITEM-STATUS
+  name: 未完项状态字典
+  description: 一条未完
+  types:
+  - code: DRAFT
+    name: 草稿
+  - code: POSTED
+    name: 已写上

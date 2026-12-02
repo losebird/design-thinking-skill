@@ -1,0 +1,440 @@
+{
+  "model_type": "BEHAVIOR",
+  "version": "1.0",
+  "domain": "保温取餐",
+  "behaviors": [
+    {
+      "id": "BHV-ML-PLACE-ORDER",
+      "name": "提交预订",
+      "alias": "PlaceOrder",
+      "ownerEntity": "OBJ-ML-ORDER",
+      "behaviorType": "COMMAND",
+      "triggerType": "USER_ACTION",
+      "operationSteps": "用户选套餐和下班站点，生成预订订单，状态为已下单，等待 mock 支付。",
+      "appliedRules": [
+        "RULE-ML-MOCK-PAY"
+      ],
+      "producedEvents": [
+        "EVT-ML-ORDER-PLACED"
+      ],
+      "preconditions": [
+        "前置条件已满足"
+      ],
+      "postconditions": [
+        "状态已按规则推进"
+      ],
+      "_cap": "CAP-RESERVE"
+    },
+    {
+      "id": "BHV-ML-PAY-ORDER",
+      "name": "确认支付",
+      "alias": "PayOrder",
+      "ownerEntity": "OBJ-ML-PAYMENT",
+      "behaviorType": "COMMAND",
+      "triggerType": "USER_ACTION",
+      "operationSteps": "对已下单订单做 mock 支付，不调用真实通道，支付单标记 mocked=true。",
+      "appliedRules": [
+        "RULE-ML-MOCK-PAY",
+        "RULE-ML-PAY-BEFORE-COOK"
+      ],
+      "producedEvents": [
+        "EVT-ML-PAID"
+      ],
+      "preconditions": [
+        "前置条件已满足"
+      ],
+      "postconditions": [
+        "状态已按规则推进"
+      ],
+      "_cap": "CAP-RESERVE"
+    },
+    {
+      "id": "BHV-ML-DISPATCH-KITCHEN",
+      "name": "下发厨房",
+      "alias": "DispatchKitchen",
+      "ownerEntity": "OBJ-ML-KITCHEN-TICKET",
+      "behaviorType": "COMMAND",
+      "triggerType": "USER_ACTION",
+      "operationSteps": "确认已支付后生成厨房工单，厨房按点位排产，不在 V1 用模型决定库存。",
+      "appliedRules": [
+        "RULE-ML-PAY-BEFORE-COOK"
+      ],
+      "producedEvents": [
+        "EVT-ML-TICKET-DISPATCHED"
+      ],
+      "preconditions": [
+        "前置条件已满足"
+      ],
+      "postconditions": [
+        "状态已按规则推进"
+      ],
+      "_cap": "CAP-KITCHEN"
+    },
+    {
+      "id": "BHV-ML-LOAD-CELL",
+      "name": "餐品入柜",
+      "alias": "LoadCell",
+      "ownerEntity": "OBJ-ML-CELL",
+      "behaviorType": "COMMAND",
+      "triggerType": "USER_ACTION",
+      "operationSteps": "找到空闲格口放入套餐，写下入柜时间，占用该格。无空格则走失败路径。",
+      "appliedRules": [
+        "RULE-ML-SLOT-AVAILABLE",
+        "RULE-ML-TEMP-LOG"
+      ],
+      "producedEvents": [
+        "EVT-ML-MEAL-LOADED"
+      ],
+      "preconditions": [
+        "前置条件已满足"
+      ],
+      "postconditions": [
+        "状态已按规则推进"
+      ],
+      "_cap": "CAP-CABINET"
+    },
+    {
+      "id": "BHV-ML-ISSUE-CODE",
+      "name": "发放取餐码",
+      "alias": "IssueCode",
+      "ownerEntity": "OBJ-ML-PICKUP-CODE",
+      "behaviorType": "COMMAND",
+      "triggerType": "USER_ACTION",
+      "operationSteps": "入柜成功后生成取餐码，绑定订单与格口，供出站扫码。",
+      "appliedRules": [
+        "RULE-ML-CODE-MATCH"
+      ],
+      "producedEvents": [
+        "EVT-ML-CODE-ISSUED"
+      ],
+      "preconditions": [
+        "前置条件已满足"
+      ],
+      "postconditions": [
+        "状态已按规则推进"
+      ],
+      "_cap": "CAP-PICKUP"
+    },
+    {
+      "id": "BHV-ML-NOTIFY-READY",
+      "name": "发送入柜通知",
+      "alias": "NotifyReady",
+      "ownerEntity": "OBJ-ML-NOTIFY",
+      "behaviorType": "COMMAND",
+      "triggerType": "USER_ACTION",
+      "operationSteps": "向用户发送餐已入柜通知，渠道为短信或 App 推送占位。",
+      "appliedRules": [
+        "RULE-ML-AGENT-READ-ONLY"
+      ],
+      "producedEvents": [],
+      "preconditions": [
+        "前置条件已满足"
+      ],
+      "postconditions": [
+        "状态已按规则推进"
+      ],
+      "_cap": "CAP-PICKUP"
+    },
+    {
+      "id": "BHV-ML-SCAN-UNLOCK",
+      "name": "扫码开柜",
+      "alias": "ScanUnlock",
+      "ownerEntity": "OBJ-ML-PICKUP-CODE",
+      "behaviorType": "COMMAND",
+      "triggerType": "USER_ACTION",
+      "operationSteps": "校验取餐码与格口匹配后请求开锁。柜机协议未知，V1 只 mock 开锁结果。",
+      "appliedRules": [
+        "RULE-ML-CODE-MATCH",
+        "RULE-ML-UNLOCK-RETRY"
+      ],
+      "producedEvents": [
+        "EVT-ML-UNLOCKED"
+      ],
+      "preconditions": [
+        "前置条件已满足"
+      ],
+      "postconditions": [
+        "状态已按规则推进"
+      ],
+      "_cap": "CAP-PICKUP"
+    },
+    {
+      "id": "BHV-ML-CONFIRM-PICKUP",
+      "name": "确认取走",
+      "alias": "ConfirmPickup",
+      "ownerEntity": "OBJ-ML-ORDER",
+      "behaviorType": "COMMAND",
+      "triggerType": "USER_ACTION",
+      "operationSteps": "开锁成功且用户取走后把订单标已取走，格口放空。",
+      "appliedRules": [
+        "RULE-ML-CODE-MATCH"
+      ],
+      "producedEvents": [
+        "EVT-ML-PICKED-UP"
+      ],
+      "preconditions": [
+        "前置条件已满足"
+      ],
+      "postconditions": [
+        "状态已按规则推进"
+      ],
+      "_cap": "CAP-PICKUP"
+    },
+    {
+      "id": "BHV-ML-HANDLE-FULL",
+      "name": "格口已满改外卖",
+      "alias": "HandleFull",
+      "ownerEntity": "OBJ-ML-EXCEPTION",
+      "behaviorType": "COMMAND",
+      "triggerType": "USER_ACTION",
+      "operationSteps": "高峰无空格时停接该点新单，本单改外卖并关闭对应格的占用意图。",
+      "appliedRules": [
+        "RULE-ML-PEAK-STOP",
+        "RULE-ML-SLOT-AVAILABLE"
+      ],
+      "producedEvents": [
+        "EVT-ML-FALLBACK-TRIGGERED"
+      ],
+      "preconditions": [
+        "前置条件已满足"
+      ],
+      "postconditions": [
+        "状态已按规则推进"
+      ],
+      "_cap": "CAP-EXCEPTION"
+    },
+    {
+      "id": "BHV-ML-HANDLE-UNLOCK-FAIL",
+      "name": "开锁失败改外卖",
+      "alias": "HandleUnlockFail",
+      "ownerEntity": "OBJ-ML-EXCEPTION",
+      "behaviorType": "COMMAND",
+      "triggerType": "USER_ACTION",
+      "operationSteps": "开锁超过允许次数仍失败，改外卖并关闭该格，不让模型决定开锁。",
+      "appliedRules": [
+        "RULE-ML-UNLOCK-RETRY"
+      ],
+      "producedEvents": [
+        "EVT-ML-FALLBACK-TRIGGERED"
+      ],
+      "preconditions": [
+        "前置条件已满足"
+      ],
+      "postconditions": [
+        "状态已按规则推进"
+      ],
+      "_cap": "CAP-EXCEPTION"
+    },
+    {
+      "id": "BHV-ML-CANCEL-OVERTIME",
+      "name": "超时关格",
+      "alias": "CancelOvertime",
+      "ownerEntity": "OBJ-ML-CELL",
+      "behaviorType": "COMMAND",
+      "triggerType": "USER_ACTION",
+      "operationSteps": "入柜超过两小时仍未取，关格停该份，订单标已超时。",
+      "appliedRules": [
+        "RULE-ML-HOLDING-WINDOW"
+      ],
+      "producedEvents": [],
+      "preconditions": [
+        "前置条件已满足"
+      ],
+      "postconditions": [
+        "状态已按规则推进"
+      ],
+      "_cap": "CAP-HOLDING"
+    },
+    {
+      "id": "BHV-ML-RECORD-HOLDING",
+      "name": "记录保温",
+      "alias": "RecordHolding",
+      "ownerEntity": "OBJ-ML-HOLDING-LOG",
+      "behaviorType": "COMMAND",
+      "triggerType": "USER_ACTION",
+      "operationSteps": "入柜时写下温度与时间，公共空间售餐留样用。",
+      "appliedRules": [
+        "RULE-ML-TEMP-LOG",
+        "RULE-ML-NO-HEAT"
+      ],
+      "producedEvents": [],
+      "preconditions": [
+        "前置条件已满足"
+      ],
+      "postconditions": [
+        "状态已按规则推进"
+      ],
+      "_cap": "CAP-HOLDING"
+    },
+    {
+      "id": "BHV-ML-STOP-MEAL",
+      "name": "停售套餐",
+      "alias": "StopMeal",
+      "ownerEntity": "OBJ-ML-MEAL",
+      "behaviorType": "COMMAND",
+      "triggerType": "USER_ACTION",
+      "operationSteps": "口感差或超时投诉多时停该套餐，不启动柜机加热。",
+      "appliedRules": [
+        "RULE-ML-NO-HEAT"
+      ],
+      "producedEvents": [],
+      "preconditions": [
+        "前置条件已满足"
+      ],
+      "postconditions": [
+        "状态已按规则推进"
+      ],
+      "_cap": "CAP-KITCHEN"
+    },
+    {
+      "id": "BHV-ML-ASSIGN-SITE",
+      "name": "分配点位",
+      "alias": "AssignSite",
+      "ownerEntity": "OBJ-ML-SITE",
+      "behaviorType": "COMMAND",
+      "triggerType": "USER_ACTION",
+      "operationSteps": "把柜机登记到地铁站或写字楼点位，场地授权仍是未知。",
+      "appliedRules": [
+        "RULE-ML-AGENT-READ-ONLY"
+      ],
+      "producedEvents": [],
+      "preconditions": [
+        "前置条件已满足"
+      ],
+      "postconditions": [
+        "状态已按规则推进"
+      ],
+      "_cap": "CAP-SITE"
+    },
+    {
+      "id": "BHV-ML-OPEN-REFUND",
+      "name": "开退款单",
+      "alias": "OpenRefund",
+      "ownerEntity": "OBJ-ML-REFUND",
+      "behaviorType": "COMMAND",
+      "triggerType": "USER_ACTION",
+      "operationSteps": "改外卖后开退款单。V1 mock，不产生真实退款。",
+      "appliedRules": [
+        "RULE-ML-MOCK-PAY"
+      ],
+      "producedEvents": [],
+      "preconditions": [
+        "前置条件已满足"
+      ],
+      "postconditions": [
+        "状态已按规则推进"
+      ],
+      "_cap": "CAP-EXCEPTION"
+    },
+    {
+      "id": "BHV-ML-QUERY-CUSTOMER",
+      "name": "看顾客取餐频次",
+      "alias": "QueryCustomer",
+      "ownerEntity": "OBJ-ML-CUSTOMER",
+      "behaviorType": "QUERY",
+      "triggerType": "USER_ACTION",
+      "operationSteps": "读取当前聚合与关联对象，按筛选条件汇总后返回报表行，不改写任何状态。",
+      "queryReportRef": "QR-ML-CUSTOMER-FREQ",
+      "_cap": "CAP-AGENT"
+    },
+    {
+      "id": "BHV-ML-QUERY-MEAL",
+      "name": "看套餐销量",
+      "alias": "QueryMeal",
+      "ownerEntity": "OBJ-ML-MEAL",
+      "behaviorType": "QUERY",
+      "triggerType": "USER_ACTION",
+      "operationSteps": "读取当前聚合与关联对象，按筛选条件汇总后返回报表行，不改写任何状态。",
+      "queryReportRef": "QR-ML-MEAL-SALES",
+      "_cap": "CAP-AGENT"
+    },
+    {
+      "id": "BHV-ML-QUERY-ORDER",
+      "name": "看预订转化",
+      "alias": "QueryOrder",
+      "ownerEntity": "OBJ-ML-ORDER",
+      "behaviorType": "QUERY",
+      "triggerType": "USER_ACTION",
+      "operationSteps": "读取当前聚合与关联对象，按筛选条件汇总后返回报表行，不改写任何状态。",
+      "queryReportRef": "QR-ML-ORDER-CONV",
+      "_cap": "CAP-AGENT"
+    },
+    {
+      "id": "BHV-ML-QUERY-CABINET",
+      "name": "看柜机占用",
+      "alias": "QueryCabinet",
+      "ownerEntity": "OBJ-ML-CABINET",
+      "behaviorType": "QUERY",
+      "triggerType": "USER_ACTION",
+      "operationSteps": "读取当前聚合与关联对象，按筛选条件汇总后返回报表行，不改写任何状态。",
+      "queryReportRef": "QR-ML-CABINET-OCC",
+      "_cap": "CAP-AGENT"
+    },
+    {
+      "id": "BHV-ML-QUERY-CELL",
+      "name": "看格口状态",
+      "alias": "QueryCell",
+      "ownerEntity": "OBJ-ML-CELL",
+      "behaviorType": "QUERY",
+      "triggerType": "USER_ACTION",
+      "operationSteps": "读取当前聚合与关联对象，按筛选条件汇总后返回报表行，不改写任何状态。",
+      "queryReportRef": "QR-ML-CELL-STATUS",
+      "_cap": "CAP-AGENT"
+    },
+    {
+      "id": "BHV-ML-QUERY-STOCK",
+      "name": "看当日余量",
+      "alias": "QueryStock",
+      "ownerEntity": "OBJ-ML-STOCK",
+      "behaviorType": "QUERY",
+      "triggerType": "USER_ACTION",
+      "operationSteps": "读取当前聚合与关联对象，按筛选条件汇总后返回报表行，不改写任何状态。",
+      "queryReportRef": "QR-ML-STOCK-LEFT",
+      "_cap": "CAP-AGENT"
+    },
+    {
+      "id": "BHV-ML-QUERY-SITE",
+      "name": "看点位取餐时长",
+      "alias": "QuerySite",
+      "ownerEntity": "OBJ-ML-SITE",
+      "behaviorType": "QUERY",
+      "triggerType": "USER_ACTION",
+      "operationSteps": "读取当前聚合与关联对象，按筛选条件汇总后返回报表行，不改写任何状态。",
+      "queryReportRef": "QR-ML-SITE-TIME",
+      "_cap": "CAP-AGENT"
+    },
+    {
+      "id": "BHV-ML-QUERY-OPERATOR",
+      "name": "看补货工作量",
+      "alias": "QueryOperator",
+      "ownerEntity": "OBJ-ML-OPERATOR",
+      "behaviorType": "QUERY",
+      "triggerType": "USER_ACTION",
+      "operationSteps": "读取当前聚合与关联对象，按筛选条件汇总后返回报表行，不改写任何状态。",
+      "queryReportRef": "QR-ML-OPERATOR-LOAD",
+      "_cap": "CAP-AGENT"
+    },
+    {
+      "id": "BHV-ML-QUERY-EXCEPTION",
+      "name": "看改外卖次数",
+      "alias": "QueryException",
+      "ownerEntity": "OBJ-ML-EXCEPTION",
+      "behaviorType": "QUERY",
+      "triggerType": "USER_ACTION",
+      "operationSteps": "读取当前聚合与关联对象，按筛选条件汇总后返回报表行，不改写任何状态。",
+      "queryReportRef": "QR-ML-EXCEPTION-CNT",
+      "_cap": "CAP-AGENT"
+    },
+    {
+      "id": "BHV-ML-QUERY-HOLDING",
+      "name": "看保温超时率",
+      "alias": "QueryHolding",
+      "ownerEntity": "OBJ-ML-HOLDING-LOG",
+      "behaviorType": "QUERY",
+      "triggerType": "USER_ACTION",
+      "operationSteps": "读取当前聚合与关联对象，按筛选条件汇总后返回报表行，不改写任何状态。",
+      "queryReportRef": "QR-ML-HOLDING-RATE",
+      "_cap": "CAP-AGENT"
+    }
+  ]
+}

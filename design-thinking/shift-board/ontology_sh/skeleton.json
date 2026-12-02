@@ -1,0 +1,798 @@
+{
+  "domain": "班组交接",
+  "industry": "离散制造",
+  "capabilities": [
+    {
+      "id": "CAP-WRITE",
+      "name": "写未完",
+      "desc": "写未完",
+      "system": "班组交接板 V1"
+    },
+    {
+      "id": "CAP-ACK",
+      "name": "点收到",
+      "desc": "点收到",
+      "system": "班组交接板 V1"
+    },
+    {
+      "id": "CAP-QUERY",
+      "name": "查询本班",
+      "desc": "查询本班",
+      "system": "班组交接板 V1"
+    },
+    {
+      "id": "CAP-CALL",
+      "name": "来电与停机",
+      "desc": "来电与停机",
+      "system": "班组交接板 V1"
+    },
+    {
+      "id": "CAP-CHECK",
+      "name": "点检并入风险",
+      "desc": "点检并入风险",
+      "system": "班组交接板 V1"
+    },
+    {
+      "id": "CAP-ORG",
+      "name": "车间组织",
+      "desc": "车间组织",
+      "system": "班组交接板 V1"
+    },
+    {
+      "id": "CAP-NOTE",
+      "name": "代记",
+      "desc": "代记",
+      "system": "班组交接板 V1"
+    },
+    {
+      "id": "CAP-AGENT",
+      "name": "只读查询",
+      "desc": "只读查询",
+      "system": "班组交接板 V1"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "OBJ-SH-WORKER",
+      "kind": "OBJECT",
+      "name": "班组成员",
+      "alias": "",
+      "duty": "产线工人",
+      "cap": "CAP-ORG"
+    },
+    {
+      "id": "OBJ-SH-LEADER",
+      "kind": "OBJECT",
+      "name": "班长",
+      "alias": "",
+      "duty": "当班或接班班长",
+      "cap": "CAP-ORG"
+    },
+    {
+      "id": "OBJ-SH-SHIFT",
+      "kind": "OBJECT",
+      "name": "班次",
+      "alias": "",
+      "duty": "白班或夜班",
+      "cap": "CAP-ORG"
+    },
+    {
+      "id": "OBJ-SH-MACHINE",
+      "kind": "OBJECT",
+      "name": "机台",
+      "alias": "",
+      "duty": "可开机的设备",
+      "cap": "CAP-WRITE"
+    },
+    {
+      "id": "OBJ-SH-WORK-ORDER",
+      "kind": "OBJECT",
+      "name": "工单",
+      "alias": "",
+      "duty": "未完或在制",
+      "cap": "CAP-WRITE"
+    },
+    {
+      "id": "OBJ-SH-HANDOVER",
+      "kind": "OBJECT",
+      "name": "交接单",
+      "alias": "",
+      "duty": "一次换班",
+      "cap": "CAP-ACK"
+    },
+    {
+      "id": "OBJ-SH-OPEN-ITEM",
+      "kind": "OBJECT",
+      "name": "未完项",
+      "alias": "",
+      "duty": "机台+工单+风险",
+      "cap": "CAP-WRITE"
+    },
+    {
+      "id": "OBJ-SH-RISK",
+      "kind": "OBJECT",
+      "name": "风险条",
+      "alias": "",
+      "duty": "刀具位置等",
+      "cap": "CAP-WRITE"
+    },
+    {
+      "id": "OBJ-SH-ACK",
+      "kind": "OBJECT",
+      "name": "收到确认",
+      "alias": "",
+      "duty": "接班人点收到",
+      "cap": "CAP-ACK"
+    },
+    {
+      "id": "OBJ-SH-CALL",
+      "kind": "OBJECT",
+      "name": "来电",
+      "alias": "",
+      "duty": "下班后来电",
+      "cap": "CAP-CALL"
+    },
+    {
+      "id": "OBJ-SH-DOWNTIME",
+      "kind": "OBJECT",
+      "name": "停机",
+      "alias": "",
+      "duty": "因交接丢失停机",
+      "cap": "CAP-CALL"
+    },
+    {
+      "id": "OBJ-SH-SITE",
+      "kind": "OBJECT",
+      "name": "车间",
+      "alias": "",
+      "duty": "一车间",
+      "cap": "CAP-ORG"
+    },
+    {
+      "id": "OBJ-SH-SUPERVISOR",
+      "kind": "OBJECT",
+      "name": "主任",
+      "alias": "",
+      "duty": "拍板人",
+      "cap": "CAP-ORG"
+    },
+    {
+      "id": "OBJ-SH-CHECKLIST",
+      "kind": "OBJECT",
+      "name": "点检",
+      "alias": "",
+      "duty": "班后归档",
+      "cap": "CAP-CHECK"
+    },
+    {
+      "id": "OBJ-SH-NOTE",
+      "kind": "OBJECT",
+      "name": "代记",
+      "alias": "",
+      "duty": "班长代写",
+      "cap": "CAP-NOTE"
+    },
+    {
+      "id": "DICT-SH-HAND-STATUS",
+      "kind": "OBJECT",
+      "name": "交接状态字典",
+      "alias": "",
+      "duty": "未交/已收",
+      "cap": "CAP-ACK"
+    },
+    {
+      "id": "DICT-SH-ITEM-STATUS",
+      "kind": "OBJECT",
+      "name": "未完项状态字典",
+      "alias": "",
+      "duty": "草稿/已交",
+      "cap": "CAP-WRITE"
+    },
+    {
+      "id": "ASSOC-SH-ITEM-MACHINE",
+      "kind": "OBJECT",
+      "name": "未完-机台",
+      "alias": "",
+      "duty": "哪台机",
+      "cap": "CAP-WRITE"
+    },
+    {
+      "id": "ASSOC-SH-ITEM-WO",
+      "kind": "OBJECT",
+      "name": "未完-工单",
+      "alias": "",
+      "duty": "哪张单",
+      "cap": "CAP-WRITE"
+    },
+    {
+      "id": "ASSOC-SH-ITEM-RISK",
+      "kind": "OBJECT",
+      "name": "未完-风险",
+      "alias": "",
+      "duty": "什么风险",
+      "cap": "CAP-WRITE"
+    },
+    {
+      "id": "ASSOC-SH-ITEM-HAND",
+      "kind": "OBJECT",
+      "name": "未完-交接单",
+      "alias": "",
+      "duty": "属于哪次交接",
+      "cap": "CAP-WRITE"
+    },
+    {
+      "id": "ASSOC-SH-HAND-SHIFT",
+      "kind": "OBJECT",
+      "name": "交接-班次",
+      "alias": "",
+      "duty": "哪一班",
+      "cap": "CAP-ACK"
+    },
+    {
+      "id": "ASSOC-SH-HAND-FROM",
+      "kind": "OBJECT",
+      "name": "交接-交班班长",
+      "alias": "",
+      "duty": "谁交",
+      "cap": "CAP-ACK"
+    },
+    {
+      "id": "ASSOC-SH-HAND-TO",
+      "kind": "OBJECT",
+      "name": "交接-接班班长",
+      "alias": "",
+      "duty": "谁接",
+      "cap": "CAP-ACK"
+    },
+    {
+      "id": "ASSOC-SH-ACK-HAND",
+      "kind": "OBJECT",
+      "name": "收到-交接单",
+      "alias": "",
+      "duty": "确认哪次",
+      "cap": "CAP-ACK"
+    },
+    {
+      "id": "ASSOC-SH-ACK-LEADER",
+      "kind": "OBJECT",
+      "name": "收到-班长",
+      "alias": "",
+      "duty": "谁点的",
+      "cap": "CAP-ACK"
+    },
+    {
+      "id": "ASSOC-SH-CALL-HAND",
+      "kind": "OBJECT",
+      "name": "来电-交接",
+      "alias": "",
+      "duty": "因哪次交接",
+      "cap": "CAP-CALL"
+    },
+    {
+      "id": "ASSOC-SH-DOWN-MACHINE",
+      "kind": "OBJECT",
+      "name": "停机-机台",
+      "alias": "",
+      "duty": "停哪台",
+      "cap": "CAP-CALL"
+    },
+    {
+      "id": "ASSOC-SH-DOWN-CALL",
+      "kind": "OBJECT",
+      "name": "停机-来电",
+      "alias": "",
+      "duty": "由哪次来电",
+      "cap": "CAP-CALL"
+    },
+    {
+      "id": "ASSOC-SH-SHIFT-SITE",
+      "kind": "OBJECT",
+      "name": "班次-车间",
+      "alias": "",
+      "duty": "在哪车间",
+      "cap": "CAP-ORG"
+    },
+    {
+      "id": "ASSOC-SH-LEADER-SHIFT",
+      "kind": "OBJECT",
+      "name": "班长-班次",
+      "alias": "",
+      "duty": "带哪班",
+      "cap": "CAP-ORG"
+    },
+    {
+      "id": "ASSOC-SH-CHECK-SHIFT",
+      "kind": "OBJECT",
+      "name": "点检-班次",
+      "alias": "",
+      "duty": "哪班点检",
+      "cap": "CAP-CHECK"
+    },
+    {
+      "id": "ASSOC-SH-NOTE-ITEM",
+      "kind": "OBJECT",
+      "name": "代记-未完项",
+      "alias": "",
+      "duty": "代写哪条",
+      "cap": "CAP-NOTE"
+    },
+    {
+      "id": "BHV-SH-ADD-ITEM",
+      "kind": "BEHAVIOR",
+      "name": "新增未完项",
+      "alias": "",
+      "duty": "写三条",
+      "cap": "CAP-WRITE"
+    },
+    {
+      "id": "BHV-SH-EDIT-ITEM",
+      "kind": "BEHAVIOR",
+      "name": "改未完项",
+      "alias": "",
+      "duty": "班中补",
+      "cap": "CAP-WRITE"
+    },
+    {
+      "id": "BHV-SH-ATTACH-RISK",
+      "kind": "BEHAVIOR",
+      "name": "补风险条",
+      "alias": "",
+      "duty": "刀具位置",
+      "cap": "CAP-WRITE"
+    },
+    {
+      "id": "BHV-SH-OPEN-HAND",
+      "kind": "BEHAVIOR",
+      "name": "打开本班交接",
+      "alias": "",
+      "duty": "列出未完",
+      "cap": "CAP-ACK"
+    },
+    {
+      "id": "BHV-SH-ACK-HAND",
+      "kind": "BEHAVIOR",
+      "name": "点收到",
+      "alias": "",
+      "duty": "完成定义",
+      "cap": "CAP-ACK"
+    },
+    {
+      "id": "BHV-SH-MARK-UNFINISHED",
+      "kind": "BEHAVIOR",
+      "name": "记为未交",
+      "alias": "",
+      "duty": "没点收到",
+      "cap": "CAP-ACK"
+    },
+    {
+      "id": "BHV-SH-PROXY-WRITE",
+      "kind": "BEHAVIOR",
+      "name": "班长代记",
+      "alias": "",
+      "duty": "不打字的人",
+      "cap": "CAP-NOTE"
+    },
+    {
+      "id": "BHV-SH-LOG-CALL",
+      "kind": "BEHAVIOR",
+      "name": "记下来电",
+      "alias": "",
+      "duty": "下班后来电",
+      "cap": "CAP-CALL"
+    },
+    {
+      "id": "BHV-SH-LOG-DOWN",
+      "kind": "BEHAVIOR",
+      "name": "记下停机",
+      "alias": "",
+      "duty": "缺刀停机",
+      "cap": "CAP-CALL"
+    },
+    {
+      "id": "BHV-SH-MERGE-CHECK",
+      "kind": "BEHAVIOR",
+      "name": "点检并入风险",
+      "alias": "",
+      "duty": "不另做系统",
+      "cap": "CAP-CHECK"
+    },
+    {
+      "id": "BHV-SH-ASSIGN-LEADER",
+      "kind": "BEHAVIOR",
+      "name": "指定班长",
+      "alias": "",
+      "duty": "组织",
+      "cap": "CAP-ORG"
+    },
+    {
+      "id": "BHV-SH-OPEN-SHIFT",
+      "kind": "BEHAVIOR",
+      "name": "开班",
+      "alias": "",
+      "duty": "白班或夜班开始",
+      "cap": "CAP-ORG"
+    },
+    {
+      "id": "BHV-SH-CLOSE-SHIFT",
+      "kind": "BEHAVIOR",
+      "name": "关班",
+      "alias": "",
+      "duty": "未收到不得关",
+      "cap": "CAP-ACK"
+    },
+    {
+      "id": "BHV-SH-REJECT-MES",
+      "kind": "BEHAVIOR",
+      "name": "拒绝写 MES",
+      "alias": "",
+      "duty": "V1 mock",
+      "cap": "CAP-ORG"
+    },
+    {
+      "id": "BHV-SH-ALLOW-CALL",
+      "kind": "BEHAVIOR",
+      "name": "允许电话但不算完成",
+      "alias": "",
+      "duty": "失败路径",
+      "cap": "CAP-CALL"
+    },
+    {
+      "id": "BHV-SH-QUERY-ITEM",
+      "kind": "BEHAVIOR",
+      "name": "看本班未完",
+      "alias": "",
+      "duty": "查询",
+      "cap": "CAP-AGENT"
+    },
+    {
+      "id": "BHV-SH-QUERY-HAND",
+      "kind": "BEHAVIOR",
+      "name": "看交接完成",
+      "alias": "",
+      "duty": "查询",
+      "cap": "CAP-AGENT"
+    },
+    {
+      "id": "BHV-SH-QUERY-ACK",
+      "kind": "BEHAVIOR",
+      "name": "看收到比例",
+      "alias": "",
+      "duty": "查询",
+      "cap": "CAP-AGENT"
+    },
+    {
+      "id": "BHV-SH-QUERY-CALL",
+      "kind": "BEHAVIOR",
+      "name": "看来电次数",
+      "alias": "",
+      "duty": "查询",
+      "cap": "CAP-AGENT"
+    },
+    {
+      "id": "BHV-SH-QUERY-DOWN",
+      "kind": "BEHAVIOR",
+      "name": "看停机次数",
+      "alias": "",
+      "duty": "查询",
+      "cap": "CAP-AGENT"
+    },
+    {
+      "id": "BHV-SH-QUERY-MACHINE",
+      "kind": "BEHAVIOR",
+      "name": "看机台未完",
+      "alias": "",
+      "duty": "查询",
+      "cap": "CAP-AGENT"
+    },
+    {
+      "id": "BHV-SH-QUERY-WO",
+      "kind": "BEHAVIOR",
+      "name": "看工单未完",
+      "alias": "",
+      "duty": "查询",
+      "cap": "CAP-AGENT"
+    },
+    {
+      "id": "BHV-SH-QUERY-SHIFT",
+      "kind": "BEHAVIOR",
+      "name": "看班次交接时长",
+      "alias": "",
+      "duty": "查询",
+      "cap": "CAP-AGENT"
+    },
+    {
+      "id": "BHV-SH-QUERY-LEADER",
+      "kind": "BEHAVIOR",
+      "name": "看班长负荷",
+      "alias": "",
+      "duty": "查询",
+      "cap": "CAP-AGENT"
+    },
+    {
+      "id": "BHV-SH-QUERY-RISK",
+      "kind": "BEHAVIOR",
+      "name": "看风险条分布",
+      "alias": "",
+      "duty": "查询",
+      "cap": "CAP-AGENT"
+    },
+    {
+      "id": "RULE-SH-THREE-FIELDS",
+      "kind": "RULE",
+      "name": "必须三条",
+      "alias": "",
+      "duty": "机台工单风险",
+      "cap": "CAP-WRITE"
+    },
+    {
+      "id": "RULE-SH-ACK-REQUIRED",
+      "kind": "RULE",
+      "name": "点收到才算交过",
+      "alias": "",
+      "duty": "完成定义",
+      "cap": "CAP-ACK"
+    },
+    {
+      "id": "RULE-SH-NO-MES",
+      "kind": "RULE",
+      "name": "V1 不写 MES",
+      "alias": "",
+      "duty": "mock",
+      "cap": "CAP-ORG"
+    },
+    {
+      "id": "RULE-SH-AGENT-RO",
+      "kind": "RULE",
+      "name": "Agent 只读",
+      "alias": "",
+      "duty": "不点收到",
+      "cap": "CAP-AGENT"
+    },
+    {
+      "id": "RULE-SH-PROXY-OK",
+      "kind": "RULE",
+      "name": "允许代记",
+      "alias": "",
+      "duty": "不强制打字",
+      "cap": "CAP-NOTE"
+    },
+    {
+      "id": "RULE-SH-CALL-NOT-DONE",
+      "kind": "RULE",
+      "name": "来电不算完成",
+      "alias": "",
+      "duty": "失败路径",
+      "cap": "CAP-CALL"
+    },
+    {
+      "id": "RULE-SH-CHECK-IN-RISK",
+      "kind": "RULE",
+      "name": "点检进风险条",
+      "alias": "",
+      "duty": "不另系统",
+      "cap": "CAP-CHECK"
+    },
+    {
+      "id": "RULE-SH-CLOSE-NEEDS-ACK",
+      "kind": "RULE",
+      "name": "未收到不能关班",
+      "alias": "",
+      "duty": "出门闸门",
+      "cap": "CAP-ACK"
+    },
+    {
+      "id": "RULE-SH-ONE-SCREEN",
+      "kind": "RULE",
+      "name": "一屏显示",
+      "alias": "",
+      "duty": "15 分钟窗口",
+      "cap": "CAP-WRITE"
+    },
+    {
+      "id": "RULE-SH-SITE-FACE",
+      "kind": "RULE",
+      "name": "当面交接",
+      "alias": "",
+      "duty": "SOP",
+      "cap": "CAP-ORG"
+    },
+    {
+      "id": "EVT-SH-ITEM-ADDED",
+      "kind": "EVENT",
+      "name": "未完已写",
+      "alias": "",
+      "duty": "新增",
+      "cap": "CAP-WRITE"
+    },
+    {
+      "id": "EVT-SH-HAND-OPENED",
+      "kind": "EVENT",
+      "name": "交接已打开",
+      "alias": "",
+      "duty": "列出",
+      "cap": "CAP-ACK"
+    },
+    {
+      "id": "EVT-SH-ACKED",
+      "kind": "EVENT",
+      "name": "已收到",
+      "alias": "",
+      "duty": "完成",
+      "cap": "CAP-ACK"
+    },
+    {
+      "id": "EVT-SH-UNFINISHED",
+      "kind": "EVENT",
+      "name": "记为未交",
+      "alias": "",
+      "duty": "没点",
+      "cap": "CAP-ACK"
+    },
+    {
+      "id": "EVT-SH-CALLED",
+      "kind": "EVENT",
+      "name": "来电已记",
+      "alias": "",
+      "duty": "失败",
+      "cap": "CAP-CALL"
+    },
+    {
+      "id": "EVT-SH-DOWN",
+      "kind": "EVENT",
+      "name": "停机已记",
+      "alias": "",
+      "duty": "缺刀",
+      "cap": "CAP-CALL"
+    },
+    {
+      "id": "EVT-SH-SHIFT-CLOSED",
+      "kind": "EVENT",
+      "name": "班已关",
+      "alias": "",
+      "duty": "出门",
+      "cap": "CAP-ACK"
+    },
+    {
+      "id": "EVT-SH-PROXY-WRITTEN",
+      "kind": "EVENT",
+      "name": "已代记",
+      "alias": "",
+      "duty": "班长写",
+      "cap": "CAP-NOTE"
+    },
+    {
+      "id": "SCN-SH-HAPPY",
+      "kind": "SCENARIO",
+      "name": "写三条到收到",
+      "alias": "",
+      "duty": "主路径",
+      "cap": "CAP-ACK"
+    },
+    {
+      "id": "SCN-SH-NO-ACK",
+      "kind": "SCENARIO",
+      "name": "未点收到记未交",
+      "alias": "",
+      "duty": "失败",
+      "cap": "CAP-ACK"
+    },
+    {
+      "id": "SCN-SH-CALL-DOWN",
+      "kind": "SCENARIO",
+      "name": "来电后停机",
+      "alias": "",
+      "duty": "丢失",
+      "cap": "CAP-CALL"
+    },
+    {
+      "id": "SCN-SH-PROXY",
+      "kind": "SCENARIO",
+      "name": "班长代记",
+      "alias": "",
+      "duty": "不打字",
+      "cap": "CAP-NOTE"
+    },
+    {
+      "id": "QR-SH-ITEM",
+      "kind": "REPORT",
+      "name": "本班未完条数",
+      "alias": "",
+      "duty": "查询",
+      "cap": "CAP-AGENT"
+    },
+    {
+      "id": "QR-SH-HAND",
+      "kind": "REPORT",
+      "name": "交接完成数",
+      "alias": "",
+      "duty": "查询",
+      "cap": "CAP-AGENT"
+    },
+    {
+      "id": "QR-SH-ACK",
+      "kind": "REPORT",
+      "name": "收到比例",
+      "alias": "",
+      "duty": "查询",
+      "cap": "CAP-AGENT"
+    },
+    {
+      "id": "QR-SH-CALL",
+      "kind": "REPORT",
+      "name": "来电次数",
+      "alias": "",
+      "duty": "查询",
+      "cap": "CAP-AGENT"
+    },
+    {
+      "id": "QR-SH-DOWN",
+      "kind": "REPORT",
+      "name": "停机次数",
+      "alias": "",
+      "duty": "查询",
+      "cap": "CAP-AGENT"
+    },
+    {
+      "id": "QR-SH-MACHINE",
+      "kind": "REPORT",
+      "name": "机台未完",
+      "alias": "",
+      "duty": "查询",
+      "cap": "CAP-AGENT"
+    },
+    {
+      "id": "QR-SH-WO",
+      "kind": "REPORT",
+      "name": "工单未完",
+      "alias": "",
+      "duty": "查询",
+      "cap": "CAP-AGENT"
+    },
+    {
+      "id": "QR-SH-SHIFT",
+      "kind": "REPORT",
+      "name": "班次交接时长",
+      "alias": "",
+      "duty": "查询",
+      "cap": "CAP-AGENT"
+    },
+    {
+      "id": "QR-SH-LEADER",
+      "kind": "REPORT",
+      "name": "班长负荷",
+      "alias": "",
+      "duty": "查询",
+      "cap": "CAP-AGENT"
+    },
+    {
+      "id": "QR-SH-RISK",
+      "kind": "REPORT",
+      "name": "风险条分布",
+      "alias": "",
+      "duty": "查询",
+      "cap": "CAP-AGENT"
+    }
+  ],
+  "edges": [
+    {
+      "from": "OBJ-SH-OPEN-ITEM",
+      "to": "BHV-SH-ADD-ITEM",
+      "type": "OWNS"
+    },
+    {
+      "from": "BHV-SH-ADD-ITEM",
+      "to": "RULE-SH-THREE-FIELDS",
+      "type": "APPLIES"
+    },
+    {
+      "from": "BHV-SH-ADD-ITEM",
+      "to": "EVT-SH-ITEM-ADDED",
+      "type": "PRODUCES"
+    },
+    {
+      "from": "QR-SH-ITEM",
+      "to": "BHV-SH-QUERY-ITEM",
+      "type": "QUERIES"
+    }
+  ]
+}

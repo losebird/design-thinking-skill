@@ -3,6 +3,30 @@
 .chal{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;align-items:baseline;margin-bottom:8px}
 .chal .ed{font-size:16px;font-weight:600;border-bottom:1px dashed var(--border)}
 .cyc{display:flex;align-items:stretch;gap:0;margin:8px 0 4px;overflow-x:auto;padding:6px 2px 4px}
+.dcyc{display:grid;grid-template-columns:repeat(8,1fr);gap:6px;margin:8px 0 4px;align-items:start}
+.dph{position:relative;display:flex;flex-direction:column;gap:4px;border:1px solid var(--border);border-radius:10px;padding:8px 8px 9px;background:var(--bg);cursor:pointer;text-align:left;min-width:0;min-height:0;height:auto}
+.dph.cur{border-color:var(--c);box-shadow:0 0 0 1px var(--c);background:var(--soft)}
+.dph.cur:after{content:"当前";position:absolute;top:-8px;right:6px;font-size:11px;line-height:18px;background:var(--c);color:#fff;border-radius:999px;padding:0 7px}
+.dph.on{border-color:var(--c)}
+.dph b{font-size:12.5px;color:var(--c);display:block;font-weight:650;line-height:1.3}
+.dph .cnt{font-size:11px;color:var(--muted)}
+.dph .bar{display:block;height:3px;width:100%;border-radius:2px;background:var(--surface);overflow:hidden;flex:none}
+.dph .bar .fill{display:block;height:3px;background:var(--c);border-radius:2px}
+.dstage{margin:10px 0 4px;padding:12px 14px;border:1px solid var(--c,var(--border));border-radius:12px;background:var(--soft)}
+.dstage .ds-hd{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:baseline;margin-bottom:4px}
+.dstage .ds-hd b{font-size:14px;color:var(--c)}
+.dstage .ds-ask{font-size:13px;color:var(--muted);margin:0 0 8px}
+.dstage .ds-files{display:flex;flex-wrap:wrap;gap:6px}
+.dstage .ds-files a{font-size:12.5px;color:var(--c);border:1px solid var(--c);border-radius:8px;padding:3px 10px;text-decoration:none}
+.dstage .ds-files a:hover{background:var(--bg)}
+.dstage .ds-all{margin-left:auto;font-size:12.5px;color:var(--muted);border:0;background:transparent;min-height:28px;padding:0 4px}
+.dstage .ds-gaps{font-size:12.5px;color:var(--muted);margin:8px 0 0}
+.dstage .ds-gaps a{color:var(--c)}
+.entry-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 10px}
+.entry-row button{min-height:30px;padding:4px 12px;font-size:13px}
+.entry-row button[aria-pressed=true]{background:var(--blue);color:#fff;border-color:var(--blue);font-weight:600}
+.entry-row a.ont{background:var(--teal);border:1px solid var(--teal);color:#fff;font-weight:650;font-size:13px;padding:4px 12px;border-radius:999px;text-decoration:none;min-height:30px;display:inline-flex;align-items:center}
+.entry-row a.ont:hover{filter:brightness(1.08)}
 .ph{flex:1;min-width:118px;border:1px solid var(--border);border-radius:12px;padding:10px 12px;background:var(--bg);cursor:pointer;text-align:left;display:flex;flex-direction:column;gap:4px;min-height:96px;position:relative}
 .ph:hover{background:var(--soft)}
 .ph.on{box-shadow:0 0 0 2px var(--c);border-color:var(--c)}
@@ -34,7 +58,7 @@
 .tl a.open:hover{background:var(--blue-s)}
 .tl button{min-height:30px;padding:3px 10px;font-size:13px}
 .vf li .src{font-size:12px;color:var(--muted);margin-left:6px}
-@media (max-width:720px){.cyc{display:grid;grid-template-columns:1fr 1fr;gap:8px;overflow:visible}.cyc .arr{display:none}.ph{min-width:0;min-height:84px}.macro{grid-template-columns:1fr}.macro .pv{border:0;border-top:1px solid var(--border);border-bottom:1px solid var(--border)}}
+@media (max-width:720px){.cyc{display:grid;grid-template-columns:1fr 1fr;gap:8px;overflow:visible}.cyc .arr{display:none}.ph{min-width:0;min-height:84px}.dcyc{grid-template-columns:repeat(4,1fr)}.macro{grid-template-columns:1fr}.macro .pv{border:0;border-top:1px solid var(--border);border-bottom:1px solid var(--border)}}
 </style>
 <script>
 (function(){
@@ -49,15 +73,43 @@ const PH=[
 const has=(o)=>{if(o==null)return false;if(Array.isArray(o))return o.length>0;if(typeof o==='object')return Object.keys(o).some(k=>k!=='id'&&has(o[k]));return String(o).trim()!==''&&o!==false&&o!==0};
 // 工具清单来自 tools.json（DT.TOOLS）
 const TOOLS=DT.TOOLS.map(t=>[t.phase,t.name,t.desc,t.when,t.file,s=>DT.hasData(t,s),t.path[0],t.core,t.method]);
-let sel=null,q='',fm='all';
+let sel=null,dFocus=null,q='',fm='all';
 function verifyList(s){const out=[];(function walk(o,p){if(!o||typeof o!=='object')return;for(const k in o){if(k==='toVerify'&&Array.isArray(o[k]))o[k].forEach(v=>out.push({t:typeof v==='string'?v:(v.text||''),p}));else walk(o[k],p?p+'.'+k:k)}})(s,'');return out.filter(x=>x.t)}
 function render(){const s=DT.st,app=document.getElementById('app');app.innerHTML='';s.meta.phase=s.meta.phase||'empathize';
  const c=h('div',{class:'chal'});c.appendChild(h('span',{class:'hint'},'设计挑战'));c.appendChild(ed(h('div'),s.meta,'challenge','我们要为谁解决什么问题？'));app.appendChild(c);
+ const er=h('div',{class:'entry-row'});
+ er.appendChild(h('span',{class:'hint'},'入口'));
+ [['','未选'],['oneshot','糊需求'],['enterprise','企业梳理']].forEach(o=>{
+  const on=(s.meta.entry||'')===o[0];
+  const b=h('button',{'aria-pressed':on?'true':'false'},o[1]);
+  b.onclick=()=>{if(o[0])s.meta.entry=o[0];else delete s.meta.entry;save();render()};
+  er.appendChild(b);
+ });
+ const ontHref=DT.ontologyHref(s);
+ if(ontHref){
+  const a=h('a',{class:'ont',href:ontHref,title:'打开本体图谱（可选，不是第九阶段）'},'本体 · '+DT.ontologyLabel(s)+' →');
+  er.appendChild(a);
+ }else{
+  er.appendChild(h('span',{class:'hint'},'本体 · '+DT.ontologyLabel(s)+'（可选，不是第九阶段）'));
+ }
+ er.appendChild(h('a',{href:'field-check.html',style:'font-size:13px;color:var(--blue);margin-left:auto'},'现场核对 →'));
+ app.appendChild(er);
+ app.appendChild(h('div',{class:'sec'},'FDE 八阶段'));app.appendChild(h('p',{class:'secsub'},'和设计思维六阶段叠在同一套画布上。单击某阶段：设为当前，并只列出该阶段画布。'));
+ const dc=h('div',{class:'dcyc',role:'group','aria-label':'FDE 八阶段'});
+ DT.deliveryStageStats(s).forEach(st0=>{
+  const cur=DT.inferDeliveryStage(s)===st0.k;
+  const pct=st0.total?st0.done/st0.total*100:0;
+  const b=h('button',{class:'dph'+(cur?' cur':'')+(dFocus===st0.k?' on':''),style:'--c:'+st0.c,'aria-pressed':cur?'true':'false',title:st0.ask||st0.n},'<b>'+st0.i+' '+st0.n+'</b><span class="cnt">'+st0.done+' / '+st0.total+'</span><div class="bar"><div class="fill" style="width:'+pct+'%"></div></div>');
+  b.onclick=()=>{s.meta.deliveryStage=st0.k;dFocus=st0.k;sel=null;save();render();DT.toast('第 '+st0.i+' 阶段 · '+st0.n+'：只看本阶段画布')};
+  dc.appendChild(b);
+ });
+ app.appendChild(dc);
+ app.appendChild(DT.deliveryStagePanel(s, dFocus||DT.inferDeliveryStage(s), dFocus?()=>{dFocus=null;render()}:null));
  app.appendChild(h('div',{class:'sec'},'微观循环'));app.appendChild(h('p',{class:'secsub'},'点击阶段筛选下方工具；双击设为“当前阶段”。回溯箭头代表随时可以回到前面的阶段迭代。'));
  const cy=h('div',{class:'cyc',role:'group','aria-label':'设计思维阶段'});
  PH.forEach((p,i)=>{const ts=DT.coreTools().filter(t=>t.phase===p.k),done=ts.filter(t=>DT.hasData(t,s)).length;
   const b=h('button',{class:'ph'+(sel===p.k?' on':'')+(s.meta.phase===p.k?' cur':''),style:'--c:'+p.c,'aria-pressed':sel===p.k?'true':'false',title:p.d+'（双击设为当前阶段）'},'<b>'+p.n+'</b><span class="en">'+p.en+'</span><span class="cnt">'+done+' / '+ts.length+' 个核心</span><span class="bar"><i style="width:'+(ts.length?done/ts.length*100:0)+'%"></i></span>');
-  b.onclick=()=>{sel=sel===p.k?null:p.k;render()};b.ondblclick=()=>{s.meta.phase=p.k;save();render()};
+  b.onclick=()=>{sel=sel===p.k?null:p.k;dFocus=null;render()};b.ondblclick=()=>{s.meta.phase=p.k;save();render()};
   cy.appendChild(b);if(i<PH.length-1)cy.appendChild(h('span',{class:'arr','aria-hidden':'true'},'→'))});
  app.appendChild(cy);
  app.appendChild(h('div',{class:'loop'},'<svg width="40" height="16" viewBox="0 0 40 16" aria-hidden="true"><path d="M36 4 H8 a4 4 0 0 0 0 8 H30" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M27 9 l4 3 -4 3" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>每个阶段都可能把你带回更早的阶段——这是正常的迭代，不是失败。'));
@@ -76,7 +128,8 @@ function render(){const s=DT.st,app=document.getElementById('app');app.innerHTML
  pHd.appendChild(dbLink);
  pCard.appendChild(pHd);
  const pRow=h('div',{style:'display:grid;grid-template-columns:repeat(4,1fr);gap:8px'});
- [[doneT+'/'+totalT,'已完成工具','var(--blue)'],[cs.coreDone+'/'+cs.cores,'核心 · 设计 '+cs.designDone+'/'+cs.design+' · 交付 '+cs.deliveryDone+'/'+cs.delivery,'var(--green)'],[vl2.filter(Boolean).length,'待验证项','var(--orange)'],[(PH.find(p=>p.k===s.meta.phase)||PH[0]).n,'当前阶段','var(--purple)']].forEach(([val,label,c])=>{
+ const curD=DT.currentDeliveryStage(s);
+ [[doneT+'/'+totalT,'已完成工具','var(--blue)'],[cs.coreDone+'/'+cs.cores,'核心 · 设计 '+cs.designDone+'/'+cs.design+' · 交付 '+cs.deliveryDone+'/'+cs.delivery,'var(--green)'],[DT.fieldCheckItems(s).filter(x=>x.sev!=='info').length,'现场缺口','var(--orange)'],['第 '+(curD.i||'?')+' 段 · '+(curD.n||''),'当前交付阶段','var(--purple)']].forEach(([val,label,c])=>{
    const cell=h('div',{style:'border:1px solid var(--border);border-radius:8px;padding:8px 10px;background:var(--surface)'});
    cell.appendChild(h('div',{style:'font-size:20px;font-weight:750;color:'+c},String(val)));
    cell.appendChild(h('div',{style:'font-size:11.5px;color:var(--muted)'},label));
@@ -93,7 +146,8 @@ function render(){const s=DT.st,app=document.getElementById('app');app.innerHTML
  }
  if(hint){const hn=h('div',{style:'margin-top:10px;font-size:13.5px;padding:8px 10px;border-radius:8px;background:var(--blue-s);color:var(--blue)'});hn.innerHTML=hint;pCard.appendChild(hn);}
  app.appendChild(pCard);
- app.appendChild(h('div',{class:'sec'},'工具速查表'));app.appendChild(h('p',{class:'secsub'},'已有内容的工具可直接打开；未开始的工具可复制一句话交给 agent 生成。'));
+ const foc=DT.deliveryFocus(s, dFocus||DT.inferDeliveryStage(s));
+ app.appendChild(h('div',{class:'sec'},'工具速查表'));app.appendChild(h('p',{class:'secsub'},dFocus?'只看第 '+foc.i+' 阶段「'+foc.n+'」的画布。点「显示全部工具」或再点设计思维阶段看全部。':'已有内容的工具可直接打开；未开始的工具可复制一句话交给 agent 生成。单击上方八阶段可只看该阶段。'));
  const f=h('div',{class:'flt'});const inp=h('input',{type:'search',placeholder:'搜索工具、用途或场景…','aria-label':'搜索工具'});inp.value=q;inp.oninput=()=>{q=inp.value;grid()};f.appendChild(inp);
  const sg=h('div',{class:'seg'});[['all','全部'],['done','有内容'],['todo','未开始']].forEach(o=>{const b=h('button',{'aria-pressed':fm===o[0]?'true':'false'},o[1]);b.onclick=()=>{fm=o[0];render()};sg.appendChild(b)});f.appendChild(sg);app.appendChild(f);
  const g=h('div',{class:'tg'});app.appendChild(g);
@@ -102,7 +156,7 @@ function render(){const s=DT.st,app=document.getElementById('app');app.innerHTML
     const ca=a[7]===1?0:1,cb=b[7]===1?0:1;if(ca!==cb)return ca-cb;
     const da=DT.isDelivery({method:a[8]})?1:0,db=DT.isDelivery({method:b[8]})?1:0;if(da!==db)return da-db;
     return 0;
-  }).forEach(t=>{if(sel&&t[0]!==sel)return;const ok=t[5](s);if(fm==='done'&&!ok||fm==='todo'&&ok)return;if(q&&(t.slice(1,5).join(' ')).toLowerCase().indexOf(q.toLowerCase())<0)return;n++;
+  }).forEach(t=>{if(sel&&t[0]!==sel)return;if(dFocus&&(foc.files||[]).indexOf(t[4])<0)return;const ok=t[5](s);if(fm==='done'&&!ok||fm==='todo'&&ok)return;if(q&&(t.slice(1,5).join(' ')).toLowerCase().indexOf(q.toLowerCase())<0)return;n++;
    const p=PH.find(x=>x.k===t[0]);const d=h('div',{class:'tl',style:'--c:'+p.c});
    const deliv=DT.isDelivery({method:t[8]})?'<span class="badge">交付</span>':'';
    d.innerHTML='<div class="t"><b>'+esc(t[1])+'</b>'+deliv+(ok?'<span class="badge ok">有内容</span>':'<span class="badge mute">未开始</span>')+'</div><div class="u">'+esc(t[2])+'</div><div class="w">何时用：'+esc(t[3])+' · '+p.n+'</div>';

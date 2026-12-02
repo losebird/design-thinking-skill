@@ -1253,5 +1253,71 @@
    }
   ],
   "rows": []
+ },
+ "confirmations": {
+  "title": "确认日志",
+  "en": "Confirmation Log",
+  "phase": "reflect",
+  "intro": "客户或负责人点头之后记一笔：谁、哪天、确认了哪一条。没有对应行，validate 不允许把「待确认」改成「已确认」，也不允许把工作流改成「入选」。企业入口还须引用 sources/ 原件（文件名+摘录）。空表不挡开工；技能不能替客户点头。",
+  "rowLabel": "确认",
+  "columns": [
+   {
+    "key": "kind",
+    "label": "类型",
+    "type": "select",
+    "options": [
+     "范围",
+     "非目标",
+     "切片",
+     "接口",
+     "责任人",
+     "工作流",
+     "试点",
+     "其他"
+    ],
+    "colors": {
+     "范围": "blue",
+     "非目标": "gray",
+     "切片": "green",
+     "接口": "teal",
+     "责任人": "purple",
+     "工作流": "yellow",
+     "试点": "red",
+     "其他": "orange"
+    },
+    "width": 90
+   },
+   {
+    "key": "what",
+    "label": "确认了什么",
+    "type": "long"
+   },
+   {
+    "key": "who",
+    "label": "谁",
+    "type": "text",
+    "width": 100
+   },
+   {
+    "key": "when",
+    "label": "日期",
+    "type": "date",
+    "width": 120
+   },
+   {
+    "key": "source",
+    "label": "出处",
+    "type": "text",
+    "width": 140,
+    "placeholder": "纪要 / 原件文件名"
+   },
+   {
+    "key": "note",
+    "label": "摘录",
+    "type": "long",
+    "placeholder": "原话或纪要片段"
+   }
+  ],
+  "rows": []
  }
 }
